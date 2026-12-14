@@ -1,0 +1,181 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Gemeinsames Datenmodell für den Label-Editor (eigener Code).
+
+Alle Längen in Punkt (pt, 1/72 Zoll), wie in .lbx. Koordinaten wie in label.xml:
+x entlang des Bandes (Leserichtung), y quer zum Band, Ursprung oben links am Label inkl. Rand.
+
+Wer liest/schreibt/rendert/zeigt:
+  lbx.py     load(path) -> Label, save(label, path)
+  render.py  render(label, dpi=180) -> PIL.Image ("1"), print_label(...)
+  editor.py  PyQt5-Oberfläche, arbeitet nur auf diesen Klassen
+  inserts.py Fabriken für neue Objekte (Rahmen, Form, Datum, Barcode)
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Literal, Optional, Union
+
+PT_PER_MM = 72 / 25.4
+
+# Band: format-ID (style:paper@format), Bandbreite (paper@width), Rand quer (marginLeft/Right)
+TAPES = {
+    12: {"format": "259", "width": 33.6, "margin_across": 2.8},
+    24: {"format": "261", "width": 68.0, "margin_across": 8.4},
+}
+MARGIN_ALONG = 5.6          # marginTop/Bottom: Vor-/Nachlauf längs
+AUTO_LENGTH_PLACEHOLDER = 2834.4   # paper@height bei autoLength="true" (1 m)
+
+
+@dataclass
+class Font:
+    name: str = "Helsinki"      # Brother-Name; render.py bildet auf Linux-Schrift ab
+    size: float = 11.0          # pt (fontExt@size)
+    bold: bool = False          # logFont@weight 700 / 400
+    italic: bool = False
+    underline: bool = False
+    strikeout: bool = False
+
+
+@dataclass
+class Run:
+    """Ein formatierter Abschnitt des Textes (text:stringItem@charLen + eigene ptFontInfo)."""
+    length: int
+    font: Font
+
+
+@dataclass
+class Box:
+    x: float
+    y: float
+    width: float
+    height: float
+    angle: int = 0              # 0, 90, 180 oder 270 (in den Beispielen nur 0/270)
+    name: str = ""              # pt:expanded@objectName, z. B. "Text1"
+    # Sperre: Objekt lässt sich im Editor nicht verschieben/in der Größe ändern.
+    # pt:expanded@lock ist eine Zahl (Beispiele: Text 0, Bild/Symbol 2). UNGEPRÜFT: wir nehmen Bit 0 (Wert 1)
+    # als „gesperrt“. lock_raw = gelesener Rohwert (None = neu), damit die übrigen Bits erhalten bleiben.
+    locked: bool = False
+    lock_raw: Optional[int] = None
+
+
+@dataclass
+class TextObject:
+    box: Box
+    text: str                   # pt:data, Zeilenumbruch "\n"
+    font: Font = field(default_factory=Font)          # Standardschrift (ptFontInfo direkt unter text:text)
+    runs: list[Run] = field(default_factory=list)     # leer = ganzer Text in `font`
+    h_align: Literal["LEFT", "CENTER", "RIGHT", "JUSTIFY"] = "CENTER"
+    v_align: Literal["TOP", "CENTER", "BOTTOM"] = "CENTER"
+    control: Literal["FREE", "AUTOLEN"] = "FREE"      # textControl@control
+    shrink: bool = True                               # textControl@shrink: Text verkleinern, damit er passt
+    # text:textStyle@charSpace / @lineSpace (Einheit UNGEPRÜFT, Beispiele haben nur 0). Wird gelesen und
+    # geschrieben; das Druckbild berücksichtigt nur line_space (als zusätzlichen Zeilenabstand in pt).
+    char_space: float = 0.0
+    line_space: float = 0.0
+    kind: Literal["text"] = "text"
+    # Datum/Uhrzeit: strftime-Format (z. B. "%d.%m.%Y"). Gesetzt = `text` wird beim Zeichnen/Drucken durch das
+    # aktuelle Datum ersetzt (display_text). In .lbx landet nur der Text (P-touch hat ein eigenes Datumsobjekt,
+    # dessen Format wir nicht kennen -> ungeprüft); nach dem Laden ist es wieder normaler Text.
+    datetime_format: Optional[str] = None
+
+    def runs_or_default(self) -> list[Run]:
+        return self.runs or [Run(len(self.text), self.font)]
+
+    def display_text(self, now: Optional[datetime] = None) -> str:
+        """Text wie gedruckt: bei datetime_format das formatierte (aktuelle) Datum, sonst `text`."""
+        if not self.datetime_format:
+            return self.text
+        try:
+            return (now or datetime.now()).strftime(self.datetime_format)
+        except (ValueError, TypeError):
+            return self.datetime_format
+
+
+@dataclass
+class ImageObject:
+    box: Box
+    png: bytes                  # Bilddaten (beim Laden aus Object<n>.bmp konvertiert), Graustufen/RGBA ok
+    original_name: str = ""
+    threshold: int = 128        # image:mono@threshold
+    brightness: int = 50        # image:effect@brightness, 0–100, 50 = unverändert
+    contrast: int = 50          # image:effect@contrast, 0–100, 50 = unverändert
+    kind: Literal["image"] = "image"
+
+
+@dataclass
+class ClipartObject:
+    """Symbol aus einer Brother-Schrift. Wird nicht gezeichnet (Schrift gehört Brother) → Platzhalter."""
+    box: Box
+    original_name: str          # z. B. "FONT,PTC Dingbats3,57856,1"
+    category: str = ""
+    kind: Literal["clipart"] = "clipart"
+
+
+@dataclass
+class LineObject:
+    box: Box
+    points: str = ""            # draw:polyLinePoints, roh übernommen
+    width: float = 0.5
+    kind: Literal["line"] = "line"
+
+
+@dataclass
+class FrameObject:
+    """Rahmen (P-touch-Knopf „Rahmen“): Linie um eine Box, meist um den ganzen Druckbereich."""
+    box: Box
+    line_width: float = 1.0     # pt
+    style: Literal["plain", "rounded"] = "plain"
+    kind: Literal["frame"] = "frame"
+
+
+@dataclass
+class ShapeObject:
+    """Form (P-touch-Knopf „Form“): Rechteck, abgerundetes Rechteck oder Ellipse."""
+    box: Box
+    shape: Literal["rect", "roundrect", "ellipse"] = "rect"
+    line_width: float = 1.0     # pt
+    filled: bool = False
+    kind: Literal["shape"] = "shape"
+
+
+@dataclass
+class BarcodeObject:
+    """Barcode (P-touch-Knopf „Barcode“): QR-Code oder Code 128."""
+    box: Box
+    symbology: Literal["qr", "code128"] = "qr"
+    data: str = ""
+    show_text: bool = True      # Klartext unter dem Strichcode
+    kind: Literal["barcode"] = "barcode"
+
+
+LabelObject = Union[TextObject, ImageObject, ClipartObject, LineObject, FrameObject, ShapeObject, BarcodeObject]
+
+
+@dataclass
+class Label:
+    tape_mm: int = 12                       # 12 oder 24 (aus paper@format/width)
+    length: Optional[float] = None          # pt; None = automatisch (autoLength)
+    margin_along: float = MARGIN_ALONG
+    objects: list[LabelObject] = field(default_factory=list)
+    title: str = ""
+    printer_name: str = "Brother PT-P700"
+    # Unbekannte Objekte (cable:*, barcode:*, …) als rohes XML, damit Speichern sie nicht verliert
+    raw_objects: list[str] = field(default_factory=list)
+    revision: int = 0
+
+    @property
+    def tape_width(self) -> float:
+        return TAPES[self.tape_mm]["width"]
+
+    @property
+    def margin_across(self) -> float:
+        return TAPES[self.tape_mm]["margin_across"]
+
+    def content_length(self) -> float:
+        """Rechtes Ende des am weitesten reichenden Objekts + Nachlauf (für autoLength)."""
+        end = max((o.box.x + o.box.width for o in self.objects), default=self.margin_along)
+        return end + self.margin_along
+
+    def effective_length(self) -> float:
+        return self.length if self.length is not None else self.content_length()

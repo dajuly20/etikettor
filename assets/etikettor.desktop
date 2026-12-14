@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Etikettor
+GenericName=Label Editor
+GenericName[de]=Etiketten-Editor
+Comment=Design and print labels for Brother P-touch label printers (.lbx)
+Comment[de]=Etiketten für Brother-P-touch-Drucker gestalten und drucken (.lbx)
+Exec=python3 @ETIKETTOR_DIR@/etikettor.py %f
+Path=@ETIKETTOR_DIR@
+Icon=etikettor
+Terminal=false
+Categories=Office;
+MimeType=application/x-ptouch-lbx;
+StartupWMClass=etikettor
+StartupNotify=true
+Keywords=label;labels;tape;P-touch;PT-P700;printer;Etikett;Beschriftung;

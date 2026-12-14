@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- P-touch label file (.lbx) -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-ptouch-lbx">
+    <comment>P-touch label file (.lbx)</comment>
+    <comment xml:lang="de">P-touch-Etikett (.lbx)</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.lbx"/>
+    <icon name="etikettor"/>
+  </mime-type>
+</mime-info>

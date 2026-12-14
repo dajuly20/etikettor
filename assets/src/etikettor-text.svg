@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Etikettor</title>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#EF7D22"/>
+  <path d="M8 160 L248 160 L248 196 A52 52 0 0 1 196 248 L60 248 A52 52 0 0 1 8 196 Z" fill="#E06A12"/>
+  <rect x="36" y="40" width="184" height="88" rx="20" fill="#263238"/>
+  <rect x="36" y="40" width="184" height="14" rx="7" fill="#37474F"/>
+  <circle cx="196" cy="74" r="8" fill="#8BE28B"/>
+  <rect x="58" y="104" width="140" height="12" rx="6" fill="#0E1417"/>
+  <path d="M74 118 L182 118 L182 214 Q182 226 170 226 L86 226 Q74 226 74 214 Z" fill="#000000" opacity="0.18" transform="translate(5 5)"/>
+  <path d="M68 110 L188 110 L188 212 Q188 224 176 224 L80 224 Q68 224 68 212 Z" fill="#FFFFFF"/>
+  <text x="128" y="196" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="70" fill="#1B1F23">Aa</text>
+</svg>
