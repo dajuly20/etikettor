@@ -38,6 +38,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFo
 
 from . import emoji as _emoji
 from .emoji import has_glyph
+from .i18n import _
 from .model import (BarcodeObject, ClipartObject, Font, FrameObject, ImageObject, Label, LineObject, ShapeObject,
                     TextObject)
 
@@ -84,7 +85,7 @@ def _first_existing(paths):
     for p in paths:
         if Path(p).exists():
             return p
-    raise FileNotFoundError(f"Keine Schrift gefunden: {paths}")
+    raise FileNotFoundError(_("No font found: {paths}").format(paths=paths))
 
 
 @lru_cache(maxsize=256)
@@ -397,9 +398,9 @@ def code128_values(data: str) -> list[int]:
     (Ziffernfolgen ab 4 am Anfang/Ende bzw. ab 6 in der Mitte). Andere Zeichen -> ValueError."""
     for ch in data:
         if not 32 <= ord(ch) <= 127:
-            raise ValueError(f"Code 128: Zeichen {ch!r} nicht darstellbar (nur ASCII 32..127)")
+            raise ValueError(_("Code 128: character {char!r} cannot be encoded (ASCII 32..127 only)").format(char=ch))
     if not data:
-        raise ValueError("Code 128: leere Daten")
+        raise ValueError(_("Code 128: empty data"))
     vals: list[int] = []
     i = 0
     run = _digit_run(data, 0)

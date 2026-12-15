@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from .i18n import _
 from .model import (PT_PER_MM, BarcodeObject, Box, Font, FrameObject, Label, ShapeObject, TextObject)
 
 GAP = 1 * PT_PER_MM               # Abstand zum vorigen Objekt (wie editor._free_x)
@@ -62,7 +63,7 @@ def make_shape(label: Label, kind: Literal["rect", "roundrect", "ellipse"] = "re
                size_mm: float = 8.0, line_width: float = 1.0, filled: bool = False) -> ShapeObject:
     """Form ~8×8 mm hinter dem letzten Objekt, quer mittig (auf 12 mm Band höchstens so hoch wie der Druckbereich)."""
     if kind not in ("rect", "roundrect", "ellipse"):
-        raise ValueError(f"Form {kind!r} unbekannt (rect, roundrect, ellipse)")
+        raise ValueError(_("Unknown shape {kind!r} (rect, roundrect, ellipse)").format(kind=kind))
     s = min(size_mm * PT_PER_MM, printable_height(label))
     return ShapeObject(box=Box(round(free_x(label), 3), round(_centered_y(label, s), 3), round(s, 3), round(s, 3),
                                name=next_name(label, "Form")),
@@ -108,4 +109,4 @@ def make_barcode(label: Label, data: str, kind: Literal["qr", "code128"] = "qr")
         return BarcodeObject(box=Box(x, label.margin_across, round(w, 3), round(h, 3),
                                      name=next_name(label, "Barcode")),
                              symbology="code128", data=data, show_text=True)
-    raise ValueError(f"Barcode-Art {kind!r} unbekannt (qr, code128)")
+    raise ValueError(_("Unknown barcode type {kind!r} (qr, code128)").format(kind=kind))

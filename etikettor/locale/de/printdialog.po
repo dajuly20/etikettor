@@ -1,0 +1,158 @@
+# German translation of Etikettor (printdialog.py).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: etikettor/printdialog.py:247 etikettor/printdialog.py:395
+msgid "Print"
+msgstr "Drucken"
+
+#: etikettor/printdialog.py:275
+msgid "Printer"
+msgstr "Drucker"
+
+#: etikettor/printdialog.py:283
+msgid "CUPS queue (lpstat -e)"
+msgstr "CUPS-Warteschlange (lpstat -e)"
+
+#: etikettor/printdialog.py:287
+msgid "Copies"
+msgstr "Kopien"
+
+#: etikettor/printdialog.py:295
+msgid "Quality"
+msgstr "Qualität"
+
+#: etikettor/printdialog.py:297
+msgid "Standard 180 × 180 dpi"
+msgstr "Standard 180 × 180 dpi"
+
+#: etikettor/printdialog.py:299
+msgid "The PT-P700 prints at 180 dpi."
+msgstr "Der PT-P700 druckt mit 180 dpi."
+
+#: etikettor/printdialog.py:303
+msgid "Options"
+msgstr "Optionen"
+
+#: etikettor/printdialog.py:306
+msgid "Auto cut"
+msgstr "Autoschnitt"
+
+#: etikettor/printdialog.py:308
+msgid "Cut after each label"
+msgstr "Nach jedem Etikett abschneiden"
+
+#: etikettor/printdialog.py:309
+msgid "Chain printing"
+msgstr "Kettendruck"
+
+#: etikettor/printdialog.py:310
+msgid "Do not cut or feed after the last label (saves tape on the next print)"
+msgstr "Nach dem letzten Etikett nicht abschneiden und nicht vorschieben (spart Band beim nächsten Druck)"
+
+#: etikettor/printdialog.py:311
+msgid "Special tape (no cut)"
+msgstr "Spezialband (kein Schnitt)"
+
+#: etikettor/printdialog.py:312
+msgid "For tapes that must not be cut (e.g. fabric, heat-shrink tubing)"
+msgstr "Für Bänder, die nicht geschnitten werden dürfen (z. B. Stoff, Schrumpfschlauch)"
+
+#: etikettor/printdialog.py:313
+msgid "Mirror printing"
+msgstr "Spiegeldruck"
+
+#: etikettor/printdialog.py:314
+msgid "Print mirror-inverted (for clear tape, readable from the back)"
+msgstr "Spiegelverkehrt drucken (für transparentes Band, von hinten lesbar)"
+
+#: etikettor/printdialog.py:325
+msgid "CUPS host"
+msgstr "CUPS-Host"
+
+#: etikettor/printdialog.py:327
+msgid "empty = local CUPS"
+msgstr "leer = lokaler CUPS"
+
+#: etikettor/printdialog.py:346
+msgid "Is {mm} mm tape loaded?"
+msgstr "Ist {mm} mm Band eingelegt?"
+
+#: etikettor/printdialog.py:347
+msgid "Check the preview, then confirm."
+msgstr "Vorschau prüfen, dann bestätigen."
+
+#: etikettor/printdialog.py:350
+msgid "Yes, {mm} mm tape is loaded"
+msgstr "Ja, {mm} mm Band ist eingelegt"
+
+#: etikettor/printdialog.py:384 etikettor/printdialog.py:433
+msgid "More"
+msgstr "Mehr"
+
+#: etikettor/printdialog.py:387
+msgid "Dry run"
+msgstr "Probelauf"
+
+#: etikettor/printdialog.py:388
+msgid "Run the printer driver offline, print nothing"
+msgstr "Druckertreiber offline laufen lassen, nichts drucken"
+
+#: etikettor/printdialog.py:399
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: etikettor/printdialog.py:424
+msgid "Module etikettor.render is missing: no preview, printing not possible."
+msgstr "Modul etikettor.render fehlt: keine Vorschau, kein Druck möglich."
+
+#: etikettor/printdialog.py:429
+msgid "Rendering error: {error}"
+msgstr "Fehler beim Rendern: {error}"
+
+#: etikettor/printdialog.py:433
+msgid "Less"
+msgstr "Weniger"
+
+#: etikettor/printdialog.py:446
+msgid "Number of labels (1-200): {n}"
+msgstr "Anzahl der Etiketten (1-200): {n}"
+
+#: etikettor/printdialog.py:493
+msgid "Copies: sent as separate jobs"
+msgstr "Kopien: einzeln als Aufträge geschickt"
+
+#: etikettor/printdialog.py:494
+msgid "Copies: the print function does not know this parameter yet"
+msgstr "Kopien: Druckfunktion kennt den Parameter noch nicht"
+
+#: etikettor/printdialog.py:496
+msgid "{option}: not supported by the print function yet, ignored"
+msgstr "{option}: von der Druckfunktion noch nicht unterstützt, ignoriert"
+
+#: etikettor/printdialog.py:498
+msgid "Dry run (nothing printed): {result}"
+msgstr "Probelauf (nichts gedruckt): {result}"
+
+#: etikettor/printdialog.py:498
+msgid "Printed: {result}"
+msgstr "Gedruckt: {result}"
+
+#: etikettor/printdialog.py:500
+msgid "Note: {notes}"
+msgstr "Hinweis: {notes}"
+
+#: etikettor/printdialog.py:503
+msgid "Error: {kind}: {message}"
+msgstr "Fehler: {kind}: {message}"
+
+#: etikettor/printdialog.py:521
+msgid "Close"
+msgstr "Schließen"

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- User interface translatable: English source strings, German translation (`etikettor/locale/de/*.po`, 670 strings).
+- *View → Language* menu (applies after restart), `ETIKETTOR_LANG` override, system locale as default.
+- `tools/i18n_extract.py` builds `etikettor/locale/etikettor.pot` and checks translations for completeness.
+- Number formats follow the UI language; Qt standard dialogs translated where Qt ships translations.
+- Symbol names and categories translated; symbol search matches English and translated names.
+
 ## 0.3.0 – 2026-12-15 – initial public release
 
 - Open, edit and save Brother P-touch Editor `.lbx` files (12 mm and 24 mm tape, automatic or fixed length);

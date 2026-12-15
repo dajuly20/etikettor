@@ -23,6 +23,10 @@ from PyQt5.QtWidgets import QApplication, QLabel  # noqa: E402
 _SETTINGS_DIR = tempfile.mkdtemp(prefix="etikettor-panels-")
 QSettings.setPath(QSettings.NativeFormat, QSettings.UserScope, _SETTINGS_DIR)   # nicht in ~/.config schreiben
 
+from etikettor.i18n import set_language  # noqa: E402
+
+set_language("de")          # tests below check the German UI; TranslationTest checks English
+
 from etikettor import panels as P  # noqa: E402
 from etikettor.model import (BarcodeObject, Box, Font, FrameObject, ImageObject, Label, Run,  # noqa: E402
                           TextObject)
@@ -319,6 +323,31 @@ class ObjectPropertiesWidgetTest(unittest.TestCase):
         sym = TextObject(Box(10, 2, 20, 20, name="Symbol1"), "🔌")
         w.set_target(sym, Label())
         self.assertEqual(w.tab_titles(), ["Text", "Layout", "Mehr"])
+
+
+class TranslationTest(unittest.TestCase):
+    def test_english_ui(self):
+        lab, t, im, _fr = _label()
+        set_language("en")
+        try:
+            tab = P.TextTab()
+            tab.set_target(t, lab)
+            self.assertEqual(tab.sec_font.toggle.text(), "Font")
+            self.assertEqual(tab.sec_field.toggle.text(), "Text box")
+            self.assertEqual(tab.btn_default.text(), "Set as default")
+            self.assertEqual(tab.btn_bold.toolTip(), "Bold")
+            self.assertIn("2 differently formatted sections", tab.runs_hint.text())
+            img = P.ImageTab()
+            self.assertEqual(img.btn_change.text(), "Change…")
+            self.assertEqual(img.sec_mono.toggle.text(), "Black and white")
+            w = P.ObjectPropertiesWidget()
+            w.set_target(im, lab)
+            self.assertEqual(w.tab_titles(), ["Image", "Layout", "More"])
+            self.assertTrue(w.select_tab("More") and w.select_tab("mehr"))
+            self.assertEqual(w.mehr_tab.btn_delete.text(), "Delete object")
+        finally:
+            set_language("de")
+        self.assertEqual(P.TextTab().btn_default.text(), "Als Standard festlegen")
 
 
 if __name__ == "__main__":

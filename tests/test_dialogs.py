@@ -21,10 +21,12 @@ from PyQt5.QtWidgets import QApplication, QDialog  # noqa: E402
 
 from etikettor import barcodedialog as bd  # noqa: E402
 from etikettor import printdialog as pdlg  # noqa: E402
+from etikettor.i18n import set_language  # noqa: E402
 from etikettor.inserts import make_barcode  # noqa: E402
 from etikettor.model import Box, Font, Label, TextObject  # noqa: E402
 
 APP = QApplication.instance() or QApplication([])
+set_language("de")          # the dialog tests check the German UI (print dialog: English check below)
 
 
 class _MP:
@@ -197,6 +199,35 @@ def test_edit_dialog_ok_needs_valid_data():
     assert dlg.btn_ok.isEnabled()
 
 
+def test_barcode_english():
+    """Quelltexte englisch: Protokoll-Dialog, BarcodeTab, Fehlermeldungen; danach wieder Deutsch."""
+    try:
+        set_language("en")
+        assert bd.validate("qr", "") == "No data."
+        assert bd.validate("code128", "Größe").startswith("Invalid for CODE128: Code 128: character")
+        dlg = bd.ProtocolDialog()
+        assert dlg.list.item(0).text() == "QR code"
+        assert dlg.list.item(2).toolTip() == "coming in a later version"
+        assert "2D matrix" in dlg.info_fields["Format"].text()
+        assert dlg.info_fields["Usage"].text().startswith("General")
+        lab = _label()
+        obj = make_barcode(lab, "https://example.org", "qr")
+        tab = bd.BarcodeTab()
+        tab.set_target(obj, lab)
+        assert tab.show_text.text() == "Show human-readable text"
+        assert tab.btn_change.text() == "Change…" and tab.btn_wifi.text() == "Wi-Fi…"
+        assert tab.chars_info.text() == "Characters: all characters"
+        assert tab.size_info.text().startswith("Size: ")
+        w = bd.WifiDialog()
+        assert w.windowTitle() == "Wi-Fi access as QR code"
+    finally:
+        set_language("de")
+    assert bd.validate("qr", "") == "Keine Daten."
+    assert bd.ProtocolDialog().list.item(0).text() == "QR-Code"
+    tab = bd.BarcodeTab()
+    assert tab.show_text.text() == "Klartext anzeigen" and tab.btn_wifi.text() == "WLAN …"
+
+
 # ---------------------------------------------------------------- PrintDialog
 
 class FakeRender:
@@ -286,6 +317,26 @@ def test_print_dialog_screenshot_default():
     assert dlg.preview.zoom == 200
     s = dlg.settings
     assert s["queue"] == "PT-P700" and s["copies"] == 1 and s["auto_cut"] is True and s["tape_mm"] == 12
+
+
+def test_print_dialog_english():
+    set_language("en")
+    try:
+        fake = FakeRender()
+        dlg = pdlg.PrintDialog(_label(), render_module=fake)
+        assert dlg.windowTitle() == "Print"
+        assert dlg.confirm.text() == "Yes, 12 mm tape is loaded"
+        assert (dlg.btn_print.text(), dlg.btn_cancel.text(), dlg.btn_dry.text()) == ("Print", "Cancel", "Dry run")
+        assert dlg.auto_cut.text() == "Auto cut" and dlg.special.text() == "Special tape (no cut)"
+        assert "Number of labels" in dlg.count_label.text()
+        txt = dlg.dry_run()                              # fake print function, nothing is printed
+        assert txt.startswith("Dry run (nothing printed): ") and fake.calls[-1]["dry_run"] is True
+        dlg.btn_more.setChecked(True)
+        assert dlg.btn_more.text() == "Less"
+    finally:
+        set_language("de")
+    dlg_de = pdlg.PrintDialog(_label(), render_module=FakeRender())
+    assert dlg_de.btn_print.text() == "Drucken"
 
 
 class DialogTests(unittest.TestCase):

@@ -6,7 +6,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from etikettor.editor import main  # noqa: E402
+from PyQt5.QtWidgets import QApplication  # noqa: E402
+
+from etikettor import i18n  # noqa: E402
 
 if __name__ == "__main__":
+    # QApplication and language first, so nothing translated is built before the catalogue is loaded
+    app = QApplication.instance() or QApplication(sys.argv)
+    i18n.set_language()
+    from etikettor.editor import main
     sys.exit(main())

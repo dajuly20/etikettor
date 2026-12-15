@@ -19,7 +19,10 @@ sys.path.insert(0, str(ROOT / "tests"))
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 import ptouch_fixture  # noqa: E402
-from etikettor import lbx, render as R, symbols as S  # noqa: E402
+from etikettor import i18n, lbx, render as R, symbols as S  # noqa: E402
+from etikettor.i18n import _ as tr, set_language  # noqa: E402
+
+set_language("de")          # die Tests unten prüfen die deutsche Oberfläche; Englisch: EnglishTest
 from etikettor.model import ClipartObject, Label, TextObject  # noqa: E402
 
 SHOTS = Path(os.environ.get("ETIKETTOR_SYMBOL_SHOTS") or os.path.join(tempfile.gettempdir(), "etikettor-tests", "symbols"))
@@ -283,6 +286,64 @@ class PanelTest(unittest.TestCase):
         dlg.browser.grid.buttons["🍷"][0].click()
         self.assertEqual(dlg.chosen, "🍷")
         self.assertEqual(dlg.result(), dlg.Accepted)
+
+
+class EnglishTest(unittest.TestCase):
+    """Quelltexte sind englisch, Deutsch kommt aus locale/de/symbols.po; Suche findet beide Sprachen."""
+
+    def tearDown(self):
+        set_language("de")
+
+    def test_every_name_has_german_translation(self):
+        set_language("de")
+        names = {cat for cat, _items in S.CATEGORIES} | {n for _c, n, _k in S.all_symbols()}
+        self.assertEqual(sorted(n for n in names if n not in i18n._catalog), [])
+        self.assertEqual(tr(S.CATEGORIES[0][0]), "Pfeile")
+        self.assertEqual(tr("Wine glass"), "Weinglas")
+
+    def test_english_categories_and_search(self):
+        set_language("en")
+        cats = [tr(c) for c, _items in S.CATEGORIES]
+        self.assertEqual(cats[0], "Arrows")
+        self.assertIn("Warning signs", cats)
+        self.assertIn("Office", cats)
+        glass = [c for c, _n in S.search("glass")]
+        for ch in ("🍷", "🍸", "🥃"):
+            self.assertIn(ch, glass)
+        self.assertIn("💻", [c for c, _n in S.search("laptop")])
+        self.assertIn("⚠", [c for c, _n in S.search("warning")])
+        # deutscher Suchbegriff im englischen Modus: kein Treffer über den Namen
+        self.assertNotIn("🍷", [c for c, _n in S.search("weinglas")])
+
+    def test_german_mode_finds_both_languages(self):
+        set_language("de")
+        self.assertIn("🍷", [c for c, _n in S.search("glas")])
+        self.assertIn("🍷", [c for c, _n in S.search("glass")])           # englischer Quellname
+        self.assertIn("🔧", [c for c, _n in S.search("schlüssel")])       # Umlaut direkt
+        self.assertIn("🔧", [c for c, _n in S.search("wrench")])
+
+    def test_clipart_fallback_unaffected_by_language(self):
+        set_language("en")              # Brother-Kategorien in .lbx bleiben deutsche Daten
+        self.assertEqual(S.clipart_to_symbol("FONT,PTC Dingbats3,1,1", "Symbole Elektrotechnik"), "⚡")
+        self.assertEqual(S.clipart_to_symbol("FONT,PTC Dingbats3,1,1", "Büro"), "💼")
+
+    def test_picker_english(self):
+        from PyQt5.QtWidgets import QApplication
+        app = QApplication.instance() or QApplication(sys.argv)
+        set_language("en")
+        from etikettor.symbolpanel import SymbolPicker
+        dlg = SymbolPicker()
+        dlg.show()
+        app.processEvents()
+        self.assertEqual(dlg.windowTitle(), "Insert symbol")
+        self.assertEqual(dlg.browser.combo.itemText(0), "Arrows")
+        self.assertEqual(dlg.browser.grid.sections[0][0], "Arrows")
+        self.assertEqual(dlg.browser.grid.buttons["🍷"][0].property("symbol_name"), "Wine glass")
+        dlg.browser.search_edit.setText("glass")
+        app.processEvents()
+        self.assertIn("🍷", list(dlg.browser.grid.buttons))
+        self.assertTrue(dlg.browser.grid.sections[0][0].startswith("Search results ("))
+        dlg.close()
 
 
 if __name__ == "__main__":

@@ -21,6 +21,7 @@ from PyQt5.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QGridLayout, 
                              QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget, QFrame)
 
 from . import symbols as S
+from .i18n import _
 from .model import Box, Font, TextObject
 
 ICON_PX = 30            # Symbolgröße im Knopf
@@ -88,6 +89,7 @@ class SymbolGrid(QWidget):
         self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
 
     def set_sections(self, sections: list[tuple[str, list[tuple[str, str]]]]) -> None:
+        """sections: [(Überschrift, [(Zeichen, Quellname), …])]; Überschrift schon übersetzt, Namen über _()."""
         while self.lay.count():
             it = self.lay.takeAt(0)
             w = it.widget()
@@ -114,14 +116,15 @@ class SymbolGrid(QWidget):
                 b.setIconSize(QSize(self.icon_px, self.icon_px))
                 b.setIcon(QIcon(QPixmap.fromImage(symbol_image(ch, self.icon_px))))
                 cp = " ".join(f"U+{ord(c):04X}" for c in ch if c not in "️︎")
-                b.setToolTip(f"{name}  ({cp})")
+                shown = _(name)
+                b.setToolTip(f"{shown}  ({cp})")
                 b.setProperty("symbol", ch)
-                b.setProperty("symbol_name", name)
+                b.setProperty("symbol_name", shown)
                 b.clicked.connect(lambda _=False, c=ch: self._clicked(c))
                 btns.append(b)
                 self.buttons.setdefault(ch, []).append(b)
             if not items:
-                empty = QLabel("Nichts gefunden.")
+                empty = QLabel(_("Nothing found."))
                 empty.setStyleSheet("color: #71717a;")
                 grid.addWidget(empty, 0, 0)
             self.lay.addWidget(box)
@@ -140,7 +143,7 @@ class SymbolGrid(QWidget):
         if cols == self._cols:
             return
         self._cols = cols
-        for _, _, grid, btns in self.sections:
+        for _t, _h, grid, btns in self.sections:
             for b in btns:
                 grid.removeWidget(b)
             for i, b in enumerate(btns):
@@ -154,7 +157,7 @@ class SymbolGrid(QWidget):
     def heightForWidth(self, w):          # noqa: N802 (Qt)
         cols = max(1, (w - 12 + GAP_PX) // (self.button_px + GAP_PX))
         h = 10
-        for _, head, _, btns in self.sections:
+        for _t, head, _g, btns in self.sections:
             rows = max(1, -(-len(btns) // cols))
             h += head.sizeHint().height() + 4 + rows * (self.button_px + GAP_PX) + 4
         return h
@@ -180,7 +183,7 @@ class SymbolGrid(QWidget):
                 b.setChecked(c == ch)
 
     def heading(self, title: str) -> Optional[QLabel]:
-        for t, head, _, _ in self.sections:
+        for t, head, _g, _b in self.sections:
             if t == title:
                 return head
         return None
@@ -199,16 +202,16 @@ class SymbolBrowser(QWidget):
         self.search_edit: Optional[QLineEdit] = None
         if with_search:
             self.search_edit = QLineEdit()
-            self.search_edit.setPlaceholderText("Suchen … (z. B. Pfeil, Laptop, Wein, Warnung)")
+            self.search_edit.setPlaceholderText(_("Search… (e.g. arrow, laptop, wine, warning)"))
             self.search_edit.setClearButtonEnabled(True)
             self.search_edit.textChanged.connect(self._on_search)
             lay.addWidget(self.search_edit)
-        cat_head = QLabel("▾ Kategorie")
+        cat_head = QLabel(_("▾ Category"))
         cat_head.setStyleSheet("font-weight: bold;")
         lay.addWidget(cat_head)
         self.combo = QComboBox()
         for name, items in S.CATEGORIES:
-            self.combo.addItem(name)
+            self.combo.addItem(_(name))
         self.combo.currentIndexChanged.connect(self._on_category)
         lay.addWidget(self.combo)
         self.grid = SymbolGrid(button_px=button_px, icon_px=icon_px)
@@ -223,7 +226,11 @@ class SymbolBrowser(QWidget):
         self.scroll.setMinimumHeight(260)
         self.scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         lay.addWidget(self.scroll, 1)
-        self.grid.set_sections(S.CATEGORIES)
+        self.grid.set_sections(self._category_sections())
+
+    @staticmethod
+    def _category_sections():
+        return [(_(name), items) for name, items in S.CATEGORIES]
 
     def sizeHint(self):                   # noqa: N802
         return QSize(320, 560)
@@ -231,7 +238,7 @@ class SymbolBrowser(QWidget):
     def _on_category(self, idx: int) -> None:
         if idx < 0 or (self.search_edit is not None and self.search_edit.text().strip()):
             return
-        head = self.grid.heading(S.CATEGORIES[idx][0])
+        head = self.grid.heading(_(S.CATEGORIES[idx][0]))
         if head is not None:
             QTimer.singleShot(0, lambda: self.scroll.verticalScrollBar().setValue(head.y()))
 
@@ -239,18 +246,18 @@ class SymbolBrowser(QWidget):
         q = text.strip()
         if q:
             res = S.search(q)
-            self.grid.set_sections([(f"Suchergebnis ({len(res)})", res)])
+            self.grid.set_sections([(_("Search results ({n})").format(n=len(res)), res)])
             self.combo.setEnabled(False)
         else:
-            self.grid.set_sections(S.CATEGORIES)
+            self.grid.set_sections(self._category_sections())
             self.combo.setEnabled(True)
         self.scroll.verticalScrollBar().setValue(0)
 
     def set_current(self, ch: Optional[str]) -> None:
         self.grid.set_current(ch)
         if ch:
-            for i, (_, items) in enumerate(S.CATEGORIES):
-                if any(c == ch for c, _ in items):
+            for i, (_cat, items) in enumerate(S.CATEGORIES):
+                if any(c == ch for c, _n in items):
                     self.combo.blockSignals(True)
                     self.combo.setCurrentIndex(i)
                     self.combo.blockSignals(False)
@@ -295,18 +302,18 @@ class SymbolPicker(QDialog):
 
     def __init__(self, parent=None, current: Optional[str] = None):
         super().__init__(parent)
-        self.setWindowTitle("Symbol einfügen")
+        self.setWindowTitle(_("Insert symbol"))
         self.chosen: Optional[str] = None
         lay = QVBoxLayout(self)
         self.browser = SymbolBrowser(with_search=True, button_px=44, icon_px=34)
         self.browser.picked.connect(self._picked)
         lay.addWidget(self.browser, 1)
         row = QHBoxLayout()
-        self.hint = QLabel("Klick auf ein Symbol fügt es ein. Gedruckt wird genau so (einfarbig).")
+        self.hint = QLabel(_("Click a symbol to insert it. It prints exactly like this (single colour)."))
         self.hint.setStyleSheet("color: #52525b;")
         row.addWidget(self.hint, 1)
         bb = QDialogButtonBox(QDialogButtonBox.Cancel)
-        bb.button(QDialogButtonBox.Cancel).setText("Abbrechen")
+        bb.button(QDialogButtonBox.Cancel).setText(_("Cancel"))
         bb.rejected.connect(self.reject)
         row.addWidget(bb)
         lay.addLayout(row)

@@ -19,13 +19,14 @@ _cfg = tempfile.mkdtemp(prefix="etikettor-shot-")
 QSettings.setPath(QSettings.NativeFormat, QSettings.UserScope, _cfg)
 QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, _cfg)
 
-from etikettor import editor  # noqa: E402
+from etikettor import editor, i18n  # noqa: E402
 
 
 def main() -> int:
     sample = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "samples", "qr-example-24mm.lbx")
     out = os.path.join(ROOT, "docs", "screenshot.png")
     app = QApplication.instance() or QApplication(sys.argv)
+    editor.setup_language(app, os.environ.get("ETIKETTOR_LANG", "en"))
     w = editor.MainWindow(sample)
     w.resize(1400, 820)
     w.show()
@@ -36,7 +37,7 @@ def main() -> int:
         w.canvas.select_object(w.label.objects[1])      # show the property tabs of the text object
     w.update_preview()
     # status bar shows the full path otherwise; keep only the file name
-    w.statusBar().showMessage(f"Geöffnet: {os.path.basename(sample)} ({len(w.label.objects)} Objekte)")
+    w.statusBar().showMessage(i18n._("Opened: {path} ({n} objects)").format(path=os.path.basename(sample), n=len(w.label.objects)))
     for _ in range(10):
         app.processEvents()
     os.makedirs(os.path.dirname(out), exist_ok=True)

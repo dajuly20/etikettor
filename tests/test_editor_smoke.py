@@ -33,6 +33,10 @@ from PyQt5.QtWidgets import QApplication, QDialog, QMessageBox  # noqa: E402
 QSettings.setPath(QSettings.NativeFormat, QSettings.UserScope, os.path.join(SHOTS, "settings"))
 QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, os.path.join(SHOTS, "settings"))
 
+from etikettor import i18n  # noqa: E402
+
+i18n.set_language("de")   # the assertions below check the German UI (strings come from locale/de/*.po)
+
 from etikettor import barcodedialog, editor, panels, printdialog, symbolpanel, symbols  # noqa: E402
 from etikettor import render as R  # noqa: E402
 from etikettor.model import (BarcodeObject, ClipartObject, ImageObject, LineObject, TextObject)  # noqa: E402
@@ -105,6 +109,7 @@ def _select(w, app, o):
 
 def test_editor_smoke():
     app = _app()
+    i18n.set_language("de")
     _silence_dialogs()
     shots = []
 
@@ -117,7 +122,7 @@ def test_editor_smoke():
     app.processEvents()
     w.canvas.fit_zoom()
     app.processEvents()
-    asked = [m for m in MESSAGES if m[1] == editor.CLIPART_QUESTION]
+    asked = [m for m in MESSAGES if m[1] == i18n._(editor.CLIPART_QUESTION)]
     assert len(asked) == 1, MESSAGES
     assert not any(isinstance(o, ClipartObject) for o in w.label.objects)
     sym = next(o for o in w.label.objects if symbols.is_symbol(o) and o.box.name == "Symbol5")
@@ -373,6 +378,52 @@ def test_editor_smoke():
         print("Screenshot:", s_)
 
 
+def test_editor_english():
+    """Short pass with the English source strings, plus the View → Language menu."""
+    app = _app()
+    _silence_dialogs()
+    assert i18n.set_language("en") == "en"
+    try:
+        w = editor.MainWindow()
+        w.resize(1600, 900)
+        w.show()
+        app.processEvents()
+        menus = [a.text().replace("&", "") for a in w.menuBar().actions()]
+        assert menus == ["File", "Edit", "View", "Insert", "Format", "Layout", "Database", "Help"], menus
+        assert w.props_header.title.text() == "No selection"
+        assert w.props.empty_title.text() == "No object selected"
+        assert w.left.header.title.text() == "Label"
+        tb = [a.text() for a in w.toolbar.actions() if a.text()]
+        order = ["Text", "Frame", "Symbol", "Image", "Line", "Table", "Barcode", "Date/Time"]
+        assert [t for t in tb if t in order] == order, tb
+        assert w.btn_start.text() == "Home" and w.btn_shape.text() == "Shape"
+        assert w.etikett.btn_check.text() == "Check tape" and w.etikett.fixed_len.text() == "Fixed length"
+        assert w.canvas_area.tabs.tabText(0) == "Sheet 1"
+        assert w.windowTitle().startswith("Untitled")
+        # View → Language: system default + all languages with a locale folder (at least English and German)
+        names = [a.text() for a in w.m_language.actions()]
+        assert names[0] == "System default" and "English" in names and "Deutsch" in names, names
+        assert set(w.language_actions) >= {"", "en", "de"}
+        MESSAGES.clear()
+        w.choose_language("de")
+        assert i18n.saved_language() == "de"
+        assert MESSAGES == [("Language", "The language will change after restarting Etikettor.")], MESSAGES
+        assert i18n.current_language() == "en", "no live switch, only after a restart"
+        w.choose_language("")
+        assert i18n.saved_language() is None and w.language_actions[""].isChecked()
+        # placeholder strings stay intact
+        MESSAGES.clear()
+        w.act_table.trigger()
+        assert MESSAGES == [("Table", "Table: coming in a later version.")], MESSAGES
+        os.makedirs(SHOTS, exist_ok=True)
+        print("Screenshot:", _shot(w, "10_english.png"))
+        w.dirty = False
+        w.close()
+    finally:
+        i18n.set_language("de")
+
+
 if __name__ == "__main__":
     test_editor_smoke()
+    test_editor_english()
     print("OK")
