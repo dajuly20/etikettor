@@ -27,17 +27,19 @@ from PyQt5.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox,
                              QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
                              QSlider, QStackedWidget, QStyle, QTabBar, QToolButton, QVBoxLayout, QWidget)
 
+from .i18n import N_, _
 from .model import PT_PER_MM, Font, ImageObject, Run, TextObject
 
 ACCENT = QColor(37, 99, 190)
 FONT_CHOICES = ["Helsinki", "Liberation Sans", "Noto Sans", "DejaVu Sans", "Impact", "Arial",
                 "Segoe UI Emoji", "Liberation Serif", "Liberation Mono"]
 FONT_SIZES = [5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 42, 48, 56, 64, 72]
+# Font style names as in the font files (OpenType subfamily names); shown untranslated like the family names.
 STYLES = [("Regular", False, False), ("Bold", True, False), ("Italic", False, True), ("Bold Italic", True, True)]
-H_ALIGNS = [("LEFT", "Linksbündig"), ("CENTER", "Zentriert"), ("RIGHT", "Rechtsbündig"), ("JUSTIFY", "Blocksatz")]
-V_ALIGNS = [("TOP", "Oben"), ("CENTER", "Mitte"), ("BOTTOM", "Unten")]
+H_ALIGNS = [("LEFT", N_("Align left")), ("CENTER", N_("Align center")), ("RIGHT", N_("Align right")),
+            ("JUSTIFY", N_("Justify"))]
+V_ALIGNS = [("TOP", N_("Align top")), ("CENTER", N_("Align middle")), ("BOTTOM", N_("Align bottom"))]
 ANGLES = [0, 90, 180, 270]
-LATER = "Kommt später."
 SETTINGS_ORG = SETTINGS_APP = "etikettor"
 
 
@@ -297,31 +299,31 @@ class TextTab(_Tab):
         self._runs_warned = False
 
         # Inhalt (eigene Ergänzung: Text direkt hier bearbeiten)
-        self.sec_content = Section("Inhalt")
+        self.sec_content = Section(_("Content"))
         self.text = QPlainTextEdit()
         self.text.setMinimumHeight(56)
         self.text.setMaximumHeight(96)
-        self.text.setPlaceholderText("Text eingeben")
+        self.text.setPlaceholderText(_("Enter text"))
         self.sec_content.add(self.text)
         self.lay.addWidget(self.sec_content)
 
         # Schriftart
-        self.sec_font = Section("Schriftart")
+        self.sec_font = Section(_("Font"))
         self.font_name = QComboBox()
         self.font_name.setEditable(True)
         self.font_name.addItems(FONT_CHOICES)
-        self.font_name.setToolTip("Schriftart")
+        self.font_name.setToolTip(_("Font"))
         self.font_style = QComboBox()
         for name, _b, _i in STYLES:
             self.font_style.addItem(name)
-        self.font_style.setToolTip("Schriftschnitt")
+        self.font_style.setToolTip(_("Font style"))
         self.font_size = QComboBox()
         self.font_size.setEditable(True)
         self.font_size.addItems([_fmt_size(s) for s in FONT_SIZES])
-        self.font_size.setToolTip("Schriftgröße in pt")
+        self.font_size.setToolTip(_("Font size in pt"))
         self.font_size.setMinimumWidth(80)
-        self.btn_grow = _tool(_icon("grow"), tip="Schrift vergrößern")
-        self.btn_shrink = _tool(_icon("shrink"), tip="Schrift verkleinern")
+        self.btn_grow = _tool(_icon("grow"), tip=_("Increase font size"))
+        self.btn_shrink = _tool(_icon("shrink"), tip=_("Decrease font size"))
         size_row = QHBoxLayout()
         size_row.addWidget(self.font_size, 1)
         size_row.addSpacing(6)
@@ -331,10 +333,10 @@ class TextTab(_Tab):
         bold_f.setBold(True)
         it_f.setItalic(True)
         ul_f.setUnderline(True)
-        self.btn_bold = _tool(text="B", tip="Fett", checkable=True)
-        self.btn_italic = _tool(text="I", tip="Kursiv", checkable=True)
-        self.btn_underline = _tool(text="U", tip="Unterstrichen", checkable=True)
-        self.btn_color = _tool(text="A", tip="Textfarbe: der PT-P700 druckt nur Schwarz")
+        self.btn_bold = _tool(text="B", tip=_("Bold"), checkable=True)
+        self.btn_italic = _tool(text="I", tip=_("Italic"), checkable=True)
+        self.btn_underline = _tool(text="U", tip=_("Underline"), checkable=True)
+        self.btn_color = _tool(text="A", tip=_("Text color: the PT-P700 prints black only"))
         self.btn_color.setEnabled(False)
         for b, f in ((self.btn_bold, bold_f), (self.btn_italic, it_f), (self.btn_underline, ul_f),
                      (self.btn_color, QFont())):
@@ -355,12 +357,12 @@ class TextTab(_Tab):
         self.lay.addWidget(self.sec_font)
 
         # Ausrichtung (waagerecht / senkrecht)
-        self.sec_align = Section("Ausrichtung")
+        self.sec_align = Section(_("Alignment"))
         self.h_group = QButtonGroup(self)
         self.h_buttons: dict[str, QToolButton] = {}
         hrow = QHBoxLayout()
         for k, tip in H_ALIGNS:
-            b = _tool(_icon(f"h_{k}"), tip=tip, checkable=True, size=32)
+            b = _tool(_icon(f"h_{k}"), tip=_(tip), checkable=True, size=32)
             self.h_group.addButton(b)
             self.h_buttons[k] = b
             hrow.addWidget(b)
@@ -369,7 +371,7 @@ class TextTab(_Tab):
         self.v_buttons: dict[str, QToolButton] = {}
         vrow = QHBoxLayout()
         for k, tip in V_ALIGNS:
-            b = _tool(_icon(f"v_{k}"), tip=tip, checkable=True, size=32)
+            b = _tool(_icon(f"v_{k}"), tip=_(tip), checkable=True, size=32)
             self.v_group.addButton(b)
             self.v_buttons[k] = b
             vrow.addWidget(b)
@@ -379,10 +381,10 @@ class TextTab(_Tab):
         self.lay.addWidget(self.sec_align)
 
         # Textrichtung (im Original zweite „Ausrichtung“)
-        self.sec_dir = Section("Ausrichtung")
-        self.sec_dir.toggle.setToolTip("Textrichtung")
-        self.btn_dir_h = _tool(_icon("dir_h"), tip="Waagerechter Text", checkable=True, size=32)
-        self.btn_dir_v = _tool(_icon("dir_v"), tip="Senkrechter Text – " + LATER, checkable=True, size=32)
+        self.sec_dir = Section(_("Orientation"))
+        self.sec_dir.toggle.setToolTip(_("Text direction"))
+        self.btn_dir_h = _tool(_icon("dir_h"), tip=_("Horizontal text"), checkable=True, size=32)
+        self.btn_dir_v = _tool(_icon("dir_v"), tip=_("Vertical text – coming later."), checkable=True, size=32)
         self.btn_dir_h.setChecked(True)
         self.btn_dir_h.setEnabled(False)          # einzige Möglichkeit, bleibt gedrückt
         self.btn_dir_v.setEnabled(False)
@@ -394,33 +396,33 @@ class TextTab(_Tab):
         self.lay.addWidget(self.sec_dir)
 
         # Abstand
-        self.sec_space = Section("Abstand", open_=False)
+        self.sec_space = Section(_("Spacing"), open_=False)
         grid = QGridLayout()
         self.char_space = _spin(-20, 100, 0.5, "")
         self.line_space = _spin(-20, 100, 0.5, " pt")
-        grid.addWidget(QLabel("Zeichenabstand"), 0, 0)
+        grid.addWidget(QLabel(_("Character spacing")), 0, 0)
         grid.addWidget(self.char_space, 0, 1)
-        grid.addWidget(QLabel("Zeilenabstand"), 1, 0)
+        grid.addWidget(QLabel(_("Line spacing")), 1, 0)
         grid.addWidget(self.line_space, 1, 1)
         self.sec_space.add(grid)
         sp_hint = _hint_label()
-        sp_hint.setText("Zeichenabstand wird gespeichert, im Druckbild aber noch nicht berücksichtigt.")
+        sp_hint.setText(_("Character spacing is saved but not yet applied to the printed label."))
         self.sec_space.add(sp_hint)
         self.lay.addWidget(self.sec_space)
 
         # Textfeld
-        self.sec_field = Section("Textfeld", open_=False)
-        self.shrink = QCheckBox("Text verkleinern, damit er passt")
-        self.autolen = QCheckBox("Länge automatisch (Rahmen wächst mit dem Text)")
-        self.autolen.setToolTip("Aus: fester Rahmen. An: der Rahmen wird so lang wie der Text.")
+        self.sec_field = Section(_("Text box"), open_=False)
+        self.shrink = QCheckBox(_("Shrink text to fit"))
+        self.autolen = QCheckBox(_("Automatic length (box grows with the text)"))
+        self.autolen.setToolTip(_("Off: fixed box. On: the box is as long as the text."))
         for w in (self.shrink, self.autolen):
             self.sec_field.add(w)
         self.lay.addWidget(self.sec_field)
 
         # Nummerierung
-        self.sec_number = Section("Nummerierung", open_=False)
+        self.sec_number = Section(_("Numbering"), open_=False)
         nl = _hint_label()
-        nl.setText("Fortlaufende Nummern beim Drucken. " + LATER)
+        nl.setText(_("Sequential numbers when printing. Coming later."))
         self.sec_number.add(nl)
         self.sec_number.setEnabled(False)
         self.lay.addWidget(self.sec_number)
@@ -428,8 +430,8 @@ class TextTab(_Tab):
         self.lay.addStretch(1)
         brow = QHBoxLayout()
         brow.addStretch(1)
-        self.btn_default = QPushButton("Als Standard festlegen")
-        self.btn_default.setToolTip("Schriftart, Größe und Stil als Vorgabe für neue Texte speichern")
+        self.btn_default = QPushButton(_("Set as default"))
+        self.btn_default.setToolTip(_("Save font, size and style as the default for new text"))
         brow.addWidget(self.btn_default)
         self.lay.addLayout(brow)
         self.default_info = _hint_label()
@@ -441,7 +443,7 @@ class TextTab(_Tab):
         self.font_name.currentTextChanged.connect(self._on_font)
         self.font_style.currentIndexChanged.connect(self._on_style_combo)
         self.font_size.lineEdit().editingFinished.connect(self._on_font)
-        self.font_size.activated.connect(lambda *_: self._on_font())
+        self.font_size.activated.connect(lambda *_a: self._on_font())
         for b in (self.btn_bold, self.btn_italic, self.btn_underline):
             b.toggled.connect(self._on_style_buttons)
         self.btn_grow.clicked.connect(lambda: self.step_size(+1))
@@ -490,8 +492,8 @@ class TextTab(_Tab):
     def _update_runs_hint(self) -> None:
         o = self.obj
         if isinstance(o, TextObject) and len(o.runs) > 1:
-            self.runs_hint.setText(f"Der Text hat {len(o.runs)} unterschiedlich formatierte Abschnitte. Eine "
-                                   "Änderung an Schrift, Größe oder Stil gilt für den ganzen Text.")
+            self.runs_hint.setText(_("The text has {n} differently formatted sections. Changing the font, size or "
+                                     "style applies to the whole text.").format(n=len(o.runs)))
             self.runs_hint.show()
         elif not self._runs_warned:
             self.runs_hint.hide()
@@ -530,7 +532,7 @@ class TextTab(_Tab):
         self._loading = False
         self._on_font()
 
-    def _on_style_buttons(self, *_):
+    def _on_style_buttons(self, *_a):
         if self._loading:
             return
         self._loading = True
@@ -538,7 +540,7 @@ class TextTab(_Tab):
         self._loading = False
         self._on_font()
 
-    def _on_font(self, *_):
+    def _on_font(self, *_a):
         if self._loading or not isinstance(self.obj, TextObject):
             return
         o = self.obj
@@ -553,8 +555,7 @@ class TextTab(_Tab):
         self._loading = False
         if had_runs and not self._runs_warned:
             self._runs_warned = True
-            self.runs_hint.setText("Formatierung je Abschnitt wurde aufgehoben: der ganze Text hat jetzt "
-                                   "dieselbe Schrift.")
+            self.runs_hint.setText(_("Per-section formatting was removed: the whole text now uses the same font."))
             self.runs_hint.show()
         self._emit()
 
@@ -568,7 +569,7 @@ class TextTab(_Tab):
         self.font_size.setCurrentText(_fmt_size(nxt))
         self._on_font()
 
-    def _on_align(self, *_):
+    def _on_align(self, *_a):
         if self._loading or not isinstance(self.obj, TextObject):
             return
         o = self.obj
@@ -576,14 +577,14 @@ class TextTab(_Tab):
         o.v_align = next((k for k, b in self.v_buttons.items() if b.isChecked()), o.v_align)
         self._emit()
 
-    def _on_space(self, *_):
+    def _on_space(self, *_a):
         if self._loading or not isinstance(self.obj, TextObject):
             return
         self.obj.char_space = round(self.char_space.value(), 2)
         self.obj.line_space = round(self.line_space.value(), 2)
         self._emit()
 
-    def _on_field(self, *_):
+    def _on_field(self, *_a):
         if self._loading or not isinstance(self.obj, TextObject):
             return
         o = self.obj
@@ -597,9 +598,10 @@ class TextTab(_Tab):
     def store_default(self) -> Font:
         f = self.current_font()
         save_default_font(f)
-        self.default_info.setText(f"Neue Texte: {f.name}, {_fmt_size(f.size)} pt"
-                                  + (", fett" if f.bold else "") + (", kursiv" if f.italic else "")
-                                  + (", unterstrichen" if f.underline else ""))
+        parts = [f.name, _("{size} pt").format(size=_fmt_size(f.size))]
+        parts += [word for on, word in ((f.bold, _("bold")), (f.italic, _("italic")),
+                                        (f.underline, _("underlined"))) if on]
+        self.default_info.setText(_("New text: {font}").format(font=", ".join(parts)))
         self.default_info.show()
         return f
 
@@ -668,15 +670,15 @@ class _EffectSlider(QWidget):
 class ImageTab(_Tab):
     """Reiter „Bild“: Datei (Name + Ändern…), Effekt (Helligkeit, Kontrast), Schwarz-Weiß (Schwelle)."""
 
-    IMAGE_FILTER = "Bilder (*.png *.jpg *.jpeg *.bmp *.gif *.webp);;Alle Dateien (*)"
+    IMAGE_FILTER = N_("Images (*.png *.jpg *.jpeg *.bmp *.gif *.webp);;All files (*)")
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.sec_file = Section("Datei")
+        self.sec_file = Section(_("File"))
         self.file_name = QLabel("–")
         self.file_name.setWordWrap(True)
-        self.btn_change = QPushButton("Ändern…")
-        self.btn_change.setToolTip("Anderes Bild wählen; Lage und Größe bleiben")
+        self.btn_change = QPushButton(_("Change…"))
+        self.btn_change.setToolTip(_("Choose another image; position and size stay the same"))
         self.sec_file.add(self.file_name)
         self.sec_file.add(self.btn_change)
         self.file_error = _hint_label("#b00020")
@@ -684,26 +686,26 @@ class ImageTab(_Tab):
         self.sec_file.add(self.file_error)
         self.lay.addWidget(self.sec_file)
 
-        self.sec_effect = Section("Effekt")
-        self.brightness = _EffectSlider("Helligkeit")
-        self.contrast = _EffectSlider("Kontrast")
+        self.sec_effect = Section(_("Effect"))
+        self.brightness = _EffectSlider(_("Brightness"))
+        self.contrast = _EffectSlider(_("Contrast"))
         self.sec_effect.add(self.brightness)
         self.sec_effect.add(self.contrast)
-        self.btn_reset = QPushButton("Zurücksetzen")
-        self.btn_reset.setToolTip("Helligkeit und Kontrast auf 50")
+        self.btn_reset = QPushButton(_("Reset"))
+        self.btn_reset.setToolTip(_("Set brightness and contrast to 50"))
         rrow = QHBoxLayout()
         rrow.addStretch(1)
         rrow.addWidget(self.btn_reset)
         self.sec_effect.add(rrow)
         self.lay.addWidget(self.sec_effect)
 
-        self.sec_mono = Section("Schwarz-Weiß", open_=False)
-        self.threshold = _EffectSlider("Schwelle")
+        self.sec_mono = Section(_("Black and white"), open_=False)
+        self.threshold = _EffectSlider(_("Threshold"))
         self.threshold.slider.setRange(1, 254)
         self.threshold.slider.setTickInterval(32)
         self.sec_mono.add(self.threshold)
         th = _hint_label()
-        th.setText("Grauwerte unter der Schwelle werden schwarz gedruckt (Standard 128).")
+        th.setText(_("Gray values below the threshold are printed black (default 128)."))
         self.sec_mono.add(th)
         self.lay.addWidget(self.sec_mono)
         self.lay.addStretch(1)
@@ -723,12 +725,12 @@ class ImageTab(_Tab):
         if not ok:
             self.file_name.setText("–")
             return
-        self.file_name.setText(o.original_name or "(ohne Namen)")
+        self.file_name.setText(o.original_name or _("(unnamed)"))
         self.brightness.setValue(getattr(o, "brightness", 50))
         self.contrast.setValue(getattr(o, "contrast", 50))
         self.threshold.setValue(o.threshold)
 
-    def _on_effect(self, *_):
+    def _on_effect(self, *_a):
         if self._loading or not isinstance(self.obj, ImageObject):
             return
         self.obj.brightness = self.brightness.value()
@@ -745,7 +747,7 @@ class ImageTab(_Tab):
 
     def _choose_file(self) -> None:
         start = os.path.expanduser("~")
-        path, _ = QFileDialog.getOpenFileName(self, "Bild wählen", start, self.IMAGE_FILTER)
+        path, _filter = QFileDialog.getOpenFileName(self, _("Choose image"), start, _(self.IMAGE_FILTER))
         if path:
             self.replace_image(path)
 
@@ -762,7 +764,7 @@ class ImageTab(_Tab):
             buf = io.BytesIO()
             img.save(buf, "PNG")
         except Exception as e:  # noqa: BLE001 - Meldung im Feld statt Absturz
-            self.file_error.setText(f"Bild nicht lesbar: {e}")
+            self.file_error.setText(_("Cannot read image: {error}").format(error=e))
             self.file_error.show()
             return False
         self.obj.png = buf.getvalue()
@@ -780,49 +782,49 @@ class LayoutTab(_Tab):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.sec_geo = Section("Position und Größe")
+        self.sec_geo = Section(_("Position and size"))
         g = QGridLayout()
         g.setHorizontalSpacing(6)
         self.gx, self.gy = _spin(-50, 2000, 0.5, " mm"), _spin(-50, 200, 0.5, " mm")
         self.gw, self.gh = _spin(0.5, 2000, 0.5, " mm"), _spin(0.5, 200, 0.5, " mm")
         g.setVerticalSpacing(2)
         # Beschriftung über dem Feld, zwei Spalten: passt in die schmale Leiste
-        for row, pair in enumerate(((("X", self.gx), ("Y", self.gy)), (("Breite", self.gw), ("Höhe", self.gh)))):
+        for row, pair in enumerate(((("X", self.gx), ("Y", self.gy)), ((_("Width"), self.gw), (_("Height"), self.gh)))):
             for col, (t, w) in enumerate(pair):
                 w.setMinimumWidth(60)
                 g.addWidget(QLabel(t), row * 2, col)
                 g.addWidget(w, row * 2 + 1, col)
         self.sec_geo.add(g)
-        self.keep_aspect = QCheckBox("Seitenverhältnis beibehalten")
+        self.keep_aspect = QCheckBox(_("Keep aspect ratio"))
         self.keep_aspect.setChecked(True)
         self.sec_geo.add(self.keep_aspect)
         self.lay.addWidget(self.sec_geo)
 
-        self.sec_rot = Section("Drehen")
+        self.sec_rot = Section(_("Rotate"))
         self.angle = QComboBox()
         for a in ANGLES:
             self.angle.addItem(f"{a}°", a)
         rrow = QHBoxLayout()
-        rrow.addWidget(QLabel("Winkel"))
+        rrow.addWidget(QLabel(_("Angle")))
         rrow.addWidget(self.angle, 1)
         self.sec_rot.add(rrow)
         self.rot_hint = _hint_label()
-        self.rot_hint.setText("Gedrehte Objekte zeigt die Vorschau unten so, wie sie gedruckt werden.")
+        self.rot_hint.setText(_("The preview below shows rotated objects the way they will be printed."))
         self.sec_rot.add(self.rot_hint)
         self.lay.addWidget(self.sec_rot)
 
-        self.sec_pos = Section("Auf dem Band ausrichten")
-        self.btn_center_h = QPushButton(_icon("center_h"), "Waagerecht zentrieren")
-        self.btn_center_h.setToolTip("Mittig entlang des Labels")
-        self.btn_center_v = QPushButton(_icon("center_v"), "Senkrecht zentrieren")
-        self.btn_center_v.setToolTip("Mittig quer zum Band")
+        self.sec_pos = Section(_("Align on tape"))
+        self.btn_center_h = QPushButton(_icon("center_h"), _("Center horizontally"))
+        self.btn_center_h.setToolTip(_("Center along the label"))
+        self.btn_center_v = QPushButton(_icon("center_v"), _("Center vertically"))
+        self.btn_center_v.setToolTip(_("Center across the tape"))
         self.sec_pos.add(self.btn_center_h)
         self.sec_pos.add(self.btn_center_v)
         self.lay.addWidget(self.sec_pos)
 
-        self.sec_lock = Section("Sperren")
-        self.locked = QCheckBox("Objekt sperren")
-        self.locked.setToolTip("Gesperrte Objekte lassen sich nicht verschieben und nicht in der Größe ändern")
+        self.sec_lock = Section(_("Lock"))
+        self.locked = QCheckBox(_("Lock object"))
+        self.locked.setToolTip(_("Locked objects cannot be moved or resized"))
         self.sec_lock.add(self.locked)
         self.lay.addWidget(self.sec_lock)
         self.lay.addStretch(1)
@@ -859,7 +861,7 @@ class LayoutTab(_Tab):
         for w in (self.gx, self.gy, self.gw, self.gh, self.btn_center_h, self.btn_center_v, self.angle):
             w.setEnabled(on)
 
-    def _on_geometry(self, *_):
+    def _on_geometry(self, *_a):
         if self._loading or self.obj is None:
             return
         b = self.obj.box
@@ -880,7 +882,7 @@ class LayoutTab(_Tab):
         b.width, b.height = round(new_w, 3), round(new_h, 3)
         self._emit()
 
-    def _on_angle(self, *_):
+    def _on_angle(self, *_a):
         if self._loading or self.obj is None:
             return
         self.obj.box.angle = int(self.angle.currentData())
@@ -933,25 +935,25 @@ class MehrTab(_Tab):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.sec_obj = Section("Objekt")
+        self.sec_obj = Section(_("Object"))
         nrow = QHBoxLayout()
-        nrow.addWidget(QLabel("Name"))
+        nrow.addWidget(QLabel(_("Name")))
         self.name = QLineEdit()
-        self.name.setToolTip("Objektname in der .lbx (z. B. für Vorlagen: Text1, Image2)")
+        self.name.setToolTip(_("Object name in the .lbx file (e.g. for templates: Text1, Image2)"))
         nrow.addWidget(self.name, 1)
         self.sec_obj.add(nrow)
         self.kind_info = _hint_label()
         self.sec_obj.add(self.kind_info)
         self.lay.addWidget(self.sec_obj)
 
-        self.sec_emoji = Section("Emoji")
-        self.btn_emoji = QPushButton("Emoji vorne einfügen…")
-        self.btn_emoji.setToolTip("Ein Emoji an den Textanfang setzen (Regel: Emoji vorne)")
+        self.sec_emoji = Section(_("Emoji"))
+        self.btn_emoji = QPushButton(_("Insert emoji at the start…"))
+        self.btn_emoji.setToolTip(_("Put an emoji at the start of the text (rule: emoji first)"))
         self.sec_emoji.add(self.btn_emoji)
         self.lay.addWidget(self.sec_emoji)
 
         self.lay.addStretch(1)
-        self.btn_delete = QPushButton("Objekt löschen")
+        self.btn_delete = QPushButton(_("Delete object"))
         self.btn_delete.setIcon(self.style().standardIcon(QStyle.SP_TrashIcon))
         self.lay.addWidget(self.btn_delete)
 
@@ -970,9 +972,14 @@ class MehrTab(_Tab):
             self.kind_info.setText("")
             return
         self.name.setText(o.box.name or "")
-        info = {"clipart": f"Symbol aus einer Brother-Schrift ({getattr(o, 'original_name', '')}). Wird nicht "
-                           "gedruckt; besser durch Emoji oder Bild ersetzen.",
-                "line": f"Linie, Stärke {getattr(o, 'width', 0):g} pt"}.get(kind_of(o), "")
+        kind = kind_of(o)
+        if kind == "clipart":
+            info = _("Symbol from a Brother font ({name}). It is not printed; better replace it with an emoji "
+                     "or an image.").format(name=getattr(o, "original_name", ""))
+        elif kind == "line":
+            info = _("Line, width {width} pt").format(width=f"{getattr(o, 'width', 0):g}")
+        else:
+            info = ""
         self.kind_info.setText(info)
         self.kind_info.setVisible(bool(info))
 
@@ -987,8 +994,8 @@ class MehrTab(_Tab):
 
 # ---------------------------------------------------------------- Reiterkopf + Seiten
 
-TAB_TITLES = {"text": "Text", "image": "Bild", "symbol": "Symbol", "barcode": "Barcode",
-              "layout": "Layout", "mehr": "Mehr"}
+TAB_TITLES = {"text": N_("Text"), "image": N_("Image"), "symbol": N_("Symbol"), "barcode": N_("Barcode"),
+              "layout": N_("Layout"), "mehr": N_("More")}
 
 _TABBAR_CSS = ("QTabBar { qproperty-drawBase: 0; }"
                "QTabBar::tab { background: transparent; border: none; padding: 6px 10px 5px 10px;"
@@ -1104,7 +1111,8 @@ class ObjectPropertiesWidget(QWidget):
 
     def select_tab(self, key_or_title: str) -> bool:
         for i, (k, _w) in enumerate(self._tabs):
-            if key_or_title in (k, TAB_TITLES.get(k, k)):
+            title = TAB_TITLES.get(k, k)
+            if key_or_title in (k, title, _(title)):
                 self.tabbar.setCurrentIndex(i)
                 return True
         return False
@@ -1123,7 +1131,7 @@ class ObjectPropertiesWidget(QWidget):
             while self.tabbar.count():
                 self.tabbar.removeTab(0)
             for k, _w in tabs:
-                self.tabbar.addTab(TAB_TITLES.get(k, k))
+                self.tabbar.addTab(_(TAB_TITLES.get(k, k)))
             keys = [k for k, _ in tabs]
             # „Layout“/„Mehr“ bleiben gewählt, wenn man zwischen Objektarten wechselt; sonst erster Reiter
             idx = keys.index(prev) if prev in ("layout", "mehr") and prev in keys else 0

@@ -27,6 +27,7 @@ from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFrame
                              QPushButton, QScrollArea, QSizePolicy, QSpinBox, QToolButton, QVBoxLayout, QWidget)
 
 from .barcodedialog import pil_to_pixmap
+from .i18n import _
 from .model import Label
 
 PRINT_DPI = 180
@@ -243,9 +244,10 @@ class PrintDialog(QDialog):
     def __init__(self, label: Label, parent=None, queue: str = "PT-P700", render_module=None):
         super().__init__(parent)
         self.label = label
-        self.setWindowTitle("Drucken")
+        self.setWindowTitle(_("Print"))
         self.resize(980, 620)
         self.printed = False
+        self.failed = False
         self.last_result = ""
         self.notes: list[str] = []
         if render_module is None:
@@ -270,7 +272,7 @@ class PrintDialog(QDialog):
         ll.setContentsMargins(16, 10, 14, 10)
         ll.setSpacing(4)
 
-        ll.addWidget(_heading("Drucker"))
+        ll.addWidget(_heading(_("Printer")))
         self.queue = QComboBox()
         self.queue.setEditable(True)
         qs = list_queues()
@@ -278,11 +280,11 @@ class PrintDialog(QDialog):
             qs.insert(0, queue)
         self.queue.addItems(qs)
         self.queue.setCurrentText(queue or "PT-P700")
-        self.queue.setToolTip("CUPS-Warteschlange (lpstat -e)")
+        self.queue.setToolTip(_("CUPS queue (lpstat -e)"))
         ll.addWidget(self.queue)
         ll.addWidget(_hline())
 
-        ll.addWidget(_heading("Kopien"))
+        ll.addWidget(_heading(_("Copies")))
         self.copies = QSpinBox()
         self.copies.setRange(1, 200)
         self.copies.setValue(1)
@@ -290,27 +292,26 @@ class PrintDialog(QDialog):
         ll.addWidget(self.copies)
         ll.addWidget(_hline())
 
-        ll.addWidget(_heading("Qualität"))
+        ll.addWidget(_heading(_("Quality")))
         self.quality = QComboBox()
-        self.quality.addItem("Standard 180 × 180 dpi")
+        self.quality.addItem(_("Standard 180 × 180 dpi"))
         self.quality.setEnabled(False)
-        self.quality.setToolTip("Der PT-P700 druckt mit 180 dpi.")
+        self.quality.setToolTip(_("The PT-P700 prints at 180 dpi."))
         ll.addWidget(self.quality)
         ll.addWidget(_hline())
 
-        ll.addWidget(_heading("Optionen"))
+        ll.addWidget(_heading(_("Options")))
         self.sketch = CutSketch()
         ll.addWidget(self.sketch)
-        self.auto_cut = QCheckBox("Autoschnitt")
+        self.auto_cut = QCheckBox(_("Auto cut"))
         self.auto_cut.setChecked(True)
-        self.auto_cut.setToolTip("Nach jedem Etikett abschneiden")
-        self.chain = QCheckBox("Kettendruck")
-        self.chain.setToolTip("Nach dem letzten Etikett nicht abschneiden und nicht vorschieben "
-                              "(spart Band beim nächsten Druck)")
-        self.special = QCheckBox("Spezialband (kein Schnitt)")
-        self.special.setToolTip("Für Bänder, die nicht geschnitten werden dürfen (z. B. Stoff, Schrumpfschlauch)")
-        self.mirror = QCheckBox("Spiegeldruck")
-        self.mirror.setToolTip("Spiegelverkehrt drucken (für transparentes Band, von hinten lesbar)")
+        self.auto_cut.setToolTip(_("Cut after each label"))
+        self.chain = QCheckBox(_("Chain printing"))
+        self.chain.setToolTip(_("Do not cut or feed after the last label (saves tape on the next print)"))
+        self.special = QCheckBox(_("Special tape (no cut)"))
+        self.special.setToolTip(_("For tapes that must not be cut (e.g. fabric, heat-shrink tubing)"))
+        self.mirror = QCheckBox(_("Mirror printing"))
+        self.mirror.setToolTip(_("Print mirror-inverted (for clear tape, readable from the back)"))
         for c in (self.auto_cut, self.chain, self.special):
             ll.addWidget(c)
         ll.addSpacing(8)
@@ -321,9 +322,9 @@ class PrintDialog(QDialog):
         self.more = QWidget()
         ml = QVBoxLayout(self.more)
         ml.setContentsMargins(0, 0, 0, 0)
-        ml.addWidget(_heading("CUPS-Host"))
+        ml.addWidget(_heading(_("CUPS host")))
         self.host = QLineEdit()
-        self.host.setPlaceholderText("leer = lokaler CUPS")
+        self.host.setPlaceholderText(_("empty = local CUPS"))
         ml.addWidget(self.host)
         self.more.hide()
         ll.addWidget(self.more)
@@ -342,11 +343,11 @@ class PrintDialog(QDialog):
         self.tape_box.setObjectName("tape")
         tl = QVBoxLayout(self.tape_box)
         tl.setContentsMargins(8, 6, 8, 6)
-        q = QLabel(f"<b>Ist {label.tape_mm} mm Band eingelegt?</b><br>"
-                   "Vorschau prüfen, dann bestätigen.")
+        q = QLabel("<b>{}</b><br>{}".format(_("Is {mm} mm tape loaded?").format(mm=label.tape_mm),
+                                            _("Check the preview, then confirm.")))
         q.setWordWrap(True)
         tl.addWidget(q)
-        self.confirm = QCheckBox(f"Ja, {label.tape_mm} mm Band ist eingelegt")
+        self.confirm = QCheckBox(_("Yes, {mm} mm tape is loaded").format(mm=label.tape_mm))
         self.confirm.setStyleSheet("font-weight: bold")
         tl.addWidget(self.confirm)
 
@@ -380,22 +381,22 @@ class PrintDialog(QDialog):
         root.addWidget(_hline())
         bar = QHBoxLayout()
         bar.setContentsMargins(16, 8, 16, 10)
-        self.btn_more = QPushButton("Mehr")
+        self.btn_more = QPushButton(_("More"))
         self.btn_more.setCheckable(True)
         self.btn_more.toggled.connect(self._toggle_more)
-        self.btn_dry = QPushButton("Probelauf")
-        self.btn_dry.setToolTip("Druckertreiber offline laufen lassen, nichts drucken")
+        self.btn_dry = QPushButton(_("Dry run"))
+        self.btn_dry.setToolTip(_("Run the printer driver offline, print nothing"))
         bar.addWidget(self.btn_more)
         bar.addWidget(self.btn_dry)
         bar.addStretch(1)
         self.count_label = QLabel()
         bar.addWidget(self.count_label)
         bar.addSpacing(8)
-        self.btn_print = QPushButton("Drucken")
+        self.btn_print = QPushButton(_("Print"))
         self.btn_print.setDefault(True)
         self.btn_print.setStyleSheet("QPushButton:enabled { background: #1f6feb; color: white; "
                                      "padding: 4px 14px; border-radius: 3px; }")
-        self.btn_cancel = QPushButton("Abbrechen")
+        self.btn_cancel = QPushButton(_("Cancel"))
         bar.addWidget(self.btn_print)
         bar.addWidget(self.btn_cancel)
         root.addLayout(bar)
@@ -420,16 +421,16 @@ class PrintDialog(QDialog):
     # ---- Anzeige
     def _render_preview(self) -> None:
         if self.render is None or not hasattr(self.render, "render"):
-            self.preview.set_error("Modul etikettor.render fehlt: keine Vorschau, kein Druck möglich.")
+            self.preview.set_error(_("Module etikettor.render is missing: no preview, printing not possible."))
             return
         try:
             self.preview.set_image(self.render.render(self.label))
         except Exception as e:
-            self.preview.set_error(f"Fehler beim Rendern: {e}")
+            self.preview.set_error(_("Rendering error: {error}").format(error=e))
 
     def _toggle_more(self, on: bool) -> None:
         self.more.setVisible(on)
-        self.btn_more.setText("Weniger" if on else "Mehr")
+        self.btn_more.setText(_("Less") if on else _("More"))
 
     def _options_changed(self, *_a) -> None:
         special = self.special.isChecked()
@@ -442,7 +443,7 @@ class PrintDialog(QDialog):
     def _count_changed(self, *_a) -> None:
         n = self.copies.value()
         self.preview.set_count(n)
-        self.count_label.setText(f"Anzahl der Etiketten (1-200): <b>{n}</b>")
+        self.count_label.setText(_("Number of labels (1-200): {n}").format(n=f"<b>{n}</b>"))
 
     def _sync_buttons(self, *_a) -> None:
         self.btn_print.setEnabled(self._can_print and self.confirm.isChecked())
@@ -477,26 +478,29 @@ class PrintDialog(QDialog):
         kw = self._kwargs(dry)
         copies = kw["copies"]
         QApplication.setOverrideCursor(Qt.WaitCursor)
+        self.failed = False
         try:
             res, dropped = call_print_label(self.render.print_label, self.label, **kw)
             results = [str(res)]
             if "copies" in dropped and not dry and copies > 1:
-                for _ in range(copies - 1):
+                for _i in range(copies - 1):
                     results.append(str(self.render.print_label(self.label, **{k: v for k, v in kw.items()
                                                                             if k not in dropped})))
             self.notes = []
             for k in dropped:
                 if k == "copies":
                     if copies > 1:
-                        self.notes.append("Kopien: einzeln als Aufträge geschickt" if not dry
-                                          else "Kopien: Druckfunktion kennt den Parameter noch nicht")
+                        self.notes.append(_("Copies: sent as separate jobs") if not dry
+                                          else _("Copies: the print function does not know this parameter yet"))
                 elif kw.get(k):
-                    self.notes.append(f"{k}: von der Druckfunktion noch nicht unterstützt, ignoriert")
-            text = ("Probelauf (nichts gedruckt): " if dry else "Gedruckt: ") + "; ".join(results)
+                    self.notes.append(_("{option}: not supported by the print function yet, ignored").format(option=k))
+            result = "; ".join(results)
+            text = (_("Dry run (nothing printed): {result}") if dry else _("Printed: {result}")).format(result=result)
             if self.notes:
-                text += "\nHinweis: " + "; ".join(self.notes)
+                text += "\n" + _("Note: {notes}").format(notes="; ".join(self.notes))
         except Exception as e:
-            text = f"Fehler: {type(e).__name__}: {e}"
+            self.failed = True
+            text = _("Error: {kind}: {message}").format(kind=type(e).__name__, message=e)
         finally:
             QApplication.restoreOverrideCursor()
         self.last_result = text
@@ -512,8 +516,8 @@ class PrintDialog(QDialog):
         if not (self._can_print and self.confirm.isChecked()):
             return ""
         text = self._call(dry=False)
-        if not text.startswith("Fehler"):
+        if not self.failed:
             self.printed = True
-            self.btn_cancel.setText("Schließen")
+            self.btn_cancel.setText(_("Close"))
         self.confirm.setChecked(False)          # nächster Druck braucht neue Bestätigung
         return text

@@ -17,7 +17,8 @@ import sys
 import traceback
 from typing import Optional
 
-from PyQt5.QtCore import QPointF, QRectF, QSettings, QSize, QSizeF, Qt, QTimer, pyqtSignal
+from PyQt5.QtCore import (QLibraryInfo, QLocale, QPointF, QRectF, QSettings, QSize, QSizeF, Qt, QTimer, QTranslator,
+                          pyqtSignal)
 from PyQt5.QtGui import (QBrush, QColor, QCursor, QFont, QIcon, QImage, QKeySequence, QPainter, QPen, QPixmap,
                          QTextBlockFormat, QTextCharFormat, QTextCursor, QTextDocument, QTextOption)
 from PyQt5.QtWidgets import (QAction, QActionGroup, QApplication, QCheckBox, QComboBox, QDialog,
@@ -29,6 +30,8 @@ from PyQt5.QtWidgets import (QAction, QActionGroup, QApplication, QCheckBox, QCo
                              QWidget)
 
 from . import barcodedialog, panels, printdialog, symbolpanel, symbols
+from . import i18n
+from .i18n import N_, _
 from .model import (PT_PER_MM, Box, ClipartObject, Font, ImageObject, Label, LineObject, Run, TextObject)
 
 APP_NAME = "etikettor"
@@ -41,16 +44,16 @@ FONT_CHOICES = ["Helsinki", "Liberation Sans", "Noto Sans", "DejaVu Sans", "Impa
 # Anzeige-Ersatz für Schriften, die es unter Linux nicht gibt (maßgeblich ist render.py)
 FONT_SUBST = {"helsinki": "Liberation Sans", "arial": "Liberation Sans", "segoe ui emoji": "Noto Color Emoji",
               "segoe ui symbol": "Liberation Sans", "impact": "DejaVu Sans"}
-CLIPART_QUESTION = ("Diese Vorlage enthält Brother-Symbole, die unter Linux nicht verfügbar sind. "
-                    "Durch ähnliche eigene Symbole ersetzen?")
-H_ALIGNS = [("LEFT", "Links"), ("CENTER", "Mitte"), ("RIGHT", "Rechts"), ("JUSTIFY", "Blocksatz")]
-V_ALIGNS = [("TOP", "Oben"), ("CENTER", "Mitte"), ("BOTTOM", "Unten")]
-KIND_NAMES = {"text": "Text", "image": "Bild", "clipart": "Symbol (Platzhalter)", "line": "Linie",
-              "frame": "Rahmen", "shape": "Form", "barcode": "Barcode", "symbol": "Symbol"}
+CLIPART_QUESTION = N_("This template contains Brother symbols that are not available on Linux. "
+                      "Replace them with similar built-in symbols?")
+H_ALIGNS = [("LEFT", N_("Left")), ("CENTER", N_("Center")), ("RIGHT", N_("Right")), ("JUSTIFY", N_("Justify"))]
+V_ALIGNS = [("TOP", N_("Top")), ("CENTER", N_("Center")), ("BOTTOM", N_("Bottom"))]
+KIND_NAMES = {"text": N_("Text"), "image": N_("Image"), "clipart": N_("Symbol (placeholder)"), "line": N_("Line"),
+              "frame": N_("Frame"), "shape": N_("Shape"), "barcode": N_("Barcode"), "symbol": N_("Symbol")}
 # Objektarten, die die Arbeitsfläche aus dem Druckbild (render.py) zeichnet: sehen dann aus wie gedruckt
 PRINT_LOOK_KINDS = ("symbol", "barcode", "shape", "frame")
 SAMPLES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "samples")
-LATER = "Kommt in einer späteren Version."
+LATER = N_("{feature}: coming in a later version.")
 # Druckeinstellungen, die nicht im Label stehen (Dialog „Schnittlinie“). Wird beim Drucken an
 # render.print_label weitergegeben, sobald dessen Signatur den Parameter kennt.
 PRINT_SETTINGS = {"auto_cut": True}
@@ -421,9 +424,9 @@ class ObjectItem(QGraphicsRectItem):
                 painter.setRenderHint(QPainter.SmoothPixmapTransform)
                 painter.drawPixmap(r, self._pixmap, QRectF(self._pixmap.rect()))
             else:
-                self._paint_placeholder(painter, r, "Bild?")
+                self._paint_placeholder(painter, r, _("Image?"))
         elif isinstance(o, ClipartObject):
-            self._paint_placeholder(painter, r, "Symbol")
+            self._paint_placeholder(painter, r, _("Symbol"))
         elif isinstance(o, LineObject):
             pen = QPen(Qt.black, max(o.width, 0.3))
             painter.setPen(pen)
@@ -516,7 +519,7 @@ class ObjectItem(QGraphicsRectItem):
         f.setPixelSize(max(1, round(min(r.height() * 0.3, 6) * s)))
         painter.setFont(f)
         painter.setPen(QColor(37, 99, 190))
-        name = KIND_NAMES.get(kind, kind)
+        name = _(KIND_NAMES[kind]) if kind in KIND_NAMES else kind
         rr = QRectF(r.x() * s, r.y() * s, r.width() * s, r.height() * s)
         painter.drawText(rr, Qt.AlignCenter, name)
         painter.restore()
@@ -780,7 +783,7 @@ class ZoomWidget(QFrame):
         lay.setSpacing(0)
         self.btn_out = QToolButton()
         self.btn_out.setText("−")
-        self.btn_out.setToolTip("Verkleinern (Strg+Mausrad)")
+        self.btn_out.setToolTip(_("Zoom out (Ctrl+mouse wheel)"))
         self.pct = QComboBox()
         self.pct.setEditable(True)
         self.pct.setInsertPolicy(QComboBox.NoInsert)
@@ -788,10 +791,10 @@ class ZoomWidget(QFrame):
         self.pct.setMinimumWidth(78)
         for s in self.STEPS:
             self.pct.addItem(f"{s} %", s)
-        self.pct.addItem("Einpassen", 0)
+        self.pct.addItem(_("Fit"), 0)
         self.btn_in = QToolButton()
         self.btn_in.setText("+")
-        self.btn_in.setToolTip("Vergrößern (Strg+Mausrad)")
+        self.btn_in.setToolTip(_("Zoom in (Ctrl+mouse wheel)"))
         sep1, sep2 = QFrame(), QFrame()
         for sp in (sep1, sep2):
             sp.setFrameShape(QFrame.VLine)
@@ -933,7 +936,7 @@ class CanvasArea(QWidget):
         for b in (self.btn_prev, self.btn_next):
             b.setAutoRaise(True)
             b.setEnabled(False)
-            b.setToolTip("Vorheriges/nächstes Blatt (kommt mit mehreren Blättern)")
+            b.setToolTip(_("Previous/next sheet (comes with multiple sheets)"))
             tabs_row.addWidget(b)
         self.tabs = QTabBar()
         self.tabs.setDrawBase(False)
@@ -941,15 +944,15 @@ class CanvasArea(QWidget):
         self.tabs.setStyleSheet("QTabBar::tab { border: none; padding: 3px 10px; }"
                                 "QTabBar::tab:selected { color: #2563be; font-weight: bold;"
                                 " border-bottom: 2px solid #2563be; }")
-        self.tabs.addTab("Blatt 1")
+        self.tabs.addTab(_("Sheet {n}").format(n=1))
         tabs_row.addWidget(self.tabs)
         self.btn_add_sheet = QToolButton()
         self.btn_add_sheet.setText("+")
         self.btn_add_sheet.setAutoRaise(True)
-        self.btn_add_sheet.setToolTip("Blatt hinzufügen")
+        self.btn_add_sheet.setToolTip(_("Add sheet"))
         self.btn_add_sheet.setStyleSheet("QToolButton { color: #2563be; font-weight: bold; font-size: 16px; }")
         self.btn_add_sheet.clicked.connect(lambda: QMessageBox.information(
-            self, "Blatt hinzufügen", "Mehrere Blätter kommen später."))
+            self, _("Add sheet"), _("Multiple sheets are coming later.")))
         tabs_row.addWidget(self.btn_add_sheet)
         tabs_row.addStretch(1)
         lay.addLayout(tabs_row)
@@ -1055,22 +1058,22 @@ class LabelSettingsPanel(QWidget):
         lay.setSpacing(0)
 
         # Drucker
-        s = Section("Drucker")
+        s = Section(_("Printer"))
         self.printer = QComboBox()
         self.printer.addItems(list_printers())
         # lange Queue-Namen dürfen das Feld nicht verbreitern
         self.printer.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.printer.setMinimumContentsLength(8)
-        self.printer.setToolTip("CUPS-Warteschlange (lpstat -e)")
+        self.printer.setToolTip(_("CUPS queue (lpstat -e)"))
         s.add(self.printer)
-        self.printer_info = QLabel("Brother PT-P700 über CUPS")
+        self.printer_info = QLabel(_("Brother PT-P700 via CUPS"))
         self.printer_info.setStyleSheet("color: gray")
         self.printer_info.setWordWrap(True)
         s.add(self.printer_info)
         lay.addWidget(s)
 
         # Druckmedium
-        s = Section("Druckmedium")
+        s = Section(_("Tape"))
         self.tape_state = QLabel()
         self.tape_state.setFixedSize(20, 20)
         s.head_extra.addWidget(self.tape_state)
@@ -1081,12 +1084,12 @@ class LabelSettingsPanel(QWidget):
         self.tape.addItem("24 mm", 24)
         row.addWidget(self.tape, 1)
         s.add(row)
-        self.btn_check = QPushButton("Medium prüfen")
+        self.btn_check = QPushButton(_("Check tape"))
         s.add(self.btn_check)
         lay.addWidget(s)
 
         # Länge
-        s = Section("Länge")
+        s = Section(_("Length"))
         row = QHBoxLayout()
         row.addWidget(_icon_label("length"))
         self.length = QDoubleSpinBox()
@@ -1095,7 +1098,7 @@ class LabelSettingsPanel(QWidget):
         self.length.setSuffix(" mm")
         row.addWidget(self.length, 1)
         s.add(row)
-        self.fixed_len = QCheckBox("Feste Länge")
+        self.fixed_len = QCheckBox(_("Fixed length"))
         s.add(self.fixed_len)
         self.len_info = QLabel()
         self.len_info.setStyleSheet("color: gray")
@@ -1103,40 +1106,40 @@ class LabelSettingsPanel(QWidget):
         lay.addWidget(s)
 
         # Ränder
-        s = Section("Ränder")
+        s = Section(_("Margins"))
         self.margin = QDoubleSpinBox()
         self.margin.setRange(0, 50)
         self.margin.setDecimals(1)
         self.margin.setSingleStep(0.5)
         self.margin.setSuffix(" mm")
-        self.margin.setToolTip("Vor- und Nachlauf am Anfang und Ende des Labels")
+        self.margin.setToolTip(_("Blank space at the start and end of the label"))
         s.add(self.margin)
         lay.addWidget(s)
 
         # Ausrichtung
-        s = Section("Ausrichtung")
-        self.landscape = QRadioButton("Querformat")
+        s = Section(_("Orientation"))
+        self.landscape = QRadioButton(_("Landscape"))
         self.landscape.setChecked(True)
-        self.portrait = QRadioButton("Hochformat")
+        self.portrait = QRadioButton(_("Portrait"))
         self.portrait.setEnabled(False)
-        self.portrait.setToolTip("Hochformat kommt später.")
+        self.portrait.setToolTip(_("Portrait is coming later."))
         s.add(self.landscape)
         s.add(self.portrait)
         lay.addWidget(s)
 
         # Schnittlinie
-        s = Section("Schnittlinie")
+        s = Section(_("Cut line"))
         row = QHBoxLayout()
-        self.btn_cut = QPushButton("Einstellungen …")
+        self.btn_cut = QPushButton(_("Settings …"))
         row.addWidget(self.btn_cut, 1)
         self.btn_cut_help = QToolButton()
         from . import icons
         self.btn_cut_help.setIcon(icons.icon("help"))
         self.btn_cut_help.setAutoRaise(True)
-        self.btn_cut_help.setToolTip("Autoschnitt: der Drucker schneidet nach jedem Label ab.")
+        self.btn_cut_help.setToolTip(_("Auto cut: the printer cuts after every label."))
         self.btn_cut_help.clicked.connect(lambda: QMessageBox.information(
-            self, "Schnittlinie", "Autoschnitt an: der PT-P700 schneidet nach jedem Label ab.\n"
-            "Autoschnitt aus: Labels bleiben aneinander, du schneidest selbst."))
+            self, _("Cut line"), _("Auto cut on: the PT-P700 cuts after every label.\n"
+                                   "Auto cut off: labels stay joined, you cut them yourself.")))
         row.addWidget(self.btn_cut_help)
         s.add(row)
         self.cut_info = QLabel()
@@ -1163,15 +1166,15 @@ class LabelSettingsPanel(QWidget):
         from . import icons
         self.tape_state.setPixmap(icons.pixmap("ok" if ok else "warning", 18))
         n = self.label.tape_mm if self.label else int(self.tape.currentData())
-        self.tape_state.setToolTip(f"{n} mm Band bestätigt" if ok else
-                                   f"Noch nicht bestätigt, dass {n} mm Band eingelegt ist")
+        self.tape_state.setToolTip(_("{n} mm tape confirmed").format(n=n) if ok else
+                                   _("Not yet confirmed that {n} mm tape is loaded").format(n=n))
 
     def check_medium(self) -> None:
         n = int(self.tape.currentData())
         r = QMessageBox.question(
-            self, "Medium prüfen",
-            "Die automatische Banderkennung (Drucker fragen) kommt in einer späteren Version.\n\n"
-            f"Bis dahin bitte selbst nachsehen: Ist {n} mm Band eingelegt?",
+            self, _("Check tape"),
+            _("Automatic tape detection (asking the printer) is coming in a later version.\n\n"
+              "Until then, please check yourself: is {n} mm tape loaded?").format(n=n),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         self.set_tape_confirmed(r == QMessageBox.Yes)
 
@@ -1182,7 +1185,7 @@ class LabelSettingsPanel(QWidget):
             self.refresh_cut_info()
 
     def refresh_cut_info(self) -> None:
-        self.cut_info.setText("Autoschnitt: an" if PRINT_SETTINGS.get("auto_cut", True) else "Autoschnitt: aus")
+        self.cut_info.setText(_("Auto cut: on") if PRINT_SETTINGS.get("auto_cut", True) else _("Auto cut: off"))
 
     # Etikett ----------------------------------------------------------------
     def set_label(self, label: Label) -> None:
@@ -1202,13 +1205,13 @@ class LabelSettingsPanel(QWidget):
             return
         L = self.label.effective_length()
         if self.label.length is None:
-            self.len_info.setText(f"automatisch: {mm(L):.1f} mm")
+            self.len_info.setText(_("automatic: {length} mm").format(length=f"{mm(L):.1f}"))
             if not self.length.hasFocus():
                 self._loading = True
                 self.length.setValue(mm(L))
                 self._loading = False
         else:
-            self.len_info.setText(f"Inhalt braucht {mm(self.label.content_length()):.1f} mm")
+            self.len_info.setText(_("Content needs {length} mm").format(length=f"{mm(self.label.content_length()):.1f}"))
 
     def _on_tape(self, *_):
         if self._loading or self.label is None:
@@ -1233,16 +1236,16 @@ class LabelSettingsPanel(QWidget):
 class CutDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Schnittlinie")
+        self.setWindowTitle(_("Cut line"))
         lay = QVBoxLayout(self)
-        self.auto_cut = QCheckBox("Autoschnitt (nach jedem Label abschneiden)")
+        self.auto_cut = QCheckBox(_("Auto cut (cut after every label)"))
         self.auto_cut.setChecked(PRINT_SETTINGS.get("auto_cut", True))
         lay.addWidget(self.auto_cut)
-        hint = QLabel("Gilt für alle Drucke dieser Sitzung.")
+        hint = QLabel(_("Applies to all prints in this session."))
         hint.setStyleSheet("color: gray")
         lay.addWidget(hint)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        bb.button(QDialogButtonBox.Cancel).setText("Abbrechen")
+        bb.button(QDialogButtonBox.Cancel).setText(_("Cancel"))
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
@@ -1287,12 +1290,12 @@ class SidePanel(QFrame):
         bl.setContentsMargins(4, 0, 4, 0)
         self.btn_hide = QToolButton()
         self.btn_hide.setAutoRaise(True)
-        self.btn_hide.setText("◀ Ausblenden" if side == "left" else "Ausblenden ▶")
+        self.btn_hide.setText(_("◀ Hide") if side == "left" else _("Hide ▶"))
         self.btn_hide.setStyleSheet("QToolButton { border: none; }")
         self.btn_show = QToolButton()
         self.btn_show.setAutoRaise(True)
         self.btn_show.setText("▶" if side == "left" else "◀")
-        self.btn_show.setToolTip("Einblenden")
+        self.btn_show.setToolTip(_("Show"))
         self.btn_show.setStyleSheet("QToolButton { border: none; }")
         if side == "right":
             bl.addStretch(1)
@@ -1340,7 +1343,8 @@ class PanelHeader(QWidget):
 def object_title(obj) -> str:
     kind = getattr(obj, "kind", type(obj).__name__)
     name = getattr(getattr(obj, "box", None), "name", "") or ""
-    return f"{KIND_NAMES.get(kind, kind)}  {name}".strip()
+    kind_name = _(KIND_NAMES[kind]) if kind in KIND_NAMES else kind
+    return f"{kind_name}  {name}".strip()
 
 
 class PropertiesPane(QWidget):
@@ -1361,10 +1365,10 @@ class PropertiesPane(QWidget):
         el.setContentsMargins(0, 0, 0, 0)
         el.addWidget(header)        # Titel wie ein einzelner Reiter, an der Stelle der Objekt-Reiter
         el.addStretch(1)
-        self.empty_title = QLabel("Kein Objekt ausgewählt")
+        self.empty_title = QLabel(_("No object selected"))
         self.empty_title.setAlignment(Qt.AlignCenter)
         self.empty_title.setStyleSheet("font-size: 15px; color: #3c3c40")
-        self.empty_hint = QLabel("Texte, Bilder usw. hinzufügen")
+        self.empty_hint = QLabel(_("Add text, images, etc."))
         self.empty_hint.setAlignment(Qt.AlignCenter)
         self.empty_hint.setStyleSheet("color: #6e6e73")
         el.addWidget(self.empty_title)
@@ -1403,7 +1407,7 @@ class PreviewPane(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(6, 2, 6, 6)
         head = QHBoxLayout()
-        t = QLabel("<b>Druckvorschau</b> (exaktes Druckbild, 180 dpi)")
+        t = QLabel(_("<b>Print preview</b> (exact print image, 180 dpi)"))
         head.addWidget(t)
         head.addStretch(1)
         self.info = QLabel()
@@ -1425,9 +1429,9 @@ class PreviewPane(QWidget):
         render = _module("render")
         if render is None or not hasattr(render, "render"):
             self.last_image = None
-            self.last_error = "render.py fehlt noch"
+            self.last_error = "render.py missing"
             self.image.setPixmap(QPixmap())
-            self.image.setText("Vorschau nicht verfügbar: Modul etikettor.render fehlt.")
+            self.image.setText(_("Preview not available: module etikettor.render is missing."))
             self.info.setText("")
             return
         try:
@@ -1436,13 +1440,14 @@ class PreviewPane(QWidget):
             self.last_image = None
             self.last_error = f"{type(e).__name__}: {e}"
             self.image.setPixmap(QPixmap())
-            self.image.setText(f"Fehler beim Rendern: {self.last_error}")
+            self.image.setText(_("Rendering error: {error}").format(error=self.last_error))
             traceback.print_exc()
             return
         self.last_image = img
         self.last_error = ""
         self._apply_pixmap()
-        self.info.setText(f"{img.width}×{img.height} px · {img.width / 180 * 25.4:.1f} mm lang")
+        self.info.setText(_("{width}×{height} px · {length} mm long").format(
+            width=img.width, height=img.height, length=f"{img.width / 180 * 25.4:.1f}"))
 
     def _apply_pixmap(self) -> None:
         if self.last_image is not None:
@@ -1468,10 +1473,10 @@ def preview_pixmap(img, max_height: int = 120, max_scale: int = 3) -> QPixmap:
 class EmojiDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Symbol (Emoji) einfügen")
+        self.setWindowTitle(_("Insert symbol (emoji)"))
         self.result_emoji = ""
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel("Emoji wählen (kommt an den Textanfang):"))
+        lay.addWidget(QLabel(_("Choose an emoji (goes at the start of the text):")))
         grid = QGridLayout()
         f = QFont("Noto Color Emoji")
         f.setPointSize(16)
@@ -1485,14 +1490,14 @@ class EmojiDialog(QDialog):
             grid.addWidget(b, i // 10, i % 10)
         lay.addLayout(grid)
         row = QHBoxLayout()
-        row.addWidget(QLabel("Eigenes:"))
+        row.addWidget(QLabel(_("Custom:")))
         self.free = QLineEdit()
-        self.free.setPlaceholderText("z. B. 🎧")
+        self.free.setPlaceholderText(_("e.g. {example}").format(example="🎧"))
         row.addWidget(self.free, 1)
         lay.addLayout(row)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        bb.button(QDialogButtonBox.Ok).setText("Einfügen")
-        bb.button(QDialogButtonBox.Cancel).setText("Abbrechen")
+        bb.button(QDialogButtonBox.Ok).setText(_("Insert"))
+        bb.button(QDialogButtonBox.Cancel).setText(_("Cancel"))
         bb.accepted.connect(self._ok)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
@@ -1512,25 +1517,25 @@ class StartDialog(QDialog):
 
     def __init__(self, recent: list[str], parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Startseite")
+        self.setWindowTitle(_("Home"))
         self.resize(640, 420)
         self.choice: tuple = ()
         lay = QHBoxLayout(self)
         left = QVBoxLayout()
-        head = QLabel("<b>Neues Label</b>")
+        head = QLabel("<b>{}</b>".format(_("New label")))
         left.addWidget(head)
-        self.btn_new12 = QPushButton("12 mm Band")
-        self.btn_new24 = QPushButton("24 mm Band")
+        self.btn_new12 = QPushButton(_("{n} mm tape").format(n=12))
+        self.btn_new24 = QPushButton(_("{n} mm tape").format(n=24))
         left.addWidget(self.btn_new12)
         left.addWidget(self.btn_new24)
         left.addSpacing(12)
-        self.btn_open = QPushButton("Öffnen …")
+        self.btn_open = QPushButton(_("Open …"))
         self.btn_open.setIcon(self.style().standardIcon(QStyle.SP_DialogOpenButton))
         left.addWidget(self.btn_open)
         left.addStretch(1)
         lay.addLayout(left)
         right = QVBoxLayout()
-        right.addWidget(QLabel("<b>Zuletzt geöffnet und Beispiele</b> (Doppelklick öffnet)"))
+        right.addWidget(QLabel(_("<b>Recent files and examples</b> (double-click to open)")))
         self.files = QListWidget()
         for p in recent:
             if os.path.exists(p):
@@ -1548,8 +1553,8 @@ class StartDialog(QDialog):
                     self.files.addItem(it)
         right.addWidget(self.files, 1)
         bb = QDialogButtonBox(QDialogButtonBox.Open | QDialogButtonBox.Cancel)
-        bb.button(QDialogButtonBox.Open).setText("Öffnen")
-        bb.button(QDialogButtonBox.Cancel).setText("Abbrechen")
+        bb.button(QDialogButtonBox.Open).setText(_("Open"))
+        bb.button(QDialogButtonBox.Cancel).setText(_("Cancel"))
         bb.accepted.connect(self._open_selected)
         bb.rejected.connect(self.reject)
         right.addWidget(bb)
@@ -1592,7 +1597,7 @@ def call_insert(fn_name: str, *args, **kwargs):
         raise NotAvailable(str(e)) from e
     fn = getattr(mod, fn_name, None)
     if fn is None:
-        raise NotAvailable(f"etikettor.inserts.{fn_name} fehlt")
+        raise NotAvailable(f"etikettor.inserts.{fn_name} missing")
     try:
         return fn(*args, **kwargs)
     except NotImplementedError as e:
@@ -1616,8 +1621,8 @@ class MainWindow(QMainWindow):
         self.preview = PreviewPane()
         self.canvas_area = CanvasArea(self.canvas)
 
-        self.left = SidePanel(self.etikett, "left", 250, PanelHeader("Etikett"))
-        self.props_header = PanelHeader("Keine Auswahl getroffen")
+        self.left = SidePanel(self.etikett, "left", 250, PanelHeader(_("Label")))
+        self.props_header = PanelHeader(_("No selection"))
         self.props = PropertiesPane(self.panel, self.props_header)
         self.right = SidePanel(self.props, "right", 340, None, scroll=False)
 
@@ -1683,104 +1688,132 @@ class MainWindow(QMainWindow):
         from . import icons
         st = self.style()
         mb = self.menuBar()
-        m_file = mb.addMenu("&Datei")
-        m_edit = mb.addMenu("&Bearbeiten")
-        m_view = mb.addMenu("&Ansicht")
-        m_ins = mb.addMenu("&Einfügen")
-        m_fmt = mb.addMenu("&Format")
-        m_lay = mb.addMenu("&Layout")
-        m_db = mb.addMenu("Daten&bank")
-        m_help = mb.addMenu("&?")
+        m_file = mb.addMenu(_("&File"))
+        m_edit = mb.addMenu(_("&Edit"))
+        m_view = mb.addMenu(_("&View"))
+        m_ins = mb.addMenu(_("&Insert"))
+        m_fmt = mb.addMenu(_("&Format"))
+        m_lay = mb.addMenu(_("&Layout"))
+        m_db = mb.addMenu(_("&Database"))
+        m_help = mb.addMenu(_("&Help"))
         A = self._act
 
         # Datei
-        self.act_start = A("Startseite …", self.show_start, None, icons.icon("home"), m_file)
-        self.act_new = A("Neu …", self.file_new, QKeySequence.New, st.standardIcon(QStyle.SP_FileIcon), m_file)
-        self.act_open = A("Öffnen …", self.file_open, QKeySequence.Open,
+        self.act_start = A(_("Home …"), self.show_start, None, icons.icon("home"), m_file)
+        self.act_new = A(_("New …"), self.file_new, QKeySequence.New, st.standardIcon(QStyle.SP_FileIcon), m_file)
+        self.act_open = A(_("Open …"), self.file_open, QKeySequence.Open,
                           st.standardIcon(QStyle.SP_DialogOpenButton), m_file)
-        self.m_recent = m_file.addMenu("Zuletzt geöffnet")
+        self.m_recent = m_file.addMenu(_("Recent files"))
         self.m_recent.aboutToShow.connect(self._fill_recent)
-        self.act_save = A("Speichern", self.file_save, QKeySequence.Save,
+        self.act_save = A(_("Save"), self.file_save, QKeySequence.Save,
                           st.standardIcon(QStyle.SP_DialogSaveButton), m_file)
-        self.act_save_as = A("Speichern unter …", self.file_save_as, QKeySequence.SaveAs, None, m_file)
+        self.act_save_as = A(_("Save as …"), self.file_save_as, QKeySequence.SaveAs, None, m_file)
         m_file.addSeparator()
-        self.act_print = A("Drucken …", self.file_print, QKeySequence.Print, icons.icon("print"), m_file)
+        self.act_print = A(_("Print …"), self.file_print, QKeySequence.Print, icons.icon("print"), m_file)
         m_file.addSeparator()
-        A("Beenden", self.close, QKeySequence.Quit, None, m_file)
+        A(_("Quit"), self.close, QKeySequence.Quit, None, m_file)
 
         # Bearbeiten
-        A("Alles auswählen", self.canvas.select_all, QKeySequence.SelectAll, None, m_edit)
-        self.act_delete = A("Objekt löschen\tEntf", self.canvas.delete_selected, None,
+        A(_("Select all"), self.canvas.select_all, QKeySequence.SelectAll, None, m_edit)
+        self.act_delete = A(_("Delete object\tDel"), self.canvas.delete_selected, None,
                             st.standardIcon(QStyle.SP_TrashIcon), m_edit)
 
         # Einfügen (auch Werkzeugleiste)
-        self.act_text = A("Text", self.insert_text, None, icons.icon("text"), m_ins, tip="Textfeld einfügen")
-        self.act_frame = A("Rahmen", lambda: self.insert_from("make_frame"), None, icons.icon("frame"), m_ins,
-                           tip="Rahmen um den Druckbereich")
-        self.act_symbol = A("Symbol …", self.insert_symbol, None, icons.icon("symbol"), m_ins,
-                            tip="Symbol einfügen (eigene Symbole, einfarbig wie gedruckt)")
-        self.act_image = A("Bild …", self.insert_image, None, icons.icon("image"), m_ins, tip="Bild einfügen")
-        self.act_line = A("Linie", self.insert_line, None, icons.icon("line"), m_ins, tip="Waagerechte Linie")
-        self.m_shape = QMenu("Form", self)
+        self.act_text = A(_("Text"), self.insert_text, None, icons.icon("text"), m_ins, tip=_("Insert text box"))
+        self.act_frame = A(_("Frame"), lambda: self.insert_from("make_frame"), None, icons.icon("frame"), m_ins,
+                           tip=_("Frame around the print area"))
+        self.act_symbol = A(_("Symbol …"), self.insert_symbol, None, icons.icon("symbol"), m_ins,
+                            tip=_("Insert symbol (built-in symbols, monochrome as printed)"))
+        self.act_image = A(_("Image …"), self.insert_image, None, icons.icon("image"), m_ins, tip=_("Insert image"))
+        self.act_line = A(_("Line"), self.insert_line, None, icons.icon("line"), m_ins, tip=_("Horizontal line"))
+        self.m_shape = QMenu(_("Shape"), self)
         self.m_shape.setIcon(icons.icon("shape"))
-        self.act_rect = A("Rechteck", lambda: self.insert_from("make_shape", "rect"), None, None, self.m_shape)
-        self.act_roundrect = A("Rechteck abgerundet", lambda: self.insert_from("make_shape", "roundrect"), None,
+        self.act_rect = A(_("Rectangle"), lambda: self.insert_from("make_shape", "rect"), None, None, self.m_shape)
+        self.act_roundrect = A(_("Rounded rectangle"), lambda: self.insert_from("make_shape", "roundrect"), None,
                                None, self.m_shape)
-        self.act_ellipse = A("Ellipse", lambda: self.insert_from("make_shape", "ellipse"), None, None,
+        self.act_ellipse = A(_("Ellipse"), lambda: self.insert_from("make_shape", "ellipse"), None, None,
                              self.m_shape)
         m_ins.addMenu(self.m_shape)
-        self.act_table = A("Tabelle", lambda: self.later("Tabelle"), None, icons.icon("table"), m_ins)
-        self.act_barcode = A("Barcode …", self.insert_barcode_dialog, None, icons.icon("barcode"), m_ins,
-                             tip="Barcode einfügen (QR-Code, Code 128)")
-        self.act_datetime = A("Datum/Uhrzeit", self.insert_datetime, None, icons.icon("clock"), m_ins,
-                              tip="Heutiges Datum als Text")
+        self.act_table = A(_("Table"), lambda: self.later(_("Table")), None, icons.icon("table"), m_ins)
+        self.act_barcode = A(_("Barcode …"), self.insert_barcode_dialog, None, icons.icon("barcode"), m_ins,
+                             tip=_("Insert barcode (QR code, Code 128)"))
+        self.act_datetime = A(_("Date/Time"), self.insert_datetime, None, icons.icon("clock"), m_ins,
+                              tip=_("Today's date as text"))
         m_ins.addSeparator()
-        self.act_emoji = A("Emoji vorne in Text …", lambda: self.insert_emoji(), None, None, m_ins,
-                           tip="Emoji an den Anfang des gewählten Textes setzen")
+        self.act_emoji = A(_("Emoji at start of text …"), lambda: self.insert_emoji(), None, None, m_ins,
+                           tip=_("Put an emoji at the start of the selected text"))
 
         # Ansicht
-        self.act_left = A("Feld „Etikett“", lambda c: self.left.set_expanded(c), None, None, m_view, True)
-        self.act_right = A("Feld „Eigenschaften“", lambda c: self.right.set_expanded(c), None, None, m_view, True)
-        self.act_preview = A("Druckvorschau", lambda c: self.preview.setVisible(c), None, None, m_view, True)
-        self.act_rulers = A("Lineale", lambda c: self.canvas_area.set_rulers_visible(c), None, None, m_view, True)
+        self.act_left = A(_("“Label” panel"), lambda c: self.left.set_expanded(c), None, None, m_view, True)
+        self.act_right = A(_("“Properties” panel"), lambda c: self.right.set_expanded(c), None, None, m_view, True)
+        self.act_preview = A(_("Print preview"), lambda c: self.preview.setVisible(c), None, None, m_view, True)
+        self.act_rulers = A(_("Rulers"), lambda c: self.canvas_area.set_rulers_visible(c), None, None, m_view, True)
         for a in (self.act_left, self.act_right, self.act_preview, self.act_rulers):
             a.setChecked(True)
         m_view.addSeparator()
-        self.act_snap = A("Raster 0,5 mm", lambda c: setattr(self.canvas, "snap", c), None, None, m_view, True)
+        self.act_snap = A(_("Snap to 0.5 mm grid"), lambda c: setattr(self.canvas, "snap", c), None, None, m_view, True)
         m_view.addSeparator()
-        A("Einpassen", self.canvas.fit_zoom, "Ctrl+0", None, m_view)
-        A("Originalgröße (100 %)", lambda: self.canvas.set_zoom_percent(100), "Ctrl+1", None, m_view)
-        A("Vergrößern", lambda: self.canvas.zoom_widget.step(+1), QKeySequence.ZoomIn, None, m_view)
-        A("Verkleinern", lambda: self.canvas.zoom_widget.step(-1), QKeySequence.ZoomOut, None, m_view)
+        A(_("Fit"), self.canvas.fit_zoom, "Ctrl+0", None, m_view)
+        A(_("Actual size (100 %)"), lambda: self.canvas.set_zoom_percent(100), "Ctrl+1", None, m_view)
+        A(_("Zoom in"), lambda: self.canvas.zoom_widget.step(+1), QKeySequence.ZoomIn, None, m_view)
+        A(_("Zoom out"), lambda: self.canvas.zoom_widget.step(-1), QKeySequence.ZoomOut, None, m_view)
+        m_view.addSeparator()
+        self.m_language = m_view.addMenu(_("Language"))
+        self._make_language_menu(self.m_language)
 
         # Format
         g = QActionGroup(self)
-        self.act_tape12 = A("Band 12 mm", lambda c: c and self.set_tape(12), None, None, m_fmt, True)
-        self.act_tape24 = A("Band 24 mm", lambda c: c and self.set_tape(24), None, None, m_fmt, True)
+        self.act_tape12 = A(_("Tape {n} mm").format(n=12), lambda c: c and self.set_tape(12), None, None, m_fmt, True)
+        self.act_tape24 = A(_("Tape {n} mm").format(n=24), lambda c: c and self.set_tape(24), None, None, m_fmt, True)
         for a in (self.act_tape12, self.act_tape24):
             g.addAction(a)
         m_fmt.addSeparator()
-        A("Fett", lambda: self._toggle_style("btn_bold"), "Ctrl+B", None, m_fmt)
-        A("Kursiv", lambda: self._toggle_style("btn_italic"), "Ctrl+I", None, m_fmt)
-        A("Unterstrichen", lambda: self._toggle_style("btn_underline"), "Ctrl+U", None, m_fmt)
+        A(_("Bold"), lambda: self._toggle_style("btn_bold"), "Ctrl+B", None, m_fmt)
+        A(_("Italic"), lambda: self._toggle_style("btn_italic"), "Ctrl+I", None, m_fmt)
+        A(_("Underline"), lambda: self._toggle_style("btn_underline"), "Ctrl+U", None, m_fmt)
         m_fmt.addSeparator()
-        A("Schnittlinie …", self.etikett.cut_settings, None, None, m_fmt)
+        A(_("Cut line …"), self.etikett.cut_settings, None, None, m_fmt)
 
         # Layout
-        A("Waagerecht zentrieren", lambda: self.center_selected(True, False), None, None, m_lay)
-        A("Senkrecht zentrieren", lambda: self.center_selected(False, True), None, None, m_lay)
-        A("Mittig auf dem Label", lambda: self.center_selected(True, True), None, None, m_lay)
+        A(_("Center horizontally"), lambda: self.center_selected(True, False), None, None, m_lay)
+        A(_("Center vertically"), lambda: self.center_selected(False, True), None, None, m_lay)
+        A(_("Center on label"), lambda: self.center_selected(True, True), None, None, m_lay)
 
         # Datenbank
-        self.act_db = A("Datenbank verbinden …", lambda: self.later("Datenbank"), None, icons.icon("database"),
+        self.act_db = A(_("Connect database …"), lambda: self.later(_("Database")), None, icons.icon("database"),
                         m_db)
 
         # ?
-        A("Über Etikettor …", self.about, None, None, m_help)
+        A(_("About Etikettor …"), self.about, None, None, m_help)
+
+    def _make_language_menu(self, menu: QMenu) -> None:
+        """View → Language: system default plus every language with translations; applies after a restart."""
+        group = QActionGroup(self)
+        saved = i18n.saved_language()
+        self.language_actions: dict = {}
+        choices = [("", _("System default"))] + [(code, i18n.LANGUAGE_NAMES.get(code, code))
+                                                  for code in i18n.available_languages()]
+        for code, name in choices:
+            a = QAction(name, self)
+            a.setCheckable(True)
+            a.setData(code)
+            a.setChecked(code == (saved or ""))
+            a.triggered.connect(lambda checked=False, code=code: self.choose_language(code))
+            group.addAction(a)
+            menu.addAction(a)
+            self.language_actions[code] = a
+
+    def choose_language(self, code: str) -> None:
+        """Store the UI language ('' = follow the system); takes effect on the next start."""
+        i18n.save_language(code or None)
+        a = self.language_actions.get(code)
+        if a is not None:
+            a.setChecked(True)
+        QMessageBox.information(self, _("Language"), _("The language will change after restarting Etikettor."))
 
     def _make_toolbar(self):
         from . import icons
-        tb = QToolBar("Werkzeuge")
+        tb = QToolBar(_("Tools"))
         tb.setObjectName("main_toolbar")
         tb.setMovable(False)
         tb.setIconSize(QSize(28, 28))
@@ -1791,9 +1824,9 @@ class MainWindow(QMainWindow):
         self.toolbar = tb
 
         self.btn_start = QToolButton()
-        self.btn_start.setText("Startseite")
+        self.btn_start.setText(_("Home"))
         self.btn_start.setIcon(icons.icon("home"))
-        self.btn_start.setToolTip("Neues Label, Öffnen, zuletzt geöffnete Dateien")
+        self.btn_start.setToolTip(_("New label, open, recent files"))
         self.btn_start.clicked.connect(self.show_start)
         m = QMenu(self.btn_start)
         m.addAction(self.act_new)
@@ -1804,8 +1837,8 @@ class MainWindow(QMainWindow):
         self.btn_start.setPopupMode(QToolButton.MenuButtonPopup)
         self.btn_start.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
         tb.addWidget(self.btn_start)
-        a = QAction(icons.icon("print"), "Drucken", self)
-        a.setToolTip("Drucken (mit Vorschau und Bandbestätigung)")
+        a = QAction(icons.icon("print"), _("Print"), self)
+        a.setToolTip(_("Print (with preview and tape confirmation)"))
         a.triggered.connect(lambda _=False: self.file_print())
         tb.addAction(a)
 
@@ -1817,26 +1850,26 @@ class MainWindow(QMainWindow):
         tb.addWidget(spacer())
         for act in (self.act_text, self.act_frame):
             tb.addAction(act)
-        a = QAction(icons.icon("symbol"), "Symbol", self)
+        a = QAction(icons.icon("symbol"), _("Symbol"), self)
         a.setToolTip(self.act_symbol.toolTip())
         a.triggered.connect(lambda _=False: self.insert_symbol())
         tb.addAction(a)
-        a = QAction(icons.icon("image"), "Bild", self)
-        a.setToolTip("Bild einfügen")
+        a = QAction(icons.icon("image"), _("Image"), self)
+        a.setToolTip(_("Insert image"))
         a.triggered.connect(lambda _=False: self.insert_image())
         tb.addAction(a)
         tb.addAction(self.act_line)
-        self.btn_shape = self._menu_button("Form", "shape", self.m_shape)
+        self.btn_shape = self._menu_button(_("Shape"), "shape", self.m_shape)
         tb.addWidget(self.btn_shape)
         tb.addAction(self.act_table)
-        a = QAction(icons.icon("barcode"), "Barcode", self)
+        a = QAction(icons.icon("barcode"), _("Barcode"), self)
         a.setToolTip(self.act_barcode.toolTip())
         a.triggered.connect(lambda _=False: self.insert_barcode_dialog())
         tb.addAction(a)
         tb.addAction(self.act_datetime)
         tb.addWidget(spacer())
-        a = QAction(icons.icon("database"), "Datenbank", self)
-        a.triggered.connect(lambda _=False: self.later("Datenbank"))
+        a = QAction(icons.icon("database"), _("Database"), self)
+        a.triggered.connect(lambda checked=False: self.later(_("Database")))
         tb.addAction(a)
 
     def _menu_button(self, text, icon_name, menu) -> QToolButton:
@@ -1850,13 +1883,13 @@ class MainWindow(QMainWindow):
         return b
 
     def later(self, what: str) -> None:
-        QMessageBox.information(self, what, f"{what}: {LATER}")
+        QMessageBox.information(self, what, _(LATER).format(feature=what))
 
     def about(self) -> None:
-        QMessageBox.about(self, "Über Etikettor", "<b>Etikettor</b> – Label-Editor für Brother-P-touch-Drucker "
-                          "unter Linux.<br>Liest und schreibt .lbx-Dateien.<br>Lizenz: GPL-3.0-or-later. "
-                          "Brother und P-touch sind Marken der Brother Industries, Ltd.; Etikettor ist ein "
-                          "unabhängiges Projekt.")
+        QMessageBox.about(self, _("About Etikettor"), _(
+            "<b>Etikettor</b> – label editor for Brother P-touch printers on Linux.<br>Reads and writes "
+            ".lbx files.<br>License: GPL-3.0-or-later. Brother and P-touch are trademarks of Brother "
+            "Industries, Ltd.; Etikettor is an independent project."))
 
     # Zuletzt geöffnet ---------------------------------------------------------
     @staticmethod
@@ -1878,7 +1911,7 @@ class MainWindow(QMainWindow):
         self.m_recent.clear()
         files = [p for p in self.recent_files() if os.path.exists(p)]
         if not files:
-            a = self.m_recent.addAction("(keine)")
+            a = self.m_recent.addAction(_("(none)"))
             a.setEnabled(False)
         for p in files:
             self.m_recent.addAction(os.path.basename(p), lambda p=p: self.maybe_save() and self.open_path(p))
@@ -1916,7 +1949,7 @@ class MainWindow(QMainWindow):
             self.etikett.tape.setCurrentIndex(0 if tape_mm == 12 else 1)
 
     def _update_title(self):
-        name = os.path.basename(self.path) if self.path else "Unbenannt"
+        name = os.path.basename(self.path) if self.path else _("Untitled")
         self.setWindowTitle(f"{name}{' *' if self.dirty else ''} – {APP_TITLE}")
 
     def mark_dirty(self):
@@ -1967,7 +2000,7 @@ class MainWindow(QMainWindow):
     def center_selected(self, along: bool, across: bool) -> None:
         o = self.canvas.selected_object()
         if o is None:
-            self.statusBar().showMessage("Erst ein Objekt auswählen.", 3000)
+            self.statusBar().showMessage(_("Select an object first."), 3000)
             return
         lb = self.label
         if along:
@@ -1980,8 +2013,8 @@ class MainWindow(QMainWindow):
     def maybe_save(self) -> bool:
         if not self.dirty:
             return True
-        r = QMessageBox.question(self, "Änderungen speichern?",
-                                 "Das Label wurde geändert. Änderungen speichern?",
+        r = QMessageBox.question(self, _("Save changes?"),
+                                 _("The label has been modified. Save changes?"),
                                  QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel, QMessageBox.Save)
         if r == QMessageBox.Save:
             return self.file_save()
@@ -1991,7 +2024,8 @@ class MainWindow(QMainWindow):
         if not self.maybe_save():
             return
         if tape_mm is None:
-            item, ok = QInputDialog.getItem(self, "Neues Label", "Welche Bandbreite?", ["12 mm", "24 mm"], 0, False)
+            item, ok = QInputDialog.getItem(self, _("New label"), _("Which tape width?"), ["12 mm", "24 mm"], 0,
+                                            False)
             if not ok:
                 return
             tape_mm = 12 if item.startswith("12") else 24
@@ -2001,28 +2035,29 @@ class MainWindow(QMainWindow):
         if not self.maybe_save():
             return
         start = os.path.dirname(self.path) if self.path else os.getcwd()
-        p, _ = QFileDialog.getOpenFileName(self, "Label öffnen", start, "P-touch-Labels (*.lbx);;Alle Dateien (*)")
+        p, _filter = QFileDialog.getOpenFileName(self, _("Open label"), start,
+                                                 _("P-touch labels (*.lbx);;All files (*)"))
         if p:
             self.open_path(p)
 
     def open_path(self, path: str) -> bool:
         lbx = _module("lbx")
         if lbx is None or not hasattr(lbx, "load"):
-            QMessageBox.warning(self, "Öffnen nicht möglich", "Modul etikettor.lbx fehlt noch, .lbx kann nicht "
-                                "gelesen werden. Es wird ein leeres Label angezeigt.")
+            QMessageBox.warning(self, _("Cannot open"), _("Module etikettor.lbx is missing, .lbx files cannot be "
+                                                          "read. An empty label is shown instead."))
             self.set_label(new_label(12), None)
             return False
         try:
             label = lbx.load(path)
         except Exception as e:
             traceback.print_exc()
-            QMessageBox.critical(self, "Fehler beim Öffnen", f"{path}\n\n{type(e).__name__}: {e}")
+            QMessageBox.critical(self, _("Error opening file"), f"{path}\n\n{type(e).__name__}: {e}")
             if not self.label.objects:
                 self.set_label(new_label(12), None)
             return False
         self.set_label(label, os.path.abspath(path))
         self._add_recent(path)
-        self.statusBar().showMessage(f"Geöffnet: {path} ({len(label.objects)} Objekte)", 5000)
+        self.statusBar().showMessage(_("Opened: {path} ({n} objects)").format(path=path, n=len(label.objects)), 5000)
         self.offer_clipart_replacement()
         return True
 
@@ -2032,7 +2067,7 @@ class MainWindow(QMainWindow):
         n_clip = sum(isinstance(o, ClipartObject) for o in self.label.objects)
         if not n_clip:
             return 0
-        r = QMessageBox.question(self, "Brother-Symbole", CLIPART_QUESTION,
+        r = QMessageBox.question(self, _("Brother symbols"), _(CLIPART_QUESTION),
                                  QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
         if r != QMessageBox.Yes:
             return 0
@@ -2044,8 +2079,12 @@ class MainWindow(QMainWindow):
             self.mark_dirty()
             self.update_preview()
         rest = n_clip - n
-        msg = f"{n} Brother-Symbol(e) ersetzt" + (f", {rest} ohne passenden Ersatz (Platzhalter)" if rest else "")
-        self.statusBar().showMessage(msg + ".", 8000)
+        if rest:
+            msg = _("{n} Brother symbol(s) replaced, {rest} without a matching substitute (placeholder).").format(
+                n=n, rest=rest)
+        else:
+            msg = _("{n} Brother symbol(s) replaced.").format(n=n)
+        self.statusBar().showMessage(msg, 8000)
         return n
 
     def file_save(self) -> bool:
@@ -2055,7 +2094,7 @@ class MainWindow(QMainWindow):
 
     def file_save_as(self) -> bool:
         start = self.path or os.path.join(os.getcwd(), "Label.lbx")
-        p, _ = QFileDialog.getSaveFileName(self, "Label speichern", start, "P-touch-Labels (*.lbx)")
+        p, _filter = QFileDialog.getSaveFileName(self, _("Save label"), start, _("P-touch labels (*.lbx)"))
         if not p:
             return False
         if not p.lower().endswith(".lbx"):
@@ -2065,19 +2104,19 @@ class MainWindow(QMainWindow):
     def save_to(self, path: str) -> bool:
         lbx = _module("lbx")
         if lbx is None or not hasattr(lbx, "save"):
-            QMessageBox.warning(self, "Speichern nicht möglich", "Modul etikettor.lbx fehlt noch.")
+            QMessageBox.warning(self, _("Cannot save"), _("Module etikettor.lbx is missing."))
             return False
         try:
             lbx.save(self.label, path)
         except Exception as e:
             traceback.print_exc()
-            QMessageBox.critical(self, "Fehler beim Speichern", f"{path}\n\n{type(e).__name__}: {e}")
+            QMessageBox.critical(self, _("Error saving file"), f"{path}\n\n{type(e).__name__}: {e}")
             return False
         self.path = os.path.abspath(path)
         self.dirty = False
         self._add_recent(path)
         self._update_title()
-        self.statusBar().showMessage(f"Gespeichert: {path}", 5000)
+        self.statusBar().showMessage(_("Saved: {path}").format(path=path), 5000)
         return True
 
     def make_print_dialog(self, render_module=None) -> "printdialog.PrintDialog":
@@ -2127,11 +2166,11 @@ class MainWindow(QMainWindow):
         try:
             o = call_insert(fn_name, self.label, *args, **kwargs)
         except NotAvailable:
-            QMessageBox.information(self, "Einfügen", "Diese Funktion ist noch nicht verfügbar.")
+            QMessageBox.information(self, _("Insert"), _("This function is not available yet."))
             return None
         except Exception as e:
             traceback.print_exc()
-            QMessageBox.critical(self, "Einfügen", f"Fehler: {type(e).__name__}: {e}")
+            QMessageBox.critical(self, _("Insert"), _("Error: {error}").format(error=f"{type(e).__name__}: {e}"))
             return None
         if o is None:
             return None
@@ -2143,7 +2182,7 @@ class MainWindow(QMainWindow):
             o = barcodedialog.insert_barcode_flow(self, self.label)
         except Exception as e:
             traceback.print_exc()
-            QMessageBox.critical(self, "Barcode", f"Fehler: {type(e).__name__}: {e}")
+            QMessageBox.critical(self, _("Barcode"), _("Error: {error}").format(error=f"{type(e).__name__}: {e}"))
             return None
         return self.add_object(o) if o is not None else None
 
@@ -2208,8 +2247,8 @@ class MainWindow(QMainWindow):
 
     def insert_image(self, path: Optional[str] = None):
         if not path:
-            path, _ = QFileDialog.getOpenFileName(self, "Bild einfügen", os.getcwd(),
-                                                  "Bilder (*.png *.jpg *.jpeg *.bmp);;Alle Dateien (*)")
+            path, _filter = QFileDialog.getOpenFileName(self, _("Insert image"), os.getcwd(),
+                                                        _("Images (*.png *.jpg *.jpeg *.bmp);;All files (*)"))
             if not path:
                 return None
         try:
@@ -2222,7 +2261,7 @@ class MainWindow(QMainWindow):
                 buf = io.BytesIO()
                 im.save(buf, "PNG")
         except Exception as e:
-            QMessageBox.critical(self, "Bild einfügen", f"Bild kann nicht gelesen werden:\n{e}")
+            QMessageBox.critical(self, _("Insert image"), _("Cannot read image:\n{error}").format(error=e))
             return None
         lb = self.label
         bh = lb.tape_width - 2 * lb.margin_across
@@ -2244,9 +2283,29 @@ class MainWindow(QMainWindow):
             ev.ignore()
 
 
+def setup_language(app: QApplication, code: Optional[str] = None) -> str:
+    """Load the UI language (default: i18n.choose_language()) and Qt's own translations for standard
+    dialogs/buttons (qtbase_<lang>.qm, if installed). Call after creating the QApplication, before any window."""
+    lang = i18n.set_language(code)
+    QLocale.setDefault(QLocale(lang))          # number format in spin boxes follows the UI language (65.8 / 65,8)
+    for old in getattr(app, "_etikettor_translators", []):
+        app.removeTranslator(old)
+    app._etikettor_translators = []
+    if lang != i18n.SOURCE_LANGUAGE:
+        path = QLibraryInfo.location(QLibraryInfo.TranslationsPath)
+        for base in ("qtbase", "qt"):
+            tr = QTranslator(app)
+            if tr.load(QLocale(lang), base, "_", path):
+                app.installTranslator(tr)
+                app._etikettor_translators.append(tr)
+                break
+    return lang
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv if argv is None else argv)
     app = QApplication.instance() or QApplication(argv)
+    setup_language(app)
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName(APP_NAME)
     icon = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "etikettor.svg")

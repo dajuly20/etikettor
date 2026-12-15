@@ -1,0 +1,358 @@
+# German translation of Etikettor (panels.py).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: etikettor/panels.py:39
+msgid "Align left"
+msgstr "Linksbündig"
+
+#: etikettor/panels.py:39
+msgid "Align center"
+msgstr "Zentriert"
+
+#: etikettor/panels.py:39
+msgid "Align right"
+msgstr "Rechtsbündig"
+
+#: etikettor/panels.py:40
+msgid "Justify"
+msgstr "Blocksatz"
+
+#: etikettor/panels.py:41
+msgid "Align top"
+msgstr "Oben"
+
+#: etikettor/panels.py:41
+msgid "Align middle"
+msgstr "Mitte"
+
+#: etikettor/panels.py:41
+msgid "Align bottom"
+msgstr "Unten"
+
+#: etikettor/panels.py:302
+msgid "Content"
+msgstr "Inhalt"
+
+#: etikettor/panels.py:306
+msgid "Enter text"
+msgstr "Text eingeben"
+
+#: etikettor/panels.py:311 etikettor/panels.py:315
+msgid "Font"
+msgstr "Schriftart"
+
+#: etikettor/panels.py:319
+msgid "Font style"
+msgstr "Schriftschnitt"
+
+#: etikettor/panels.py:323
+msgid "Font size in pt"
+msgstr "Schriftgröße in pt"
+
+#: etikettor/panels.py:325
+msgid "Increase font size"
+msgstr "Schrift vergrößern"
+
+#: etikettor/panels.py:326
+msgid "Decrease font size"
+msgstr "Schrift verkleinern"
+
+#: etikettor/panels.py:336
+msgid "Bold"
+msgstr "Fett"
+
+#: etikettor/panels.py:337
+msgid "Italic"
+msgstr "Kursiv"
+
+#: etikettor/panels.py:338
+msgid "Underline"
+msgstr "Unterstrichen"
+
+#: etikettor/panels.py:339
+msgid "Text color: the PT-P700 prints black only"
+msgstr "Textfarbe: der PT-P700 druckt nur Schwarz"
+
+#: etikettor/panels.py:360
+msgid "Alignment"
+msgstr "Ausrichtung"
+
+#: etikettor/panels.py:384
+msgid "Orientation"
+msgstr "Ausrichtung"
+
+#: etikettor/panels.py:385
+msgid "Text direction"
+msgstr "Textrichtung"
+
+#: etikettor/panels.py:386
+msgid "Horizontal text"
+msgstr "Waagerechter Text"
+
+#: etikettor/panels.py:387
+msgid "Vertical text – coming later."
+msgstr "Senkrechter Text – Kommt später."
+
+#: etikettor/panels.py:399
+msgid "Spacing"
+msgstr "Abstand"
+
+#: etikettor/panels.py:403
+msgid "Character spacing"
+msgstr "Zeichenabstand"
+
+#: etikettor/panels.py:405
+msgid "Line spacing"
+msgstr "Zeilenabstand"
+
+#: etikettor/panels.py:409
+msgid "Character spacing is saved but not yet applied to the printed label."
+msgstr "Zeichenabstand wird gespeichert, im Druckbild aber noch nicht berücksichtigt."
+
+#: etikettor/panels.py:414
+msgid "Text box"
+msgstr "Textfeld"
+
+#: etikettor/panels.py:415
+msgid "Shrink text to fit"
+msgstr "Text verkleinern, damit er passt"
+
+#: etikettor/panels.py:416
+msgid "Automatic length (box grows with the text)"
+msgstr "Länge automatisch (Rahmen wächst mit dem Text)"
+
+#: etikettor/panels.py:417
+msgid "Off: fixed box. On: the box is as long as the text."
+msgstr "Aus: fester Rahmen. An: der Rahmen wird so lang wie der Text."
+
+#: etikettor/panels.py:423
+msgid "Numbering"
+msgstr "Nummerierung"
+
+#: etikettor/panels.py:425
+msgid "Sequential numbers when printing. Coming later."
+msgstr "Fortlaufende Nummern beim Drucken. Kommt später."
+
+#: etikettor/panels.py:433
+msgid "Set as default"
+msgstr "Als Standard festlegen"
+
+#: etikettor/panels.py:434
+msgid "Save font, size and style as the default for new text"
+msgstr "Schriftart, Größe und Stil als Vorgabe für neue Texte speichern"
+
+#: etikettor/panels.py:495
+msgid "The text has {n} differently formatted sections. Changing the font, size or style applies to the whole text."
+msgstr "Der Text hat {n} unterschiedlich formatierte Abschnitte. Eine Änderung an Schrift, Größe oder Stil gilt für den ganzen Text."
+
+#: etikettor/panels.py:558
+msgid "Per-section formatting was removed: the whole text now uses the same font."
+msgstr "Formatierung je Abschnitt wurde aufgehoben: der ganze Text hat jetzt dieselbe Schrift."
+
+#: etikettor/panels.py:601
+msgid "{size} pt"
+msgstr "{size} pt"
+
+#: etikettor/panels.py:602
+msgid "bold"
+msgstr "fett"
+
+#: etikettor/panels.py:602
+msgid "italic"
+msgstr "kursiv"
+
+#: etikettor/panels.py:603
+msgid "underlined"
+msgstr "unterstrichen"
+
+#: etikettor/panels.py:604
+msgid "New text: {font}"
+msgstr "Neue Texte: {font}"
+
+#: etikettor/panels.py:673
+msgid "Images (*.png *.jpg *.jpeg *.bmp *.gif *.webp);;All files (*)"
+msgstr "Bilder (*.png *.jpg *.jpeg *.bmp *.gif *.webp);;Alle Dateien (*)"
+
+#: etikettor/panels.py:677
+msgid "File"
+msgstr "Datei"
+
+#: etikettor/panels.py:680
+msgid "Change…"
+msgstr "Ändern…"
+
+#: etikettor/panels.py:681
+msgid "Choose another image; position and size stay the same"
+msgstr "Anderes Bild wählen; Lage und Größe bleiben"
+
+#: etikettor/panels.py:689
+msgid "Effect"
+msgstr "Effekt"
+
+#: etikettor/panels.py:690
+msgid "Brightness"
+msgstr "Helligkeit"
+
+#: etikettor/panels.py:691
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: etikettor/panels.py:694
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#: etikettor/panels.py:695
+msgid "Set brightness and contrast to 50"
+msgstr "Helligkeit und Kontrast auf 50"
+
+#: etikettor/panels.py:702
+msgid "Black and white"
+msgstr "Schwarz-Weiß"
+
+#: etikettor/panels.py:703
+msgid "Threshold"
+msgstr "Schwelle"
+
+#: etikettor/panels.py:708
+msgid "Gray values below the threshold are printed black (default 128)."
+msgstr "Grauwerte unter der Schwelle werden schwarz gedruckt (Standard 128)."
+
+#: etikettor/panels.py:728
+msgid "(unnamed)"
+msgstr "(ohne Namen)"
+
+#: etikettor/panels.py:750
+msgid "Choose image"
+msgstr "Bild wählen"
+
+#: etikettor/panels.py:767
+msgid "Cannot read image: {error}"
+msgstr "Bild nicht lesbar: {error}"
+
+#: etikettor/panels.py:785
+msgid "Position and size"
+msgstr "Position und Größe"
+
+#: etikettor/panels.py:792
+msgid "Width"
+msgstr "Breite"
+
+#: etikettor/panels.py:792
+msgid "Height"
+msgstr "Höhe"
+
+#: etikettor/panels.py:798
+msgid "Keep aspect ratio"
+msgstr "Seitenverhältnis beibehalten"
+
+#: etikettor/panels.py:803
+msgid "Rotate"
+msgstr "Drehen"
+
+#: etikettor/panels.py:808
+msgid "Angle"
+msgstr "Winkel"
+
+#: etikettor/panels.py:812
+msgid "The preview below shows rotated objects the way they will be printed."
+msgstr "Gedrehte Objekte zeigt die Vorschau unten so, wie sie gedruckt werden."
+
+#: etikettor/panels.py:816
+msgid "Align on tape"
+msgstr "Auf dem Band ausrichten"
+
+#: etikettor/panels.py:817
+msgid "Center horizontally"
+msgstr "Waagerecht zentrieren"
+
+#: etikettor/panels.py:818
+msgid "Center along the label"
+msgstr "Mittig entlang des Labels"
+
+#: etikettor/panels.py:819
+msgid "Center vertically"
+msgstr "Senkrecht zentrieren"
+
+#: etikettor/panels.py:820
+msgid "Center across the tape"
+msgstr "Mittig quer zum Band"
+
+#: etikettor/panels.py:825
+msgid "Lock"
+msgstr "Sperren"
+
+#: etikettor/panels.py:826
+msgid "Lock object"
+msgstr "Objekt sperren"
+
+#: etikettor/panels.py:827
+msgid "Locked objects cannot be moved or resized"
+msgstr "Gesperrte Objekte lassen sich nicht verschieben und nicht in der Größe ändern"
+
+#: etikettor/panels.py:938
+msgid "Object"
+msgstr "Objekt"
+
+#: etikettor/panels.py:940
+msgid "Name"
+msgstr "Name"
+
+#: etikettor/panels.py:942
+msgid "Object name in the .lbx file (e.g. for templates: Text1, Image2)"
+msgstr "Objektname in der .lbx (z. B. für Vorlagen: Text1, Image2)"
+
+#: etikettor/panels.py:949
+msgid "Emoji"
+msgstr "Emoji"
+
+#: etikettor/panels.py:950
+msgid "Insert emoji at the start…"
+msgstr "Emoji vorne einfügen…"
+
+#: etikettor/panels.py:951
+msgid "Put an emoji at the start of the text (rule: emoji first)"
+msgstr "Ein Emoji an den Textanfang setzen (Regel: Emoji vorne)"
+
+#: etikettor/panels.py:956
+msgid "Delete object"
+msgstr "Objekt löschen"
+
+#: etikettor/panels.py:977
+msgid "Symbol from a Brother font ({name}). It is not printed; better replace it with an emoji or an image."
+msgstr "Symbol aus einer Brother-Schrift ({name}). Wird nicht gedruckt; besser durch Emoji oder Bild ersetzen."
+
+#: etikettor/panels.py:980
+msgid "Line, width {width} pt"
+msgstr "Linie, Stärke {width} pt"
+
+#: etikettor/panels.py:997
+msgid "Text"
+msgstr "Text"
+
+#: etikettor/panels.py:997
+msgid "Image"
+msgstr "Bild"
+
+#: etikettor/panels.py:997
+msgid "Symbol"
+msgstr "Symbol"
+
+#: etikettor/panels.py:997
+msgid "Barcode"
+msgstr "Barcode"
+
+#: etikettor/panels.py:998
+msgid "Layout"
+msgstr "Layout"
+
+#: etikettor/panels.py:998
+msgid "More"
+msgstr "Mehr"

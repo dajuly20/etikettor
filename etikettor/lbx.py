@@ -39,6 +39,7 @@ from xml.sax.saxutils import escape as _xml_escape
 
 from PIL import Image
 
+from .i18n import _
 from .model import (
     AUTO_LENGTH_PLACEHOLDER,
     MARGIN_ALONG,
@@ -442,7 +443,7 @@ def image_to_bmp(img: Image.Image, dpi: float = 96.0) -> bytes:
 
 def new_label(tape_mm: int = 12) -> Label:
     if tape_mm not in TAPES:
-        raise ValueError(f"Band {tape_mm} mm nicht unterstützt (nur {sorted(TAPES)})")
+        raise ValueError(_("Tape {mm} mm not supported (only {tapes})").format(mm=tape_mm, tapes=sorted(TAPES)))
     return Label(tape_mm=tape_mm)
 
 
@@ -653,7 +654,7 @@ def _label_xml(label: Label) -> tuple[str, dict[str, bytes]]:
         elif isinstance(o, BarcodeObject):
             objs.append(_barcode_xml(o, name, oid))
         else:
-            raise TypeError(f"Unbekannter Objekttyp: {type(o).__name__}")
+            raise TypeError(_("Unknown object type: {name}").format(name=type(o).__name__))
     objs.extend(label.raw_objects)
 
     ns_decl = "".join(f' xmlns:{p}="{u}"' for p, u in NAMESPACES.items())

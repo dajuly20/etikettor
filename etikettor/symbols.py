@@ -10,7 +10,7 @@ Ein Symbol im Label ist ein ganz normales TextObject mit genau einem Zeichen, Ob
 und Druckbereichshöhe. Schriftname „Segoe UI Emoji“ (Emoji-Zeichen) bzw. „Segoe UI Symbol“ (Pfeile/Formen), damit
 P-touch Editor unter Windows das Zeichen ebenfalls zeigt.
 
-    CATEGORIES                      [(Kategorie, [(Zeichen, deutscher Name), …]), …]
+    CATEGORIES                      [(Kategorie, [(Zeichen, Name), …]), …]  Namen englisch (N_), Anzeige über _()
     make_symbol(label, char)        -> TextObject (nicht eingefügt; wie inserts.py)
     is_symbol(obj)                  -> bool
     set_symbol_char(obj, char)      Zeichen eines Symbol-Objekts austauschen (Schrift passend)
@@ -25,6 +25,7 @@ import unicodedata
 from functools import lru_cache
 from typing import Optional
 
+from .i18n import N_, _
 from .model import Box, ClipartObject, Font, Label, Run, TextObject
 from .inserts import free_x, next_name, printable_height
 
@@ -32,110 +33,111 @@ FONT_EMOJI_NAME = "Segoe UI Emoji"      # wie Emoji-Texte in P-touch-Editor-Date
 FONT_SYMBOL_NAME = "Segoe UI Symbol"    # Windows-Schrift mit Pfeilen/Formen; render.py nimmt Liberation Sans
 
 # --------------------------------------------------------------------------- Katalog
+# Kategorie- und Symbolnamen sind englische Quelltexte (N_), übersetzt wird erst bei Anzeige/Suche mit _().
 
 CATEGORIES: list[tuple[str, list[tuple[str, str]]]] = [
-    ("Pfeile", [
-        ("←", "Pfeil links"), ("→", "Pfeil rechts"), ("↑", "Pfeil hoch"), ("↓", "Pfeil runter"),
-        ("↔", "Pfeil links-rechts"), ("↕", "Pfeil hoch-runter"), ("⇔", "Doppelpfeil links-rechts"),
-        ("⬅", "Pfeil links fett"), ("➡", "Pfeil rechts fett"), ("⬆", "Pfeil hoch fett"), ("⬇", "Pfeil runter fett"),
-        ("↖", "Pfeil oben links"), ("↗", "Pfeil oben rechts"), ("↘", "Pfeil unten rechts"), ("↙", "Pfeil unten links"),
-        ("↩", "Pfeil zurück"), ("↪", "Pfeil weiter"), ("⤴", "Pfeil Bogen hoch"), ("⤵", "Pfeil Bogen runter"),
-        ("▶", "Dreieck rechts"), ("◀", "Dreieck links"), ("▲", "Dreieck hoch"), ("▼", "Dreieck runter"),
-        ("⏩", "Doppelpfeil rechts (vorspulen)"), ("⏪", "Doppelpfeil links (zurückspulen)"),
-        ("⏫", "Doppelpfeil hoch"), ("⏬", "Doppelpfeil runter"),
-        ("🔀", "Kreuzen / Zufall"), ("🔁", "Wiederholen / Kreislauf"), ("🔃", "Drehen im Uhrzeigersinn"),
-        ("🔄", "Drehen gegen Uhrzeigersinn / Aktualisieren"),
-        ("👉", "Hand zeigt rechts"), ("👈", "Hand zeigt links"), ("👆", "Hand zeigt hoch"), ("👇", "Hand zeigt runter"),
+    (N_("Arrows"), [
+        ("←", N_("Arrow left")), ("→", N_("Arrow right")), ("↑", N_("Arrow up")), ("↓", N_("Arrow down")),
+        ("↔", N_("Arrow left-right")), ("↕", N_("Arrow up-down")), ("⇔", N_("Double arrow left-right")),
+        ("⬅", N_("Arrow left bold")), ("➡", N_("Arrow right bold")), ("⬆", N_("Arrow up bold")), ("⬇", N_("Arrow down bold")),
+        ("↖", N_("Arrow up-left")), ("↗", N_("Arrow up-right")), ("↘", N_("Arrow down-right")), ("↙", N_("Arrow down-left")),
+        ("↩", N_("Arrow back")), ("↪", N_("Arrow forward")), ("⤴", N_("Arrow curving up")), ("⤵", N_("Arrow curving down")),
+        ("▶", N_("Triangle right")), ("◀", N_("Triangle left")), ("▲", N_("Triangle up")), ("▼", N_("Triangle down")),
+        ("⏩", N_("Double arrow right (fast-forward)")), ("⏪", N_("Double arrow left (rewind)")),
+        ("⏫", N_("Double arrow up")), ("⏬", N_("Double arrow down")),
+        ("🔀", N_("Crossing / shuffle")), ("🔁", N_("Repeat / cycle")), ("🔃", N_("Rotate clockwise")),
+        ("🔄", N_("Rotate counterclockwise / refresh")),
+        ("👉", N_("Hand pointing right")), ("👈", N_("Hand pointing left")), ("👆", N_("Hand pointing up")), ("👇", N_("Hand pointing down")),
     ]),
-    ("Formen", [
-        ("⭐", "Stern"), ("🌟", "Stern leuchtend"), ("♥", "Herz"), ("❤", "Herz groß"), ("♦", "Karo"), ("♠", "Pik"),
-        ("♣", "Kreuz (Spielkarte)"), ("⭕", "Ring dick"),
-        ("🔘", "Knopf rund"), ("⬛", "Quadrat groß gefüllt"),
-        ("⬜", "Quadrat groß"), ("◼", "Quadrat mittel gefüllt"), ("◻", "Quadrat mittel"), ("🔲", "Rahmen schwarz"), ("🔳", "Rahmen weiß"),
-        ("🔺", "Dreieck hoch schraffiert"), ("🔻", "Dreieck runter schraffiert"), ("🔶", "Raute groß"),
-        ("🔷", "Raute groß gemustert"), ("🔴", "Kreis schraffiert"), ("💠", "Blüte in Raute"),
-        ("➕", "Plus"), ("➖", "Minus"), ("✖", "Mal / Kreuz"), ("➗", "Geteilt"),
-        ("✔", "Haken"), ("✅", "Haken fett"), ("❌", "Kreuz fett"), ("❎", "Kreuz im Kasten"),
-        ("✳", "Stern achtzackig"), ("✴", "Stern spitz"), ("❇", "Funke"), ("✨", "Glitzer"),
+    (N_("Shapes"), [
+        ("⭐", N_("Star")), ("🌟", N_("Glowing star")), ("♥", N_("Heart")), ("❤", N_("Heart large")), ("♦", N_("Diamonds (card suit)")), ("♠", N_("Spades")),
+        ("♣", N_("Clubs (card suit)")), ("⭕", N_("Thick ring")),
+        ("🔘", N_("Round button")), ("⬛", N_("Large square filled")),
+        ("⬜", N_("Large square")), ("◼", N_("Medium square filled")), ("◻", N_("Medium square")), ("🔲", N_("Black square frame")), ("🔳", N_("White square frame")),
+        ("🔺", N_("Triangle up hatched")), ("🔻", N_("Triangle down hatched")), ("🔶", N_("Large diamond")),
+        ("🔷", N_("Large diamond patterned")), ("🔴", N_("Circle hatched")), ("💠", N_("Flower in diamond")),
+        ("➕", N_("Plus sign")), ("➖", N_("Minus sign")), ("✖", N_("Multiply / cross")), ("➗", N_("Divide")),
+        ("✔", N_("Check mark")), ("✅", N_("Check mark bold")), ("❌", N_("Cross mark bold")), ("❎", N_("Cross in box")),
+        ("✳", N_("Eight-spoked star")), ("✴", N_("Pointed star")), ("❇", N_("Sparkle")), ("✨", N_("Sparkles")),
     ]),
-    ("Warnzeichen", [
-        ("⚠", "Warnung / Achtung"), ("⚡", "Hochspannung / Blitz"), ("🔥", "Feuer / heiß"), ("☢", "Radioaktiv"),
-        ("☣", "Biogefährdung"), ("☠", "Giftig / Totenkopf"), ("💀", "Totenkopf"), ("⛔", "Durchfahrt verboten"),
-        ("🚫", "Verboten"), ("🚭", "Rauchen verboten"), ("🚯", "Abfall wegwerfen verboten"),
-        ("🚱", "Kein Trinkwasser"), ("🚳", "Fahrräder verboten"), ("🚷", "Fußgänger verboten"),
-        ("📵", "Handy verboten"), ("🔞", "Ab 18"), ("🔇", "Ton aus / Ruhe"), ("❗", "Ausrufezeichen"),
-        ("❕", "Ausrufezeichen hohl"), ("❓", "Fragezeichen"),
-        ("❔", "Fragezeichen hohl"), ("⁉", "Ausrufe-Fragezeichen"), ("ℹ", "Information"), ("🆘", "SOS / Notruf"),
-        ("🚨", "Rundumleuchte / Alarm"), ("🚧", "Baustelle / Absperrung"), ("🚸", "Kinder"), ("♿", "Rollstuhl"),
-        ("🅿", "Parken"), ("🚻", "WC Damen und Herren"), ("🚹", "Herren"), ("🚺", "Damen"), ("🚼", "Baby / Wickelraum"),
-        ("🚾", "WC"), ("🚰", "Trinkwasser"), ("🚮", "Abfall hier"), ("♻", "Recycling"), ("🔒", "Verschlossen"),
+    (N_("Warning signs"), [
+        ("⚠", N_("Warning / caution")), ("⚡", N_("High voltage / lightning")), ("🔥", N_("Fire / hot")), ("☢", N_("Radioactive")),
+        ("☣", N_("Biohazard")), ("☠", N_("Toxic / skull and crossbones")), ("💀", N_("Skull")), ("⛔", N_("No entry")),
+        ("🚫", N_("Prohibited")), ("🚭", N_("No smoking")), ("🚯", N_("No littering")),
+        ("🚱", N_("Non-potable water")), ("🚳", N_("No bicycles")), ("🚷", N_("No pedestrians")),
+        ("📵", N_("No mobile phones")), ("🔞", N_("Adults only (18+)")), ("🔇", N_("Sound off / quiet")), ("❗", N_("Exclamation mark")),
+        ("❕", N_("Exclamation mark outline")), ("❓", N_("Question mark")),
+        ("❔", N_("Question mark outline")), ("⁉", N_("Exclamation question mark")), ("ℹ", N_("Information sign")), ("🆘", N_("SOS / emergency call")),
+        ("🚨", N_("Rotating light / alarm")), ("🚧", N_("Construction / barrier")), ("🚸", N_("Children crossing")), ("♿", N_("Wheelchair")),
+        ("🅿", N_("Parking")), ("🚻", N_("Restroom women and men")), ("🚹", N_("Men")), ("🚺", N_("Women")), ("🚼", N_("Baby / changing room")),
+        ("🚾", N_("Toilet (WC)")), ("🚰", N_("Drinking water")), ("🚮", N_("Put litter here")), ("♻", N_("Recycling")), ("🔒", N_("Locked")),
     ]),
-    ("Technik & Computer", [
-        ("💻", "Laptop / Notebook"), ("🖥", "Computer / Bildschirm"), ("⌨", "Tastatur"), ("🖱", "Maus"),
-        ("🖨", "Drucker"), ("🕹", "Joystick"), ("🖲", "Trackball"), ("💾", "Diskette / Speichern"),
-        ("💽", "Festplatte / Minidisc"), ("💿", "CD"), ("📀", "DVD"), ("📱", "Handy / Smartphone"),
-        ("📲", "Handy Anruf"), ("☎", "Telefon"), ("📞", "Telefonhörer"), ("📟", "Pager"), ("📠", "Fax"),
-        ("📺", "Fernseher / TV"), ("📻", "Radio"), ("📷", "Kamera"), ("📹", "Videokamera"), ("🎥", "Filmkamera"),
-        ("📼", "Videokassette"), ("🎮", "Spielkonsole / Controller"), ("🎧", "Kopfhörer"), ("🎤", "Mikrofon"),
-        ("🔊", "Lautsprecher laut"), ("🔈", "Lautsprecher"), ("⌚", "Armbanduhr"), ("⏰", "Wecker"),
-        ("🔦", "Taschenlampe"),
+    (N_("Technology & computers"), [
+        ("💻", N_("Laptop / notebook")), ("🖥", N_("Computer / monitor")), ("⌨", N_("Keyboard")), ("🖱", N_("Mouse")),
+        ("🖨", N_("Printer (device)")), ("🕹", N_("Joystick")), ("🖲", N_("Trackball")), ("💾", N_("Floppy disk / save")),
+        ("💽", N_("Hard disk / minidisc")), ("💿", N_("CD")), ("📀", N_("DVD")), ("📱", N_("Mobile phone / smartphone")),
+        ("📲", N_("Mobile phone call")), ("☎", N_("Telephone")), ("📞", N_("Telephone receiver")), ("📟", N_("Pager")), ("📠", N_("Fax machine")),
+        ("📺", N_("Television / TV")), ("📻", N_("Radio")), ("📷", N_("Camera")), ("📹", N_("Video camera")), ("🎥", N_("Movie camera")),
+        ("📼", N_("Videocassette")), ("🎮", N_("Game console / controller")), ("🎧", N_("Headphones")), ("🎤", N_("Microphone")),
+        ("🔊", N_("Speaker loud")), ("🔈", N_("Speaker")), ("⌚", N_("Wristwatch")), ("⏰", N_("Alarm clock")),
+        ("🔦", N_("Flashlight / torch")),
     ]),
-    ("Netzwerk & Strom", [
-        ("🔌", "Stecker / Strom"), ("⚡", "Strom / Blitz"), ("🔋", "Batterie / Akku / USV"), ("💡", "Glühbirne / Licht"),
-        ("📶", "Signal / WLAN / Empfang"), ("📡", "Satellitenschüssel / Antenne"), ("🌐", "Internet / Globus"),
-        ("🔗", "Verbindung / Link"), ("☁", "Cloud / Wolke"), ("🏠", "Zuhause / Heimnetz"), ("🏢", "Büro / Firma"),
-        ("🔒", "Verschlossen / sicher"), ("🔓", "Offen / unsicher"), ("🔐", "Schloss mit Schlüssel"),
-        ("🔑", "Schlüssel / Passwort"), ("📧", "E-Mail"), ("✉", "Brief / Nachricht"), ("📨", "Eingehende Nachricht"),
-        ("📤", "Ausgang / Upload"), ("📥", "Eingang / Download"), ("🔄", "Synchronisieren"), ("🆔", "ID"),
-        ("🆗", "OK"), ("🆕", "Neu"), ("🆙", "Up"), ("🔛", "On / an"), ("📳", "Vibration"), ("📴", "Handy aus"),
-        ("🔆", "Hell"), ("🔅", "Dunkel"),
+    (N_("Network & power"), [
+        ("🔌", N_("Plug / power")), ("⚡", N_("Power / lightning")), ("🔋", N_("Battery / UPS")), ("💡", N_("Light bulb / light")),
+        ("📶", N_("Signal / Wi-Fi / reception")), ("📡", N_("Satellite dish / antenna")), ("🌐", N_("Internet / globe")),
+        ("🔗", N_("Connection / link")), ("☁", N_("Cloud (network)")), ("🏠", N_("Home / home network")), ("🏢", N_("Office / company")),
+        ("🔒", N_("Locked / secure")), ("🔓", N_("Unlocked / insecure")), ("🔐", N_("Lock with key")),
+        ("🔑", N_("Key / password")), ("📧", N_("E-mail")), ("✉", N_("Letter / message")), ("📨", N_("Incoming message")),
+        ("📤", N_("Outbox / upload")), ("📥", N_("Inbox / download")), ("🔄", N_("Synchronise")), ("🆔", N_("ID button")),
+        ("🆗", N_("OK button")), ("🆕", N_("NEW button")), ("🆙", N_("UP! button")), ("🔛", N_("ON arrow")), ("📳", N_("Vibration mode")), ("📴", N_("Mobile phone off")),
+        ("🔆", N_("Bright")), ("🔅", N_("Dim")),
     ]),
-    ("Haushalt & Küche", [
-        ("🍴", "Besteck"), ("🍽", "Teller mit Besteck"), ("🥄", "Löffel"), ("🔪", "Messer"), ("🍳", "Pfanne / Kochen"),
-        ("🍞", "Brot"), ("🍚", "Reis"), ("🍝", "Nudeln"), ("🍕", "Pizza"), ("🧀", "Käse"), ("🍰", "Kuchen"),
-        ("🍪", "Keks"), ("🍫", "Schokolade"), ("🍯", "Honig"), ("🧂", "Salz"), ("🍎", "Apfel"), ("🍋", "Zitrone"),
-        ("🍅", "Tomate"), ("🥕", "Karotte"), ("❄", "Tiefkühl / Schneeflocke"), ("♨", "Heiß / Dampf"),
-        ("🌡", "Thermometer"), ("🛁", "Badewanne"), ("🚿", "Dusche"), ("🚽", "Toilette"), ("🚪", "Tür"),
-        ("🛏", "Bett"), ("🛋", "Sofa"), ("🧺", "Wäschekorb"), ("🗑", "Mülleimer"), ("🧴", "Flasche / Lotion"),
-        ("🧸", "Teddy / Spielzeug"), ("🪴", "Topfpflanze"), ("✂", "Schere"), ("🎁", "Geschenk"),
+    (N_("Household & kitchen"), [
+        ("🍴", N_("Fork and knife")), ("🍽", N_("Plate with cutlery")), ("🥄", N_("Spoon")), ("🔪", N_("Knife")), ("🍳", N_("Frying pan / cooking")),
+        ("🍞", N_("Bread")), ("🍚", N_("Rice")), ("🍝", N_("Pasta")), ("🍕", N_("Pizza")), ("🧀", N_("Cheese")), ("🍰", N_("Cake")),
+        ("🍪", N_("Cookie")), ("🍫", N_("Chocolate")), ("🍯", N_("Honey")), ("🧂", N_("Salt")), ("🍎", N_("Apple")), ("🍋", N_("Lemon")),
+        ("🍅", N_("Tomato")), ("🥕", N_("Carrot")), ("❄", N_("Frozen / snowflake")), ("♨", N_("Hot / steam")),
+        ("🌡", N_("Thermometer")), ("🛁", N_("Bathtub")), ("🚿", N_("Shower")), ("🚽", N_("Toilet")), ("🚪", N_("Door")),
+        ("🛏", N_("Bed")), ("🛋", N_("Sofa")), ("🧺", N_("Laundry basket")), ("🗑", N_("Waste bin")), ("🧴", N_("Bottle / lotion")),
+        ("🧸", N_("Teddy bear / toy")), ("🪴", N_("Potted plant")), ("✂", N_("Scissors")), ("🎁", N_("Gift")),
     ]),
-    ("Getränke", [
-        ("☕", "Kaffee / Tee heiß"), ("🍵", "Teetasse"), ("🫖", "Teekanne"), ("🍶", "Sake / Karaffe"),
-        ("🍷", "Weinglas"), ("🥂", "Sektgläser / Anstoßen"), ("🍸", "Cocktailglas"), ("🍹", "Cocktail"),
-        ("🍺", "Bier"), ("🍻", "Bier anstoßen"), ("🥃", "Whiskyglas / Tumbler"), ("🥛", "Glas Milch / Shotglas"),
-        ("🥤", "Becher mit Strohhalm"), ("🧋", "Bubble Tea"), ("🧉", "Mate"), ("🍾", "Sektflasche"),
-        ("🍼", "Babyflasche"), ("🚰", "Wasserhahn / Trinkwasser"),
+    (N_("Drinks"), [
+        ("☕", N_("Coffee / hot tea")), ("🍵", N_("Teacup")), ("🫖", N_("Teapot")), ("🍶", N_("Sake / carafe")),
+        ("🍷", N_("Wine glass")), ("🥂", N_("Champagne glasses / cheers")), ("🍸", N_("Cocktail glass")), ("🍹", N_("Tropical cocktail")),
+        ("🍺", N_("Beer")), ("🍻", N_("Clinking beer mugs")), ("🥃", N_("Whisky glass / tumbler")), ("🥛", N_("Glass of milk / shot glass")),
+        ("🥤", N_("Cup with straw")), ("🧋", N_("Bubble tea")), ("🧉", N_("Mate")), ("🍾", N_("Bottle of bubbly")),
+        ("🍼", N_("Baby bottle")), ("🚰", N_("Tap / drinking water")),
     ]),
-    ("Werkzeug", [
-        ("🔧", "Schraubenschlüssel"), ("🔨", "Hammer"), ("🛠", "Hammer und Schlüssel"), ("⚒", "Hammer und Pickel"),
-        ("🪛", "Schraubendreher"), ("🪚", "Säge"), ("🔩", "Schraube und Mutter"), ("⚙", "Zahnrad / Einstellungen"),
-        ("🧰", "Werkzeugkasten"), ("🧲", "Magnet"), ("🪜", "Leiter"), ("⛏", "Spitzhacke"), ("📏", "Lineal"),
-        ("📐", "Geodreieck"), ("🔍", "Lupe"), ("🔬", "Mikroskop"), ("🔭", "Teleskop"), ("🧪", "Reagenzglas"),
-        ("🔦", "Taschenlampe"), ("⚓", "Anker"), ("🔗", "Kette"), ("✂", "Schere"), ("🔪", "Messer / Cutter"),
+    (N_("Tools & instruments"), [
+        ("🔧", N_("Wrench / spanner")), ("🔨", N_("Hammer")), ("🛠", N_("Hammer and wrench")), ("⚒", N_("Hammer and pick")),
+        ("🪛", N_("Screwdriver")), ("🪚", N_("Saw")), ("🔩", N_("Nut and bolt")), ("⚙", N_("Gear / settings")),
+        ("🧰", N_("Toolbox")), ("🧲", N_("Magnet")), ("🪜", N_("Ladder")), ("⛏", N_("Pickaxe")), ("📏", N_("Ruler")),
+        ("📐", N_("Set square")), ("🔍", N_("Magnifying glass")), ("🔬", N_("Microscope")), ("🔭", N_("Telescope")), ("🧪", N_("Test tube")),
+        ("🔦", N_("Flashlight / torch")), ("⚓", N_("Anchor")), ("🔗", N_("Chain")), ("✂", N_("Scissors")), ("🔪", N_("Knife / cutter")),
     ]),
-    ("Büro", [
-        ("✏", "Bleistift"), ("✒", "Füller"), ("🖊", "Kugelschreiber"), ("📝", "Notiz"), ("📎", "Büroklammer"),
-        ("📌", "Reißzwecke"), ("📍", "Stecknadel / Ort"), ("📁", "Ordner"), ("📂", "Ordner offen"), ("🗃", "Karteibox"),
-        ("🗄", "Aktenschrank"), ("📄", "Dokument"), ("📃", "Seite / Rolle"), ("📋", "Klemmbrett"), ("📅", "Kalender"),
-        ("📆", "Abreißkalender"), ("📈", "Diagramm steigend"), ("📉", "Diagramm fallend"), ("📊", "Balkendiagramm"),
-        ("📒", "Notizbuch"), ("📓", "Heft"), ("📖", "Buch offen"), ("📚", "Bücher"), ("📦", "Paket / Karton"),
-        ("📫", "Briefkasten"), ("📮", "Postkasten"), ("💼", "Aktentasche"), ("🔖", "Lesezeichen"), ("🏷", "Etikett"),
-        ("✉", "Brief"), ("📞", "Telefon"),
+    (N_("Office"), [
+        ("✏", N_("Pencil")), ("✒", N_("Fountain pen")), ("🖊", N_("Ballpoint pen")), ("📝", N_("Memo")), ("📎", N_("Paperclip")),
+        ("📌", N_("Pushpin")), ("📍", N_("Round pushpin / location")), ("📁", N_("File folder")), ("📂", N_("Open file folder")), ("🗃", N_("Card file box")),
+        ("🗄", N_("File cabinet")), ("📄", N_("Page (document)")), ("📃", N_("Page with curl / scroll")), ("📋", N_("Clipboard")), ("📅", N_("Calendar")),
+        ("📆", N_("Tear-off calendar")), ("📈", N_("Chart increasing")), ("📉", N_("Chart decreasing")), ("📊", N_("Bar chart")),
+        ("📒", N_("Ledger / notebook")), ("📓", N_("Exercise book")), ("📖", N_("Open book")), ("📚", N_("Books")), ("📦", N_("Package / box")),
+        ("📫", N_("Mailbox")), ("📮", N_("Postbox")), ("💼", N_("Briefcase")), ("🔖", N_("Bookmark")), ("🏷", N_("Label tag")),
+        ("✉", N_("Letter")), ("📞", N_("Telephone")),
     ]),
-    ("Sonstiges", [
-        ("🎵", "Musiknote"), ("🎶", "Musiknoten"), ("♪", "Achtelnote"), ("♫", "Notenpaar"), ("☀", "Sonne"),
-        ("☁", "Wolke"), ("☔", "Regenschirm"), ("⛄", "Schneemann"), ("🌙", "Mond"), ("🎄", "Weihnachtsbaum"),
-        ("🎂", "Geburtstagstorte"), ("🔔", "Glocke"), ("🔕", "Glocke aus"), ("⚽", "Fußball"), ("🏆", "Pokal"),
-        ("🚗", "Auto"), ("🚲", "Fahrrad"), ("✈", "Flugzeug"), ("🚀", "Rakete"), ("🐾", "Pfoten / Haustier"),
-        ("🌱", "Pflanze / Keimling"), ("🌳", "Baum"), ("🌸", "Blüte"), ("👍", "Daumen hoch"), ("👎", "Daumen runter"),
-        ("😀", "Lachen"), ("⌛", "Sanduhr"), ("💤", "Schlafen"), ("👓", "Brille"), ("🕶", "Sonnenbrille"),
-        ("👕", "T-Shirt / Kleidung"), ("🧦", "Socken"), ("🎒", "Rucksack"), ("🛒", "Einkaufswagen"),
+    (N_("Miscellaneous"), [
+        ("🎵", N_("Musical note")), ("🎶", N_("Musical notes")), ("♪", N_("Eighth note")), ("♫", N_("Beamed notes")), ("☀", N_("Sun")),
+        ("☁", N_("Cloud")), ("☔", N_("Umbrella")), ("⛄", N_("Snowman")), ("🌙", N_("Moon")), ("🎄", N_("Christmas tree")),
+        ("🎂", N_("Birthday cake")), ("🔔", N_("Bell")), ("🔕", N_("Bell off")), ("⚽", N_("Football / soccer ball")), ("🏆", N_("Trophy")),
+        ("🚗", N_("Car")), ("🚲", N_("Bicycle")), ("✈", N_("Aeroplane")), ("🚀", N_("Rocket")), ("🐾", N_("Paw prints / pet")),
+        ("🌱", N_("Plant / seedling")), ("🌳", N_("Tree")), ("🌸", N_("Blossom")), ("👍", N_("Thumbs up")), ("👎", N_("Thumbs down")),
+        ("😀", N_("Grinning face")), ("⌛", N_("Hourglass")), ("💤", N_("Sleeping (zzz)")), ("👓", N_("Glasses")), ("🕶", N_("Sunglasses")),
+        ("👕", N_("T-shirt / clothing")), ("🧦", N_("Socks")), ("🎒", N_("Backpack")), ("🛒", N_("Shopping cart")),
     ]),
 ]
 
 
 def all_symbols() -> list[tuple[str, str, str]]:
-    """[(Zeichen, Name, Kategorie)] ohne doppelte Zeichen (erstes Vorkommen gewinnt)."""
+    """[(Zeichen, Name, Kategorie)] ohne doppelte Zeichen (erstes Vorkommen gewinnt); Namen unübersetzt (Quelltext)."""
     seen, out = set(), []
     for cat, items in CATEGORIES:
         for ch, name in items:
@@ -189,7 +191,7 @@ def _fit_size(char: str, font_name: str, w_pt: Optional[float], h_pt: float) -> 
 
     def measure(size):
         o = TextObject(box=Box(0, 0, 1, 1), text=char, font=Font(name=font_name, size=size), shrink=False)
-        laid, _ = R._layout_text(o, dpi, 1, 1)
+        laid, _w = R._layout_text(o, dpi, 1, 1)
         return laid.width * 72 / dpi, laid.height * 72 / dpi
 
     s0 = 40.0
@@ -198,7 +200,7 @@ def _fit_size(char: str, font_name: str, w_pt: Optional[float], h_pt: float) -> 
     if w_pt and w0:
         k = min(k, w_pt / w0)
     size = max(1.0, round(s0 * k, 1))
-    for _ in range(40):
+    for _i in range(40):
         w, h = measure(size)
         if h <= h_pt + 0.01 and (not w_pt or w <= w_pt + 0.01):
             return size, w
@@ -237,7 +239,7 @@ def set_symbol_char(obj: TextObject, char: str) -> None:
     if obj.control == "AUTOLEN":          # Box an die neue Zeichenbreite anpassen (wie make_symbol)
         from . import render as R
         o = TextObject(box=Box(0, 0, 1, 1), text=char, font=font, shrink=False)
-        laid, _ = R._layout_text(o, R.DPI, 1, 1)
+        laid, _w = R._layout_text(o, R.DPI, 1, 1)
         obj.box.width = round(max(laid.width * 72 / R.DPI, 1.0) + 0.5, 3)
 
 
@@ -249,7 +251,8 @@ def _norm(s: str) -> str:
 
 
 def search(query: str) -> list[tuple[str, str]]:
-    """Symbole, deren Name/Kategorie alle Suchwörter enthält; auch das Zeichen selbst oder „U+1F4BB“."""
+    """Symbole, deren Name/Kategorie alle Suchwörter enthält; auch das Zeichen selbst oder „U+1F4BB“.
+    Gesucht wird im englischen Quellnamen und im übersetzten Namen; geliefert wird der Quellname (Anzeige: _())."""
     q = (query or "").strip()
     if not q:
         return [(c, n) for c, n, _ in all_symbols()]
@@ -257,7 +260,7 @@ def search(query: str) -> list[tuple[str, str]]:
     m = re.fullmatch(r"(?:u\+?)?([0-9a-f]{4,6})", q, re.I)
     words = _norm(q).split()
     for ch, name, cat in all_symbols():
-        hay = _norm(f"{name} {cat} {unicodedata.name(_MODIFIERS.sub('', ch)[:1], '')}")
+        hay = _norm(" ".join((name, _(name), cat, _(cat), unicodedata.name(_MODIFIERS.sub("", ch)[:1], ""))))
         if ch == q or _MODIFIERS.sub("", ch) == _MODIFIERS.sub("", q):
             out.insert(0, (ch, name))
         elif m and ord(_MODIFIERS.sub("", ch)[0]) == int(m.group(1), 16):
@@ -323,7 +326,7 @@ def replace_cliparts(label: Label) -> int:
         rot = b.angle in (90, 270)
         bw, bh = (b.height, b.width) if rot else (b.width, b.height)
         fname = font_name_for(ch)
-        size, _ = _fit_size(ch, fname, bw, bh)
+        size, _w = _fit_size(ch, fname, bw, bh)
         font = Font(name=fname, size=size)
         name = b.name if b.name.startswith("Symbol") else next_name(label, "Symbol")
         label.objects[i] = TextObject(box=Box(b.x, b.y, b.width, b.height, b.angle, name), text=ch, font=font,

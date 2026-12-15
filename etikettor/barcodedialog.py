@@ -25,44 +25,56 @@ from PyQt5.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QF
                              QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit,
                              QPushButton, QScrollArea, QToolButton, QVBoxLayout, QWidget)
 
+from .i18n import N_, _
 from .model import BarcodeObject, Box, Label
 
-LATER = "kommt später"
+LATER = N_("coming in a later version")
 
 # Protokolle in der Reihenfolge der Liste. QR-Code steht vorn (am häufigsten gebraucht).
-# info: (Verwendung, Format, Zeichen, Anzahl von Stellen) – eigene Kurzbeschreibungen.
+# info: (Verwendung, Format, Zeichen, Anzahl von Stellen) – eigene Kurzbeschreibungen. Texte mit Wörtern sind mit
+# N_() markiert und werden bei der Anzeige übersetzt (_()); reine Zeichenangaben wie „0–9“ bleiben, wie sie sind.
 PROTOCOLS = [
-    ("qr", "QR-Code", True,
-     ("Allgemein (URLs, WLAN, Text)", "2D-Matrix", "Alle Zeichen (UTF-8)", "bis ca. 2300 (Stufe M)")),
+    ("qr", N_("QR code"), True,
+     (N_("General (URLs, Wi-Fi, text)"), N_("2D matrix"), N_("All characters (UTF-8)"),
+      N_("up to approx. 2300 (level M)"))),
     ("code128", "CODE128", True,
-     ("Allgemein, Logistik", "Strichcode (1D)", "ASCII 32–126", "beliebig, Breite wächst mit")),
-    ("code39", "CODE39", False, ("Industrie", "Strichcode (1D)", "0–9, A–Z, - . $ / + % Leerzeichen", "beliebig")),
-    ("gs1-128", "GS1-128 (UCC/EAN-128)", False, ("Logistik, Handel", "Strichcode (1D)", "ASCII mit AI", "bis 48")),
-    ("itf", "ITF (I-2/5)", False, ("Versandkartons", "Strichcode (1D)", "0–9", "gerade Anzahl")),
-    ("codabar", "CODABAR (NW-7)", False, ("Bibliotheken, Labore", "Strichcode (1D)", "0–9, - $ : / . +", "beliebig")),
-    ("upca", "UPC-A", False, ("Handel (Nordamerika)", "Strichcode (1D)", "0–9", "11 + Prüfziffer")),
-    ("upce", "UPC-E", False, ("Handel, kleine Packungen", "Strichcode (1D)", "0–9", "6 + Prüfziffer")),
-    ("ean13", "EAN13 (JAN13)", False, ("Handel", "Strichcode (1D)", "0–9", "12 + Prüfziffer")),
-    ("ean8", "EAN8 (JAN8)", False, ("Handel, kleine Packungen", "Strichcode (1D)", "0–9", "7 + Prüfziffer")),
-    ("isbn2", "ISBN-2 (EAN13 AddOn2)", False, ("Zeitschriften", "Strichcode (1D)", "0–9", "12 + 2")),
-    ("isbn5", "ISBN-5 (EAN13 AddOn5)", False, ("Bücher", "Strichcode (1D)", "0–9", "12 + 5")),
-    ("postnet", "POSTNET", False, ("Post (USA)", "Balkencode", "0–9", "5, 9 oder 11")),
-    ("datamatrix", "Data Matrix", False, ("Industrie, Elektronik", "2D-Matrix", "Alle Zeichen", "bis ca. 2300")),
-    ("pdf417", "PDF417", False, ("Ausweise, Tickets", "2D gestapelt", "Alle Zeichen", "bis ca. 1800")),
-    ("maxicode", "MaxiCode", False, ("Paketdienste", "2D-Matrix", "ASCII", "bis 93")),
+     (N_("General, logistics"), N_("Linear barcode (1D)"), "ASCII 32–126", N_("any, width grows with the data"))),
+    ("code39", "CODE39", False, (N_("Industry"), N_("Linear barcode (1D)"), N_("0–9, A–Z, - . $ / + % space"),
+                                 N_("any"))),
+    ("gs1-128", "GS1-128 (UCC/EAN-128)", False, (N_("Logistics, retail"), N_("Linear barcode (1D)"),
+                                                 N_("ASCII with AI"), N_("up to 48"))),
+    ("itf", "ITF (I-2/5)", False, (N_("Shipping cartons"), N_("Linear barcode (1D)"), "0–9", N_("even number"))),
+    ("codabar", "CODABAR (NW-7)", False, (N_("Libraries, laboratories"), N_("Linear barcode (1D)"),
+                                          "0–9, - $ : / . +", N_("any"))),
+    ("upca", "UPC-A", False, (N_("Retail (North America)"), N_("Linear barcode (1D)"), "0–9",
+                              N_("11 + check digit"))),
+    ("upce", "UPC-E", False, (N_("Retail, small packages"), N_("Linear barcode (1D)"), "0–9",
+                              N_("6 + check digit"))),
+    ("ean13", "EAN13 (JAN13)", False, (N_("Retail"), N_("Linear barcode (1D)"), "0–9", N_("12 + check digit"))),
+    ("ean8", "EAN8 (JAN8)", False, (N_("Retail, small packages"), N_("Linear barcode (1D)"), "0–9",
+                                    N_("7 + check digit"))),
+    ("isbn2", "ISBN-2 (EAN13 AddOn2)", False, (N_("Magazines"), N_("Linear barcode (1D)"), "0–9", "12 + 2")),
+    ("isbn5", "ISBN-5 (EAN13 AddOn5)", False, (N_("Books"), N_("Linear barcode (1D)"), "0–9", "12 + 5")),
+    ("postnet", "POSTNET", False, (N_("Postal service (USA)"), N_("Bar code"), "0–9", N_("5, 9 or 11"))),
+    ("datamatrix", "Data Matrix", False, (N_("Industry, electronics"), N_("2D matrix"), N_("All characters"),
+                                          N_("up to approx. 2300"))),
+    ("pdf417", "PDF417", False, (N_("ID cards, tickets"), N_("2D stacked"), N_("All characters"),
+                                 N_("up to approx. 1800"))),
+    ("maxicode", "MaxiCode", False, (N_("Parcel services"), N_("2D matrix"), "ASCII", N_("up to 93"))),
 ]
-KIND_NAME = {k: name for k, name, _, _ in PROTOCOLS}
-KIND_NAME["qr"] = "QR-Code"
+KIND_NAME = {k: name for k, name, _e, _i in PROTOCOLS}      # Quelltexte, Anzeige mit _()
 SAMPLE_DATA = {"qr": "https://example.org", "code128": "ABC-123"}
+# Kurzinfo-Felder im Protokoll-Dialog (Schlüssel von ProtocolDialog.info_fields)
+INFO_FIELDS = (N_("Usage"), N_("Format"), N_("Characters"), N_("Number of digits"))
 
 # QR-Fehlerkorrektur. Das Modell (model.py, andere Zuständigkeit) hat dafür noch kein Feld; wir legen den Wert als
 # zusätzliches Attribut `error_correction` am Objekt ab. TODO: render.qr_matrix nutzt bisher fest M und lbx.py
 # speichert das Attribut nicht – sobald model.BarcodeObject ein Feld `error_correction` bekommt, passt der Name.
-ECC_LEVELS = [("L", "L – 7 % (kleinster Code)"), ("M", "M – 15 % (Standard)"),
-              ("Q", "Q – 25 %"), ("H", "H – 30 % (robust)")]
+ECC_LEVELS = [("L", N_("L – 7 % (smallest code)")), ("M", N_("M – 15 % (default)")),
+              ("Q", "Q – 25 %"), ("H", N_("H – 30 % (robust)"))]
 ECC_ATTR = "error_correction"
 
-WIFI_SECURITY = [("WPA", "WPA/WPA2/WPA3"), ("WEP", "WEP"), ("nopass", "Offen (kein Passwort)")]
+WIFI_SECURITY = [("WPA", "WPA/WPA2/WPA3"), ("WEP", "WEP"), ("nopass", N_("Open (no password)"))]
 
 
 # ---------------------------------------------------------------- Helfer (ohne Qt testbar)
@@ -102,9 +114,9 @@ def set_ecc(obj: BarcodeObject, level: str) -> None:
 
 
 def validate(kind: str, data: str) -> str:
-    """'' wenn die Daten passen, sonst Fehlermeldung (deutsch)."""
+    """'' wenn die Daten passen, sonst Fehlermeldung (übersetzt)."""
     if not data:
-        return "Keine Daten."
+        return _("No data.")
     try:
         if kind == "code128":
             from .render import code128_modules
@@ -113,9 +125,9 @@ def validate(kind: str, data: str) -> str:
             from .render import qr_matrix
             qr_matrix(data)
     except ValueError as e:
-        return f"Ungültig für {KIND_NAME.get(kind, kind)}: {e}"
+        return _("Invalid for {kind}: {error}").format(kind=_(KIND_NAME.get(kind, kind)), error=e)
     except Exception as e:  # z. B. qrcode DataOverflowError
-        return f"Ungültig für {KIND_NAME.get(kind, kind)}: {type(e).__name__}"
+        return _("Invalid for {kind}: {error}").format(kind=_(KIND_NAME.get(kind, kind)), error=type(e).__name__)
     return ""
 
 
@@ -199,14 +211,14 @@ class ProtocolDialog(QDialog):
 
     def __init__(self, parent=None, current: str = "qr"):
         super().__init__(parent)
-        self.setWindowTitle("Barcode")
+        self.setWindowTitle(_("Barcode"))
         self.kind: Optional[str] = None
         self.resize(680, 440)
         lay = QVBoxLayout(self)
         grid = QGridLayout()
         grid.setHorizontalSpacing(16)
-        t1 = QLabel("<b>Protokoll</b>")
-        t2 = QLabel("<b>Beispiel</b>")
+        t1 = QLabel("<b>{}</b>".format(_("Protocol")))
+        t2 = QLabel("<b>{}</b>".format(_("Example")))
         grid.addWidget(t1, 0, 0)
         grid.addWidget(t2, 0, 1)
 
@@ -214,11 +226,11 @@ class ProtocolDialog(QDialog):
         self.list.setMinimumWidth(230)
         self.list.setSpacing(2)
         for kind, name, enabled, _info in PROTOCOLS:
-            it = QListWidgetItem(name)
+            it = QListWidgetItem(_(name))
             it.setData(Qt.UserRole, kind)
             if not enabled:
                 it.setFlags(it.flags() & ~(Qt.ItemIsEnabled | Qt.ItemIsSelectable))
-                it.setToolTip(LATER)
+                it.setToolTip(_(LATER))
                 it.setForeground(QColor("#a0a0a8"))
             self.list.addItem(it)
         grid.addWidget(self.list, 1, 0, 2, 1)
@@ -234,8 +246,8 @@ class ProtocolDialog(QDialog):
         self.info.setVerticalSpacing(4)
         self.info.setColumnStretch(1, 1)
         self.info_fields = {}
-        for row, key in enumerate(("Verwendung", "Format", "Zeichen", "Anzahl von Stellen")):
-            k = QLabel(f"{key}:")
+        for row, key in enumerate(INFO_FIELDS):
+            k = QLabel(_("{field}:").format(field=_(key)))
             k.setStyleSheet("color: #505056")
             v = QLabel()
             v.setWordWrap(True)
@@ -251,9 +263,9 @@ class ProtocolDialog(QDialog):
         lay.addLayout(grid, 1)
 
         self.buttons = QDialogButtonBox()
-        self.btn_ok = self.buttons.addButton("OK", QDialogButtonBox.AcceptRole)
+        self.btn_ok = self.buttons.addButton(_("OK"), QDialogButtonBox.AcceptRole)
         self.btn_ok.setDefault(True)
-        self.buttons.addButton("Abbrechen", QDialogButtonBox.RejectRole)
+        self.buttons.addButton(_("Cancel"), QDialogButtonBox.RejectRole)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         lay.addWidget(self.buttons)
@@ -279,9 +291,9 @@ class ProtocolDialog(QDialog):
         if entry is None:
             return
         for key, val in zip(self.info_fields, entry[3]):
-            self.info_fields[key].setText(val)
+            self.info_fields[key].setText(_(val))
         if not entry[2]:
-            self.example.setText(LATER)
+            self.example.setText(_(LATER))
             return
         try:
             obj = _sample_object(kind)
@@ -291,7 +303,7 @@ class ProtocolDialog(QDialog):
             k = max(1, min(170 // max(1, img.height), 210 // max(1, img.width)))
             self.example.setPixmap(pil_to_pixmap(img, k))
         except Exception as e:  # Vorschau ist nur Beiwerk
-            self.example.setText(f"(keine Vorschau: {type(e).__name__})")
+            self.example.setText(_("(no preview: {error})").format(error=type(e).__name__))
 
     def accept(self) -> None:
         self.kind = self.current_kind()
@@ -323,27 +335,27 @@ class WifiDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("WLAN-Zugang als QR-Code")
+        self.setWindowTitle(_("Wi-Fi access as QR code"))
         f = QFormLayout(self)
         self.ssid = QLineEdit()
-        self.ssid.setPlaceholderText("Netzwerkname")
+        self.ssid.setPlaceholderText(_("Network name"))
         self.password = QLineEdit()
         self.password.setEchoMode(QLineEdit.PasswordEchoOnEdit)
         self.security = QComboBox()
         for key, text in WIFI_SECURITY:
-            self.security.addItem(text, key)
-        self.hidden = QCheckBox("Verstecktes Netz (SSID wird nicht gesendet)")
-        f.addRow("SSID:", self.ssid)
-        f.addRow("Verschlüsselung:", self.security)
-        f.addRow("Passwort:", self.password)
+            self.security.addItem(_(text), key)
+        self.hidden = QCheckBox(_("Hidden network (SSID is not broadcast)"))
+        f.addRow(_("SSID:"), self.ssid)
+        f.addRow(_("Encryption:"), self.security)
+        f.addRow(_("Password:"), self.password)
         f.addRow("", self.hidden)
-        note = QLabel("Achtung: Das Passwort steht danach lesbar im QR-Code und in der .lbx-Datei.")
+        note = QLabel(_("Note: the password will then be readable in the QR code and in the .lbx file."))
         note.setWordWrap(True)
         note.setStyleSheet("color: gray")
         f.addRow(note)
         bb = QDialogButtonBox()
-        self.btn_ok = bb.addButton("OK", QDialogButtonBox.AcceptRole)
-        bb.addButton("Abbrechen", QDialogButtonBox.RejectRole)
+        self.btn_ok = bb.addButton(_("OK"), QDialogButtonBox.AcceptRole)
+        bb.addButton(_("Cancel"), QDialogButtonBox.RejectRole)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         f.addRow(bb)
@@ -387,21 +399,21 @@ class BarcodeTab(QWidget):
         outer.addWidget(sa)
 
         # Protokoll
-        s = Section("Protokoll")
-        self.proto_name = QLabel("QR-Code")
+        s = Section(_("Protocol"))
+        self.proto_name = QLabel(_(KIND_NAME["qr"]))
         s.add(self.proto_name)
-        self.btn_change = QPushButton("Ändern…")
+        self.btn_change = QPushButton(_("Change…"))
         self.btn_change.clicked.connect(self.change_protocol)
         s.add(self.btn_change)
         self.ecc_row = QWidget()
         r = QHBoxLayout(self.ecc_row)
         r.setContentsMargins(0, 0, 0, 0)
-        r.addWidget(QLabel("Fehlerkorrektur:"))
+        r.addWidget(QLabel(_("Error correction:")))
         self.ecc = QComboBox()
         for key, text in ECC_LEVELS:
-            self.ecc.addItem(text, key)
-        self.ecc.setToolTip("Wie viel vom Code beschädigt sein darf. Höher = mehr Module, also kleinere Punkte.\n"
-                            "Hinweis: Druckbild nutzt vorerst immer M (TODO render.py).")
+            self.ecc.addItem(_(text), key)
+        self.ecc.setToolTip(_("How much of the code may be damaged. Higher = more modules, i.e. smaller dots.\n"
+                              "Note: the printout always uses M for now (TODO render.py)."))
         self.ecc.currentIndexChanged.connect(self._ecc_changed)
         # schmale rechte Leiste im Editor: lange Einträge dürfen das Feld nicht verbreitern
         self.ecc.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
@@ -411,21 +423,21 @@ class BarcodeTab(QWidget):
         lay.addWidget(s)
 
         # Daten
-        s = Section("Daten")
-        self.chars_info = QLabel("Zeichen: Alle Zeichen")
+        s = Section(_("Data"))
+        self.chars_info = QLabel(_("Characters: all characters"))
         s.add(self.chars_info)
         self.data = QPlainTextEdit()
-        self.data.setPlaceholderText("Inhalt des Barcodes, z. B. https://…")
+        self.data.setPlaceholderText(_("Barcode content, e.g. https://…"))
         self.data.setFixedHeight(80)
         self.data.textChanged.connect(self._data_changed)
         s.add(self.data)
         quick = QHBoxLayout()
-        self.btn_url = QPushButton("URL")
-        self.btn_url.setToolTip("Vorlage https:// einsetzen")
-        self.btn_wifi = QPushButton("WLAN …")
-        self.btn_wifi.setToolTip("WLAN-Zugang (SSID, Passwort) als QR-Code, Handys verbinden sich direkt")
-        self.btn_text = QPushButton("Text")
-        self.btn_text.setToolTip("Feld leeren für freien Text")
+        self.btn_url = QPushButton(_("URL"))
+        self.btn_url.setToolTip(_("Insert the https:// template"))
+        self.btn_wifi = QPushButton(_("Wi-Fi…"))
+        self.btn_wifi.setToolTip(_("Wi-Fi access (SSID, password) as QR code; phones connect directly"))
+        self.btn_text = QPushButton(_("Text"))
+        self.btn_text.setToolTip(_("Clear the field for free text"))
         self.btn_url.clicked.connect(self.fill_url)
         self.btn_wifi.clicked.connect(self.fill_wifi)
         self.btn_text.clicked.connect(lambda: self.set_data(""))
@@ -440,17 +452,17 @@ class BarcodeTab(QWidget):
         lay.addWidget(s)
 
         # Nummerierung: nur Platzhalter wie im Original (zugeklappt)
-        s = Section("Nummerierung", open_=False)
-        n = QLabel(f"Fortlaufende Nummern: {LATER}.")
+        s = Section(_("Numbering"), open_=False)
+        n = QLabel(_("Sequential numbers: {status}.").format(status=_(LATER)))
         n.setStyleSheet("color: gray")
         n.setWordWrap(True)
         s.add(n)
         lay.addWidget(s)
 
         # Anzeige
-        s = Section("Anzeige")
-        self.show_text = QCheckBox("Klartext anzeigen")
-        self.show_text.setToolTip("Inhalt lesbar unter den Code drucken")
+        s = Section(_("Display"))
+        self.show_text = QCheckBox(_("Show human-readable text"))
+        self.show_text.setToolTip(_("Print the content in readable form below the code"))
         self.show_text.toggled.connect(self._show_text_changed)
         s.add(self.show_text)
         self.preview = QLabel()
@@ -483,11 +495,11 @@ class BarcodeTab(QWidget):
 
     def _sync_kind(self) -> None:
         kind = self.obj.symbology if self.obj else "qr"
-        self.proto_name.setText("QR-Code" if kind == "qr" else "CODE128")
+        self.proto_name.setText(_(KIND_NAME["qr"]) if kind == "qr" else "CODE128")
         self.ecc_row.setVisible(kind == "qr")
         self.btn_wifi.setEnabled(kind == "qr")
-        self.chars_info.setText("Zeichen: Alle Zeichen" if kind == "qr"
-                                else "Zeichen: ASCII 32–126 (keine Umlaute, kein Emoji)")
+        self.chars_info.setText(_("Characters: all characters") if kind == "qr"
+                                else _("Characters: ASCII 32–126 (no umlauts, no emoji)"))
 
     def _refresh(self) -> None:
         if self.obj is None:
@@ -503,10 +515,11 @@ class BarcodeTab(QWidget):
                 k = max(1, 360 // max(1, img.width))
             self.preview.setPixmap(pil_to_pixmap(img, k))
         except Exception as e:
-            self.preview.setText(f"Fehler: {type(e).__name__}")
+            self.preview.setText(_("Error: {error}").format(error=type(e).__name__))
         b = self.obj.box
         mm = 25.4 / 72
-        self.size_info.setText(f"Größe: {b.width * mm:.1f} × {b.height * mm:.1f} mm")
+        self.size_info.setText(_("Size: {width} × {height} mm").format(width=f"{b.width * mm:.1f}",
+                                                                         height=f"{b.height * mm:.1f}"))
 
     def _emit(self) -> None:
         self._refresh()
@@ -575,15 +588,15 @@ class BarcodeEditDialog(QDialog):
 
     def __init__(self, obj: BarcodeObject, label: Optional[Label] = None, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Barcode")
+        self.setWindowTitle(_("Barcode"))
         self.resize(440, 600)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(4, 4, 4, 8)
         self.tab = BarcodeTab(self)
         lay.addWidget(self.tab, 1)
         bb = QDialogButtonBox()
-        self.btn_ok = bb.addButton("OK", QDialogButtonBox.AcceptRole)
-        bb.addButton("Abbrechen", QDialogButtonBox.RejectRole)
+        self.btn_ok = bb.addButton(_("OK"), QDialogButtonBox.AcceptRole)
+        bb.addButton(_("Cancel"), QDialogButtonBox.RejectRole)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)

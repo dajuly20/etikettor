@@ -1,0 +1,356 @@
+# German translation of Etikettor (barcode dialogs).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: etikettor/barcodedialog.py:31
+msgid "coming in a later version"
+msgstr "kommt später"
+
+#: etikettor/barcodedialog.py:37
+msgid "QR code"
+msgstr "QR-Code"
+
+#: etikettor/barcodedialog.py:38 etikettor/barcodedialog.py:59
+#: etikettor/barcodedialog.py:63
+msgid "2D matrix"
+msgstr "2D-Matrix"
+
+#: etikettor/barcodedialog.py:38
+msgid "All characters (UTF-8)"
+msgstr "Alle Zeichen (UTF-8)"
+
+#: etikettor/barcodedialog.py:38
+msgid "General (URLs, Wi-Fi, text)"
+msgstr "Allgemein (URLs, WLAN, Text)"
+
+#: etikettor/barcodedialog.py:39
+msgid "up to approx. 2300 (level M)"
+msgstr "bis ca. 2300 (Stufe M)"
+
+#: etikettor/barcodedialog.py:41
+msgid "General, logistics"
+msgstr "Allgemein, Logistik"
+
+#: etikettor/barcodedialog.py:41 etikettor/barcodedialog.py:42
+#: etikettor/barcodedialog.py:44 etikettor/barcodedialog.py:46
+#: etikettor/barcodedialog.py:47 etikettor/barcodedialog.py:49
+#: etikettor/barcodedialog.py:51 etikettor/barcodedialog.py:53
+#: etikettor/barcodedialog.py:54 etikettor/barcodedialog.py:56
+#: etikettor/barcodedialog.py:57
+msgid "Linear barcode (1D)"
+msgstr "Strichcode (1D)"
+
+#: etikettor/barcodedialog.py:41
+msgid "any, width grows with the data"
+msgstr "beliebig, Breite wächst mit"
+
+#: etikettor/barcodedialog.py:42
+msgid "0–9, A–Z, - . $ / + % space"
+msgstr "0–9, A–Z, - . $ / + % Leerzeichen"
+
+#: etikettor/barcodedialog.py:42
+msgid "Industry"
+msgstr "Industrie"
+
+#: etikettor/barcodedialog.py:43 etikettor/barcodedialog.py:48
+msgid "any"
+msgstr "beliebig"
+
+#: etikettor/barcodedialog.py:44
+msgid "Logistics, retail"
+msgstr "Logistik, Handel"
+
+#: etikettor/barcodedialog.py:45
+msgid "ASCII with AI"
+msgstr "ASCII mit AI"
+
+#: etikettor/barcodedialog.py:45
+msgid "up to 48"
+msgstr "bis 48"
+
+#: etikettor/barcodedialog.py:46
+msgid "Shipping cartons"
+msgstr "Versandkartons"
+
+#: etikettor/barcodedialog.py:46
+msgid "even number"
+msgstr "gerade Anzahl"
+
+#: etikettor/barcodedialog.py:47
+msgid "Libraries, laboratories"
+msgstr "Bibliotheken, Labore"
+
+#: etikettor/barcodedialog.py:49
+msgid "Retail (North America)"
+msgstr "Handel (Nordamerika)"
+
+#: etikettor/barcodedialog.py:50
+msgid "11 + check digit"
+msgstr "11 + Prüfziffer"
+
+#: etikettor/barcodedialog.py:51 etikettor/barcodedialog.py:54
+msgid "Retail, small packages"
+msgstr "Handel, kleine Packungen"
+
+#: etikettor/barcodedialog.py:52
+msgid "6 + check digit"
+msgstr "6 + Prüfziffer"
+
+#: etikettor/barcodedialog.py:53
+msgid "12 + check digit"
+msgstr "12 + Prüfziffer"
+
+#: etikettor/barcodedialog.py:53
+msgid "Retail"
+msgstr "Handel"
+
+#: etikettor/barcodedialog.py:55
+msgid "7 + check digit"
+msgstr "7 + Prüfziffer"
+
+#: etikettor/barcodedialog.py:56
+msgid "Magazines"
+msgstr "Zeitschriften"
+
+#: etikettor/barcodedialog.py:57
+msgid "Books"
+msgstr "Bücher"
+
+#: etikettor/barcodedialog.py:58
+msgid "5, 9 or 11"
+msgstr "5, 9 oder 11"
+
+#: etikettor/barcodedialog.py:58
+msgid "Bar code"
+msgstr "Balkencode"
+
+#: etikettor/barcodedialog.py:58
+msgid "Postal service (USA)"
+msgstr "Post (USA)"
+
+#: etikettor/barcodedialog.py:59 etikettor/barcodedialog.py:61
+msgid "All characters"
+msgstr "Alle Zeichen"
+
+#: etikettor/barcodedialog.py:59
+msgid "Industry, electronics"
+msgstr "Industrie, Elektronik"
+
+#: etikettor/barcodedialog.py:60
+msgid "up to approx. 2300"
+msgstr "bis ca. 2300"
+
+#: etikettor/barcodedialog.py:61
+msgid "2D stacked"
+msgstr "2D gestapelt"
+
+#: etikettor/barcodedialog.py:61
+msgid "ID cards, tickets"
+msgstr "Ausweise, Tickets"
+
+#: etikettor/barcodedialog.py:62
+msgid "up to approx. 1800"
+msgstr "bis ca. 1800"
+
+#: etikettor/barcodedialog.py:63
+msgid "Parcel services"
+msgstr "Paketdienste"
+
+#: etikettor/barcodedialog.py:63
+msgid "up to 93"
+msgstr "bis 93"
+
+#: etikettor/barcodedialog.py:68
+msgid "Characters"
+msgstr "Zeichen"
+
+#: etikettor/barcodedialog.py:68
+msgid "Format"
+msgstr "Format"
+
+#: etikettor/barcodedialog.py:68
+msgid "Number of digits"
+msgstr "Anzahl von Stellen"
+
+#: etikettor/barcodedialog.py:68
+msgid "Usage"
+msgstr "Verwendung"
+
+#: etikettor/barcodedialog.py:73
+msgid "L – 7 % (smallest code)"
+msgstr "L – 7 % (kleinster Code)"
+
+#: etikettor/barcodedialog.py:73
+msgid "M – 15 % (default)"
+msgstr "M – 15 % (Standard)"
+
+#: etikettor/barcodedialog.py:74
+msgid "H – 30 % (robust)"
+msgstr "H – 30 % (robust)"
+
+#: etikettor/barcodedialog.py:77
+msgid "Open (no password)"
+msgstr "Offen (kein Passwort)"
+
+#: etikettor/barcodedialog.py:119
+msgid "No data."
+msgstr "Keine Daten."
+
+#: etikettor/barcodedialog.py:128 etikettor/barcodedialog.py:130
+#, python-brace-format
+msgid "Invalid for {kind}: {error}"
+msgstr "Ungültig für {kind}: {error}"
+
+#: etikettor/barcodedialog.py:214 etikettor/barcodedialog.py:591
+msgid "Barcode"
+msgstr "Barcode"
+
+#: etikettor/barcodedialog.py:220 etikettor/barcodedialog.py:402
+msgid "Protocol"
+msgstr "Protokoll"
+
+#: etikettor/barcodedialog.py:221
+msgid "Example"
+msgstr "Beispiel"
+
+#: etikettor/barcodedialog.py:250
+#, python-brace-format
+msgid "{field}:"
+msgstr "{field}:"
+
+#: etikettor/barcodedialog.py:266 etikettor/barcodedialog.py:357
+#: etikettor/barcodedialog.py:598
+msgid "OK"
+msgstr "OK"
+
+#: etikettor/barcodedialog.py:268 etikettor/barcodedialog.py:358
+#: etikettor/barcodedialog.py:599
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: etikettor/barcodedialog.py:306
+#, python-brace-format
+msgid "(no preview: {error})"
+msgstr "(keine Vorschau: {error})"
+
+#: etikettor/barcodedialog.py:338
+msgid "Wi-Fi access as QR code"
+msgstr "WLAN-Zugang als QR-Code"
+
+#: etikettor/barcodedialog.py:341
+msgid "Network name"
+msgstr "Netzwerkname"
+
+#: etikettor/barcodedialog.py:347
+msgid "Hidden network (SSID is not broadcast)"
+msgstr "Verstecktes Netz (SSID wird nicht gesendet)"
+
+#: etikettor/barcodedialog.py:348
+msgid "SSID:"
+msgstr "SSID:"
+
+#: etikettor/barcodedialog.py:349
+msgid "Encryption:"
+msgstr "Verschlüsselung:"
+
+#: etikettor/barcodedialog.py:350
+msgid "Password:"
+msgstr "Passwort:"
+
+#: etikettor/barcodedialog.py:352
+msgid "Note: the password will then be readable in the QR code and in the .lbx file."
+msgstr "Achtung: Das Passwort steht danach lesbar im QR-Code und in der .lbx-Datei."
+
+#: etikettor/barcodedialog.py:405
+msgid "Change…"
+msgstr "Ändern…"
+
+#: etikettor/barcodedialog.py:411
+msgid "Error correction:"
+msgstr "Fehlerkorrektur:"
+
+#: etikettor/barcodedialog.py:415
+msgid ""
+"How much of the code may be damaged. Higher = more modules, i.e. smaller dots.\n"
+"Note: the printout always uses M for now (TODO render.py)."
+msgstr ""
+"Wie viel vom Code beschädigt sein darf. Höher = mehr Module, also kleinere Punkte.\n"
+"Hinweis: Druckbild nutzt vorerst immer M (TODO render.py)."
+
+#: etikettor/barcodedialog.py:426
+msgid "Data"
+msgstr "Daten"
+
+#: etikettor/barcodedialog.py:427 etikettor/barcodedialog.py:501
+msgid "Characters: all characters"
+msgstr "Zeichen: Alle Zeichen"
+
+#: etikettor/barcodedialog.py:430
+msgid "Barcode content, e.g. https://…"
+msgstr "Inhalt des Barcodes, z. B. https://…"
+
+#: etikettor/barcodedialog.py:435
+msgid "URL"
+msgstr "URL"
+
+#: etikettor/barcodedialog.py:436
+msgid "Insert the https:// template"
+msgstr "Vorlage https:// einsetzen"
+
+#: etikettor/barcodedialog.py:437
+msgid "Wi-Fi…"
+msgstr "WLAN …"
+
+#: etikettor/barcodedialog.py:438
+msgid "Wi-Fi access (SSID, password) as QR code; phones connect directly"
+msgstr "WLAN-Zugang (SSID, Passwort) als QR-Code, Handys verbinden sich direkt"
+
+#: etikettor/barcodedialog.py:439
+msgid "Text"
+msgstr "Text"
+
+#: etikettor/barcodedialog.py:440
+msgid "Clear the field for free text"
+msgstr "Feld leeren für freien Text"
+
+#: etikettor/barcodedialog.py:455
+msgid "Numbering"
+msgstr "Nummerierung"
+
+#: etikettor/barcodedialog.py:456
+#, python-brace-format
+msgid "Sequential numbers: {status}."
+msgstr "Fortlaufende Nummern: {status}."
+
+#: etikettor/barcodedialog.py:463
+msgid "Display"
+msgstr "Anzeige"
+
+#: etikettor/barcodedialog.py:464
+msgid "Show human-readable text"
+msgstr "Klartext anzeigen"
+
+#: etikettor/barcodedialog.py:465
+msgid "Print the content in readable form below the code"
+msgstr "Inhalt lesbar unter den Code drucken"
+
+#: etikettor/barcodedialog.py:502
+msgid "Characters: ASCII 32–126 (no umlauts, no emoji)"
+msgstr "Zeichen: ASCII 32–126 (keine Umlaute, kein Emoji)"
+
+#: etikettor/barcodedialog.py:518
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "Fehler: {error}"
+
+#: etikettor/barcodedialog.py:521
+#, python-brace-format
+msgid "Size: {width} × {height} mm"
+msgstr "Größe: {width} × {height} mm"

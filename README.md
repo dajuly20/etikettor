@@ -6,8 +6,9 @@ by Brother's P-touch Editor, shows an exact 180 dpi print preview and prints thr
 
 ![Etikettor main window with a 24 mm QR-code label](docs/screenshot.png)
 
-The user interface is currently in German (the layout follows the familiar P-touch Editor workflow:
-menus, toolbar, label settings on the left, property tabs on the right, print preview at the bottom).
+The user interface is available in English and German (more languages welcome, see *Translations*). The layout
+follows the familiar P-touch Editor workflow: menus, toolbar, label settings on the left, property tabs on the right,
+print preview at the bottom.
 
 ## Features
 
@@ -102,6 +103,20 @@ Screenshots and preview images produced by the tests go to a temporary folder (o
 | `etikettor/symbols.py`, `inserts.py` | symbol library, factories for new objects |
 | `etikettor/fonts/` | bundled Noto Emoji (SIL OFL 1.1) |
 | `tests/` | test suites; `tests/ptouch_fixture.py` builds synthetic files in P-touch Editor's structure |
+
+## Translations
+
+Source strings are English; translations are plain gettext `.po` files in `etikettor/locale/<lang>/` that are read
+at start-up (no compile step). All `.po` files of one language are merged, so they can be split per module.
+
+- **Language used:** `ETIKETTOR_LANG` environment variable → *View → Language* (saved, applies after restart) →
+  system locale (`LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG`) → English.
+- **Add a language:** copy `etikettor/locale/etikettor.pot` to `etikettor/locale/<lang>/etikettor.po`, fill in the
+  `msgstr` lines (any text editor or Poedit), done – the language appears in *View → Language*.
+- **After code changes:** `python3 tools/i18n_extract.py` regenerates the template (needs GNU `xgettext`);
+  `python3 tools/i18n_extract.py --check` lists missing translations per language.
+- **In code:** wrap UI text as `_("Print")`; placeholders with `.format()`: `_("{n} objects").format(n=3)`;
+  module-level constants with `N_()` and translate on display. Label content and file data are never translated.
 
 ## Tested hardware
 
