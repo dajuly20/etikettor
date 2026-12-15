@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 – 2026-12-15 – translations
 
 - User interface translatable: English source strings, German translation (`etikettor/locale/de/*.po`, 670 strings).
 - *View → Language* menu (applies after restart), `ETIKETTOR_LANG` override, system locale as default.

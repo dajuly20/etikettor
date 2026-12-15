@@ -27,6 +27,11 @@ from etikettor.i18n import set_language  # noqa: E402
 
 set_language("de")          # tests below check the German UI; TranslationTest checks English
 
+
+def setUpModule():
+    # unittest discover imports all test modules first; another module may have switched the language since
+    set_language("de")
+
 from etikettor import panels as P  # noqa: E402
 from etikettor.model import (BarcodeObject, Box, Font, FrameObject, ImageObject, Label, Run,  # noqa: E402
                           TextObject)

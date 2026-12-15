@@ -39,6 +39,7 @@ from xml.sax.saxutils import escape as _xml_escape
 
 from PIL import Image
 
+from . import __version__
 from .i18n import _
 from .model import (
     AUTO_LENGTH_PLACEHOLDER,
@@ -57,7 +58,7 @@ from .model import (
     TextObject,
 )
 
-GENERATOR = "Etikettor 0.3.0"
+GENERATOR = f"Etikettor {__version__}"
 DOC_VERSION = "1.11"
 
 _NS_BASE = "http://schemas.brother.info/ptouch/2007/lbx/"

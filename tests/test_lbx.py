@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from PIL import Image  # noqa: E402
 
 import ptouch_fixture  # noqa: E402
-from etikettor import lbx  # noqa: E402
+from etikettor import __version__, lbx  # noqa: E402
 from etikettor.model import (  # noqa: E402
     ClipartObject, Font, ImageObject, Label, Run, TextObject, Box, AUTO_LENGTH_PLACEHOLDER,
 )
@@ -124,7 +124,7 @@ def test_roundtrip_all_samples():
                 assert "label.xml" in names and "prop.xml" in names
                 root = ET.fromstring(zf.read("label.xml"))          # wohlgeformt
                 assert root.tag == "{http://schemas.brother.info/ptouch/2007/lbx/main}document"
-                assert root.get("generator") == "Etikettor 0.3.0"
+                assert root.get("generator") == f"Etikettor {__version__}"
                 prop = ET.fromstring(zf.read("prop.xml"))
                 r = prop.find("{http://schemas.brother.info/ptouch/2007/lbx/meta}revision")
                 assert int(r.text) == rev + 1
