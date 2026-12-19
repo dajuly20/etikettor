@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Built-in template sample texts follow the UI language ("🔌 Kabelname", "💾 Laufwerksname", "Scannen" in German),
+  in the thumbnails, the fields and the created label; emoji prefixes and technical samples (host name, IP, URL)
+  stay. Fields marked `"translate": true` in `templates/index.json`.
+- Numbers in visible UI text (automatic length, content length, image length, barcode size, font size, line width)
+  use the UI language's decimal separator via `i18n.fmt_num`, matching the spin boxes; `.lbx` output keeps dots.
+- One rule for "is this a symbol object": `model.is_symbol_object`, used by tape re-layout, `panels.kind_of` and
+  `symbols.is_symbol`.
+- Own undo/redo icons as fallback when the desktop icon theme has no `edit-undo`/`edit-redo` (`icons.themed`).
+- `tools/i18n_extract.py --orphans` lists .po entries whose msgid is no longer in the code; removed one stale
+  QR tooltip translation.
+- README: keyboard shortcut table, feature list updated (undo/redo, templates, tape re-layout).
+- *Check tape* asks the printer over USB which tape is loaded (`etikettor/printerstatus.py`, PT-P700 class,
+  `/dev/usb/lp*` found via its IEEE-1284 ID or `ETIKETTOR_PRINTER_DEV`); result in the status bar. The query is
+  refused while CUPS has a job on the queue. Needs membership in group `lp` (one-time hint in the app).
+- Print dialog: "Printer reports N mm" next to the tape confirmation (never pre-ticked); a different tape width
+  shows a warning and keeps *Print* disabled; *Ask printer* asks again.
+- `python3 -m etikettor.printerstatus [--dev PATH] [--queue Q] [--list]` prints the parsed printer status.
 - Undo/redo for all edits (move, resize, text, font and properties, insert, delete, tape width, length, margins):
   *Edit → Undo/Redo* with the step's name, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z; a mouse drag or typed word is one step,
   the "modified" mark follows the undo history.
@@ -20,6 +37,13 @@
 - Font style names (Regular, Bold, Italic, Bold Italic) are translated.
 - QR codes: error correction level L/M/Q/H (default M) in the barcode tab; used for printing and saved in the
   `.lbx` file (`eccLevel`, attribute values not yet verified against P-touch Editor).
+- Batch printing from CSV (“Seriendruck”): *File → Batch print from CSV …* (also in the *Database* menu) fills the
+  current label once per CSV row (header = object names, text or barcode/QR data, optional `copies` column),
+  with row check boxes, column mapping with warnings, per-row preview and printing through the normal print dialog
+  (tape confirmation, dry run; one CUPS job per row). Core in `etikettor/batch.py`, dialog in `batchdialog.py`.
+- Command line: `python3 -m etikettor --batch TEMPLATE.lbx DATA.csv --preview OUTDIR` writes one PNG per row;
+  `--print [--queue Q] [--dry-run]` prints, real printing only with `--tape 12|24` matching the template.
+  `--help` describes both modes. Example data: `samples/batch-qr-links.csv`.
 
 ## 0.4.0 – 2026-12-15 – translations
 

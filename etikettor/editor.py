@@ -31,7 +31,7 @@ from PyQt5.QtWidgets import (QAction, QActionGroup, QApplication, QCheckBox, QCo
 
 from . import barcodedialog, panels, printdialog, symbolpanel, symbols, templatedialog, undo
 from . import i18n
-from .i18n import N_, _
+from .i18n import N_, _, fmt_num
 from .model import (PT_PER_MM, Box, ClipartObject, Font, ImageObject, Label, LineObject, Run, TextObject,
                     change_tape)
 
@@ -1069,12 +1069,17 @@ class LabelSettingsPanel(QWidget):
     """Linkes Feld „Etikett“: Drucker, Druckmedium, Länge, Ränder, Ausrichtung, Schnittlinie."""
 
     label_changed = pyqtSignal()       # Band/Länge/Rand geändert
+    status_ready = pyqtSignal(object)  # Ergebnis der Druckerabfrage (PrinterStatus oder Exception), aus dem Thread
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.label: Optional[Label] = None
         self._loading = False
         self.tape_confirmed = False
+        self.printer_status = None         # letzte Antwort des Druckers (printerstatus.PrinterStatus)
+        self.status_query = None           # Testhaken: Ersatz für printerstatus.query_status
+        self._lp_hint_shown = False
+        self.status_ready.connect(self._on_printer_status)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(8, 4, 8, 4)
         lay.setSpacing(0)
@@ -1175,6 +1180,7 @@ class LabelSettingsPanel(QWidget):
         self.length.valueChanged.connect(self._on_label_edit)
         self.margin.valueChanged.connect(self._on_label_edit)
         self.btn_check.clicked.connect(self.check_medium)
+        self.printer.currentTextChanged.connect(lambda *_a: setattr(self, "printer_status", None))
         self.btn_cut.clicked.connect(self.cut_settings)
         self.refresh_cut_info()
         self.set_tape_confirmed(False)
@@ -1192,12 +1198,65 @@ class LabelSettingsPanel(QWidget):
                                    _("Not yet confirmed that {n} mm tape is loaded").format(n=n))
 
     def check_medium(self) -> None:
+        """„Band prüfen“: Drucker im Hintergrund fragen (printerstatus, kurzer Timeout), dann wie bisher bestätigen
+        lassen. Ohne Gerät/Berechtigung genau der bisherige Ablauf (nur Rückfrage)."""
+        import threading
+        self.btn_check.setEnabled(False)
+        self._status_message(_("Asking the printer …"), 0)
+        threading.Thread(target=self._query_worker, daemon=True).start()
+
+    def _query_worker(self) -> None:
+        try:
+            self.status_ready.emit(self.query_printer())
+        except Exception as e:                       # PrinterStatusError und alles Unerwartete
+            self.status_ready.emit(e)
+
+    def query_printer(self):
+        """Druckerstatus abfragen (wirft printerstatus.PrinterStatusError); merkt sich das Ergebnis."""
+        from . import printerstatus
+        fn = self.status_query or printerstatus.query_status
+        st = fn(queue=self.printer_queue(), timeout=2.5)
+        self.printer_status = st
+        return st
+
+    def _status_message(self, text: str, ms: int = 8000) -> None:
+        win = self.window()
+        if hasattr(win, "statusBar"):
+            win.statusBar().showMessage(text, ms)
+
+    def apply_printer_status(self, result) -> str:
+        """Ergebnis der Abfrage in der Statusleiste zeigen; liefert den Einleitungssatz für die Rückfrage."""
+        from . import printerstatus
         n = int(self.tape.currentData())
-        r = QMessageBox.question(
-            self, _("Check tape"),
-            _("Automatic tape detection (asking the printer) is coming in a later version.\n\n"
-              "Until then, please check yourself: is {n} mm tape loaded?").format(n=n),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if isinstance(result, printerstatus.PrinterStatus):
+            self.printer_status = result
+            self._status_message(result.summary(), 15000)
+            if result.tape_mm is None:
+                return result.summary()
+            if result.tape_mm != n:
+                return _("The printer reports {loaded} mm tape, but this label is for {mm} mm tape.").format(
+                    loaded=result.tape_mm, mm=n)
+            return _("The printer reports {mm} mm tape.").format(mm=n)
+        self._status_message(_("Printer not asked: {error}").format(error=result), 15000)
+        return ""
+
+    def _on_printer_status(self, result) -> None:
+        from . import printerstatus
+        self.btn_check.setEnabled(True)
+        intro = self.apply_printer_status(result)
+        if isinstance(result, printerstatus.PermissionDenied) and not self._lp_hint_shown:
+            self._lp_hint_shown = True
+            QMessageBox.information(self, _("Check tape"),
+                                    "{}\n\n{}".format(result, _(printerstatus.PermissionDenied.hint)))
+        n = int(self.tape.currentData())
+        if isinstance(result, printerstatus.PrinterStatus) and result.tape_mm not in (None, n):
+            # Drucker meldet anderes Band: nicht bestätigen lassen
+            QMessageBox.warning(self, _("Check tape"), intro + "\n\n" + _("Change the tape (or the label) first."))
+            self.set_tape_confirmed(False)
+            return
+        ask = _("Please check: is {n} mm tape loaded?").format(n=n)
+        r = QMessageBox.question(self, _("Check tape"), (intro + "\n\n" if intro else "") + ask,
+                                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         self.set_tape_confirmed(r == QMessageBox.Yes)
 
     def cut_settings(self) -> None:
@@ -1229,13 +1288,14 @@ class LabelSettingsPanel(QWidget):
             return
         L = self.label.effective_length()
         if self.label.length is None:
-            self.len_info.setText(_("automatic: {length} mm").format(length=f"{mm(L):.1f}"))
+            self.len_info.setText(_("automatic: {length} mm").format(length=fmt_num(mm(L))))
             if not self.length.hasFocus():
                 self._loading = True
                 self.length.setValue(mm(L))
                 self._loading = False
         else:
-            self.len_info.setText(_("Content needs {length} mm").format(length=f"{mm(self.label.content_length()):.1f}"))
+            self.len_info.setText(_("Content needs {length} mm").format(
+                length=fmt_num(mm(self.label.content_length()))))
 
     def _on_tape(self, *_):
         if self._loading or self.label is None:
@@ -1482,7 +1542,7 @@ class PreviewPane(QWidget):
         self.last_error = ""
         self._apply_pixmap()
         self.info.setText(_("{width}×{height} px · {length} mm long").format(
-            width=img.width, height=img.height, length=f"{img.width / 180 * 25.4:.1f}"))
+            width=img.width, height=img.height, length=fmt_num(img.width / 180 * 25.4)))
 
     def _apply_pixmap(self) -> None:
         if self.last_image is not None:
@@ -1755,12 +1815,13 @@ class MainWindow(QMainWindow):
         A(_("Save as template …"), lambda: templatedialog.ask_save_template(self, self.label), None, None, m_file)
         m_file.addSeparator()
         self.act_print = A(_("Print …"), self.file_print, QKeySequence.Print, icons.icon("print"), m_file)
+        self.act_batch = A(_("Batch print from CSV …"), self.file_batch_print, None, None, m_file)
         m_file.addSeparator()
         A(_("Quit"), self.close, QKeySequence.Quit, None, m_file)
 
         # Bearbeiten
-        self.act_undo = A(_("Undo"), self.undo_stack.undo, QKeySequence.Undo, QIcon.fromTheme("edit-undo"), m_edit)
-        self.act_redo = A(_("Redo"), self.undo_stack.redo, None, QIcon.fromTheme("edit-redo"), m_edit)
+        self.act_undo = A(_("Undo"), self.undo_stack.undo, QKeySequence.Undo, icons.themed("edit-undo", "undo"), m_edit)
+        self.act_redo = A(_("Redo"), self.undo_stack.redo, None, icons.themed("edit-redo", "redo"), m_edit)
         self.act_redo.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])
         self.act_undo.setEnabled(False)
         self.act_redo.setEnabled(False)
@@ -1839,6 +1900,7 @@ class MainWindow(QMainWindow):
         # Datenbank
         self.act_db = A(_("Connect database …"), lambda: self.later(_("Database")), None, icons.icon("database"),
                         m_db)
+        m_db.addAction(self.act_batch)
 
         # ?
         A(_("About Etikettor …"), self.about, None, None, m_help)
@@ -1927,7 +1989,7 @@ class MainWindow(QMainWindow):
         tb.addAction(self.act_datetime)
         tb.addWidget(spacer())
         a = QAction(icons.icon("database"), _("Database"), self)
-        a.triggered.connect(lambda checked=False: self.later(_("Database")))
+        a.triggered.connect(lambda checked=False: self.file_batch_print())
         tb.addAction(a)
 
     def _menu_button(self, text, icon_name, menu) -> QToolButton:
@@ -2243,7 +2305,8 @@ class MainWindow(QMainWindow):
         """Druckdialog mit Drucker aus dem Feld „Etikett“, Autoschnitt aus PRINT_SETTINGS und der
         Bandbestätigung im Gleichlauf mit dem Warnsymbol bei „Druckmedium“ (in beide Richtungen)."""
         dlg = printdialog.PrintDialog(self.label, self, queue=self.etikett.printer_queue(),
-                                      render_module=render_module)
+                                      render_module=render_module, printer_status=self.etikett.printer_status,
+                                      query_status=self.etikett.query_printer)
         dlg.auto_cut.setChecked(PRINT_SETTINGS.get("auto_cut", True))
         # Regel: Bandbreite vor JEDEM Druck bestätigen, daher nie vorab ankreuzen.
         dlg.confirm.toggled.connect(self.etikett.set_tape_confirmed)
@@ -2258,6 +2321,13 @@ class MainWindow(QMainWindow):
         self.update_preview()
         dlg = self.make_print_dialog()
         dlg.exec_()
+
+    def file_batch_print(self):
+        """Datei/Datenbank → Seriendruck aus CSV: aktuelles Label als Vorlage, Druck über den normalen Druckdialog."""
+        from . import batchdialog
+        self.update_preview()
+        start = os.path.dirname(self.path) if self.path else os.getcwd()
+        batchdialog.BatchDialog(self.label, self, print_dialog_factory=self.make_print_dialog, start_dir=start).exec_()
 
     # Einfügen -------------------------------------------------------------
     def _free_x(self) -> float:

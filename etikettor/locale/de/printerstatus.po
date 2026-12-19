@@ -1,0 +1,156 @@
+# German translation of Etikettor – reading the loaded tape from the printer (printerstatus).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A print job is active ({job}); the printer is not asked while printing."
+msgstr "Ein Druckauftrag läuft ({job}); während des Drucks wird der Drucker nicht abgefragt."
+
+msgid "Ask printer"
+msgstr "Drucker fragen"
+
+msgid "Ask the printer which tape is loaded (USB, never prints)"
+msgstr "Den Drucker fragen, welches Band eingelegt ist (USB, druckt nie)"
+
+msgid "Asking the printer …"
+msgstr "Drucker wird abgefragt …"
+
+msgid "CUPS does not answer; not asking the printer."
+msgstr "CUPS antwortet nicht; der Drucker wird nicht abgefragt."
+
+msgid "Cannot open {path}: {error}"
+msgstr "{path} lässt sich nicht öffnen: {error}"
+
+msgid "Change the tape (or the label) first."
+msgstr "Bitte zuerst das Band (oder das Etikett) wechseln."
+
+msgid "Error talking to {path}: {error}"
+msgstr "Fehler bei der Verbindung zu {path}: {error}"
+
+msgid "Incomplete status reply ({n} of 32 bytes)."
+msgstr "Unvollständige Statusantwort ({n} von 32 Bytes)."
+
+msgid "No Brother P-touch printer found on USB (/dev/usb/lp*)."
+msgstr "Kein Brother-P-touch-Drucker an USB gefunden (/dev/usb/lp*)."
+
+msgid "No permission to open {path}."
+msgstr "Keine Berechtigung, {path} zu öffnen."
+
+msgid "Not a P-touch status reply (starts with {head})."
+msgstr "Keine P-touch-Statusantwort (beginnt mit {head})."
+
+msgid "Please check: is {n} mm tape loaded?"
+msgstr "Bitte prüfen: Ist {n}-mm-Band eingelegt?"
+
+msgid "Printer device {path} does not exist."
+msgstr "Druckergerät {path} existiert nicht."
+
+msgid "Printer not asked: {error}"
+msgstr "Drucker nicht abgefragt: {error}"
+
+msgid "Printer reports {mm} mm"
+msgstr "Drucker meldet {mm} mm"
+
+msgid "Printer reports: {status}"
+msgstr "Drucker meldet: {status}"
+
+msgid "The printer at {path} did not answer in time."
+msgstr "Der Drucker an {path} hat nicht rechtzeitig geantwortet."
+
+msgid "The printer at {path} does not accept data (timeout)."
+msgstr "Der Drucker an {path} nimmt keine Daten an (Zeitüberschreitung)."
+
+msgid "The printer reports {loaded} mm tape, but this label is for {mm} mm tape."
+msgstr "Der Drucker meldet {loaded}-mm-Band, dieses Etikett ist aber für {mm}-mm-Band."
+
+msgid "The printer reports {loaded} mm tape, but this label is for {mm} mm tape. Change the tape (or the label) before printing."
+msgstr "Der Drucker meldet {loaded}-mm-Band, dieses Etikett ist aber für {mm}-mm-Band. Vor dem Drucken bitte das Band (oder das Etikett) wechseln."
+
+msgid "The printer reports {mm} mm tape."
+msgstr "Der Drucker meldet {mm}-mm-Band."
+
+msgid "To let Etikettor ask the printer, add your user to the group \"lp\" (sudo usermod -aG lp $USER) and log out and in again."
+msgstr "Damit Etikettor den Drucker abfragen kann, den eigenen Benutzer zur Gruppe „lp“ hinzufügen (sudo usermod -aG lp $USER) und sich ab- und wieder anmelden."
+
+msgid "black marking not detected"
+msgstr "Schwarzmarkierung nicht erkannt"
+
+msgid "communication buffer full"
+msgstr "Kommunikationspuffer voll"
+
+msgid "communication error"
+msgstr "Kommunikationsfehler"
+
+msgid "cover open"
+msgstr "Abdeckung offen"
+
+msgid "cutter jam"
+msgstr "Schneidmesser blockiert"
+
+msgid "end of tape"
+msgstr "Bandende"
+
+msgid "expansion buffer full"
+msgstr "Erweiterungspuffer voll"
+
+msgid "fan motor error"
+msgstr "Lüfterfehler"
+
+msgid "heat-shrink tube"
+msgstr "Schrumpfschlauch"
+
+msgid "heat-shrink tube 3:1"
+msgstr "Schrumpfschlauch 3:1"
+
+msgid "high-voltage adapter"
+msgstr "Netzteil mit zu hoher Spannung"
+
+msgid "incompatible tape"
+msgstr "inkompatibles Band"
+
+msgid "laminated tape"
+msgstr "laminiertes Band"
+
+msgid "no tape"
+msgstr "kein Band"
+
+msgid "non-laminated tape"
+msgstr "nicht laminiertes Band"
+
+msgid "overheating"
+msgstr "Überhitzung"
+
+msgid "printer in use"
+msgstr "Drucker belegt"
+
+msgid "printer reports: {errors}"
+msgstr "Drucker meldet: {errors}"
+
+msgid "printer turned off"
+msgstr "Drucker ausgeschaltet"
+
+msgid "system error"
+msgstr "Systemfehler"
+
+msgid "unknown tape type"
+msgstr "unbekannter Bandtyp"
+
+msgid "weak batteries"
+msgstr "Akku/Batterien schwach"
+
+msgid "wrong tape (replace media)"
+msgstr "falsches Band (Medium wechseln)"
+
+msgid "{model}: no tape loaded"
+msgstr "{model}: kein Band eingelegt"
+
+msgid "{model}: {mm} mm tape loaded"
+msgstr "{model}: {mm}-mm-Band eingelegt"
+
+msgid "{path} is in use by another program."
+msgstr "{path} wird von einem anderen Programm benutzt."

@@ -189,17 +189,6 @@ msgstr "{n} mm Band bestätigt"
 msgid "Not yet confirmed that {n} mm tape is loaded"
 msgstr "Noch nicht bestätigt, dass {n} mm Band eingelegt ist"
 
-#: etikettor/editor.py:1176
-#, python-brace-format
-msgid ""
-"Automatic tape detection (asking the printer) is coming in a later version.\n"
-"\n"
-"Until then, please check yourself: is {n} mm tape loaded?"
-msgstr ""
-"Die automatische Banderkennung (Drucker fragen) kommt in einer späteren Version.\n"
-"\n"
-"Bis dahin bitte selbst nachsehen: Ist {n} mm Band eingelegt?"
-
 #: etikettor/editor.py:1188
 msgid "Auto cut: off"
 msgstr "Autoschnitt: aus"

@@ -4,6 +4,7 @@
 
     python3 tools/i18n_extract.py            # write etikettor/locale/etikettor.pot
     python3 tools/i18n_extract.py --check    # list strings missing in each language (exit 1 if any)
+    python3 tools/i18n_extract.py --orphans  # list msgids in .po files that are no longer in the code (exit 1 if any)
 """
 import subprocess
 import sys
@@ -41,6 +42,20 @@ def check() -> int:
     return 1 if missing_total else 0
 
 
+def orphans() -> int:
+    """msgids present in a .po file but not in the template (strings removed from the code)."""
+    from etikettor.i18n import LOCALE_DIR
+    template = set(parse_po_ids(POT.read_text(encoding="utf-8")))
+    total = 0
+    for po in sorted(LOCALE_DIR.glob("*/*.po")):
+        stale = [m for m in parse_po_ids(po.read_text(encoding="utf-8")) if m not in template]
+        total += len(stale)
+        for m in stale:
+            print(f"{po.relative_to(ROOT)}: verwaist: {m!r}")
+    print(f"{total} verwaiste Einträge")
+    return 1 if total else 0
+
+
 def parse_po_ids(text: str):
     import ast
     ids, cur, field = [], None, None
@@ -58,7 +73,10 @@ def parse_po_ids(text: str):
 
 
 if __name__ == "__main__":
-    if "--check" in sys.argv:
+    if "--check" in sys.argv or "--orphans" in sys.argv:
         extract()
-        sys.exit(check())
+        rc = check() if "--check" in sys.argv else 0
+        if "--orphans" in sys.argv:
+            rc = orphans() or rc
+        sys.exit(rc)
     extract()

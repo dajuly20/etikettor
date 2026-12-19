@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Etikettor\n"
 "Report-Msgid-Bugs-To: https://github.com/dajuly20/etikettor/issues\n"
-"POT-Creation-Date: 2026-12-19 19:47+0100\n"
+"POT-Creation-Date: 2026-12-19 20:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -218,7 +218,7 @@ msgid "Invalid for {kind}: {error}"
 msgstr ""
 
 #: etikettor/barcodedialog.py:206 etikettor/barcodedialog.py:582
-#: etikettor/editor.py:53 etikettor/editor.py:1923 etikettor/editor.py:2305
+#: etikettor/editor.py:53 etikettor/editor.py:1985 etikettor/editor.py:2375
 #: etikettor/panels.py:1039
 msgid "Barcode"
 msgstr ""
@@ -242,10 +242,10 @@ msgid "OK"
 msgstr ""
 
 #: etikettor/barcodedialog.py:260 etikettor/barcodedialog.py:350
-#: etikettor/barcodedialog.py:590 etikettor/editor.py:1283
-#: etikettor/editor.py:1535 etikettor/editor.py:1592
-#: etikettor/printdialog.py:399 etikettor/symbolpanel.py:437
-#: etikettor/templatedialog.py:290
+#: etikettor/barcodedialog.py:590 etikettor/editor.py:1343
+#: etikettor/editor.py:1595 etikettor/editor.py:1652
+#: etikettor/printdialog.py:419 etikettor/symbolpanel.py:437
+#: etikettor/templatedialog.py:322
 msgid "Cancel"
 msgstr ""
 
@@ -326,8 +326,8 @@ msgid "Wi-Fi access (SSID, password) as QR code; phones connect directly"
 msgstr ""
 
 #: etikettor/barcodedialog.py:430 etikettor/editor.py:52
-#: etikettor/editor.py:1779 etikettor/panels.py:1039
-#: etikettor/templates/_strings.py:23
+#: etikettor/editor.py:1840 etikettor/panels.py:1039
+#: etikettor/templates/_strings.py:26
 msgid "Text"
 msgstr ""
 
@@ -360,8 +360,8 @@ msgstr ""
 msgid "Characters: ASCII 32–126 (no umlauts, no emoji)"
 msgstr ""
 
-#: etikettor/barcodedialog.py:509 etikettor/editor.py:2293
-#: etikettor/editor.py:2305
+#: etikettor/barcodedialog.py:509 etikettor/editor.py:2363
+#: etikettor/editor.py:2375
 #, python-brace-format
 msgid "Error: {error}"
 msgstr ""
@@ -369,6 +369,233 @@ msgstr ""
 #: etikettor/barcodedialog.py:512
 #, python-brace-format
 msgid "Size: {width} × {height} mm"
+msgstr ""
+
+#: etikettor/batch.py:88
+msgid "Column without a name in the header row is ignored."
+msgstr ""
+
+#: etikettor/batch.py:90
+#, python-brace-format
+msgid "Column “{name}” appears twice, only the first one is used."
+msgstr ""
+
+#: etikettor/batch.py:139
+#, python-brace-format
+msgid "Columns without a matching object (ignored): {cols}"
+msgstr ""
+
+#: etikettor/batch.py:142
+msgid "No column matches an object name of the label."
+msgstr ""
+
+#: etikettor/batch.py:308
+msgid ""
+"Label editor for Brother P-touch .lbx files. Without options the editor "
+"opens (optionally with a .lbx file)."
+msgstr ""
+
+#: etikettor/batch.py:310
+msgid ""
+"Batch printing: the CSV header names objects of the template label (text "
+"objects get their text, barcode/QR objects their data); an optional column "
+"“copies” sets the copies per row. Real printing needs --tape with the tape "
+"width of the template (confirm the loaded tape)."
+msgstr ""
+
+#: etikettor/batch.py:313
+msgid "label file to open in the editor"
+msgstr ""
+
+#: etikettor/batch.py:315
+msgid "batch mode: fill TEMPLATE.lbx once per CSV row"
+msgstr ""
+
+#: etikettor/batch.py:316
+msgid "write one PNG per row into OUTDIR"
+msgstr ""
+
+#: etikettor/batch.py:317
+msgid "print one label per row"
+msgstr ""
+
+#: etikettor/batch.py:318
+#, python-format
+msgid "CUPS queue (default: %(default)s)"
+msgstr ""
+
+#: etikettor/batch.py:319
+msgid "run the printer driver offline, print nothing"
+msgstr ""
+
+#: etikettor/batch.py:321
+msgid ""
+"loaded tape width in mm; required for real printing, must match the template"
+msgstr ""
+
+#: etikettor/batch.py:322
+msgid "chain printing (no feed and cut after each job)"
+msgstr ""
+
+#: etikettor/batch.py:323
+msgid "no auto cut between copies"
+msgstr ""
+
+#: etikettor/batch.py:345
+msgid "Nothing to do: give --preview OUTDIR and/or --print."
+msgstr ""
+
+#: etikettor/batch.py:351 etikettor/batch.py:378 etikettor/batchdialog.py:163
+#: etikettor/printdialog.py:570
+#, python-brace-format
+msgid "Error: {kind}: {message}"
+msgstr ""
+
+#: etikettor/batch.py:354
+#, python-brace-format
+msgid "Warning: {text}"
+msgstr ""
+
+#: etikettor/batch.py:356
+msgid "The CSV file has no data rows."
+msgstr ""
+
+#: etikettor/batch.py:360
+#, python-brace-format
+msgid ""
+"Refusing to print: confirm the loaded tape with --tape {mm} (the template is "
+"for {mm} mm tape), or use --dry-run."
+msgstr ""
+
+#: etikettor/batch.py:364
+#, python-brace-format
+msgid ""
+"Refusing to print: --tape {tape} does not match the template ({mm} mm tape)."
+msgstr ""
+
+#: etikettor/batch.py:370
+#, python-brace-format
+msgid "{n} preview(s) written to {dir}"
+msgstr ""
+
+#: etikettor/batch.py:375
+#, python-brace-format
+msgid "Dry run (nothing printed): {n} label(s)"
+msgstr ""
+
+#: etikettor/batch.py:375
+#, python-brace-format
+msgid "Printed: {n} label(s)"
+msgstr ""
+
+#: etikettor/batchdialog.py:48
+#, python-brace-format
+msgid "{rows} row(s), {n} label(s)"
+msgstr ""
+
+#: etikettor/batchdialog.py:60
+msgid "Batch print from CSV"
+msgstr ""
+
+#: etikettor/batchdialog.py:71
+#, python-brace-format
+msgid "Template: the current label ({mm} mm tape). Fillable objects: {names}"
+msgstr ""
+
+#: etikettor/batchdialog.py:73
+msgid ""
+"The CSV header row names the objects (object name in the “More” tab); an "
+"optional column “copies” sets the copies per row."
+msgstr ""
+
+#: etikettor/batchdialog.py:79
+msgid "CSV file:"
+msgstr ""
+
+#: etikettor/batchdialog.py:83
+msgid "Choose …"
+msgstr ""
+
+#: etikettor/batchdialog.py:107 etikettor/editor.py:1835
+msgid "Select all"
+msgstr ""
+
+#: etikettor/batchdialog.py:109
+msgid "Select none"
+msgstr ""
+
+#: etikettor/batchdialog.py:122
+msgid "Preview of the current row:"
+msgstr ""
+
+#: etikettor/batchdialog.py:135
+msgid "Print selected …"
+msgstr ""
+
+#: etikettor/batchdialog.py:137 etikettor/printdialog.py:588
+msgid "Close"
+msgstr ""
+
+#: etikettor/batchdialog.py:151
+msgid "Choose CSV file"
+msgstr ""
+
+#: etikettor/batchdialog.py:152
+msgid "CSV files (*.csv *.tsv *.txt);;All files (*)"
+msgstr ""
+
+#: etikettor/batchdialog.py:176
+msgid "No CSV file loaded."
+msgstr ""
+
+#: etikettor/batchdialog.py:180
+#, python-brace-format
+msgid "Columns → objects: {pairs}"
+msgstr ""
+
+#: etikettor/batchdialog.py:183
+#, python-brace-format
+msgid "Copies per row from column “{col}”."
+msgstr ""
+
+#: etikettor/batchdialog.py:185
+#, python-brace-format
+msgid "Objects without a column keep the template text: {names}"
+msgstr ""
+
+#: etikettor/batchdialog.py:189
+#, python-brace-format
+msgid "{n} row(s)"
+msgstr ""
+
+#: etikettor/batchdialog.py:198 etikettor/editor.py:1960
+#: etikettor/printdialog.py:253 etikettor/printdialog.py:415
+msgid "Print"
+msgstr ""
+
+#: etikettor/batchdialog.py:242
+#, python-brace-format
+msgid "{rows} of {total} row(s) selected, {n} label(s)"
+msgstr ""
+
+#: etikettor/batchdialog.py:263 etikettor/editor.py:1538
+#: etikettor/printdialog.py:450
+#, python-brace-format
+msgid "Rendering error: {error}"
+msgstr ""
+
+#: etikettor/batchdialog.py:277
+#, python-brace-format
+msgid "Print – batch ({rows} row(s))"
+msgstr ""
+
+#: etikettor/batchdialog.py:280
+#, python-brace-format
+msgid "Rows: {rows}, labels: {n}"
+msgstr ""
+
+#: etikettor/batchdialog.py:282
+msgid "Multiplies the copies of every row"
 msgstr ""
 
 #: etikettor/editor.py:48
@@ -401,11 +628,11 @@ msgstr ""
 msgid "Top"
 msgstr ""
 
-#: etikettor/editor.py:52 etikettor/editor.py:1915 etikettor/panels.py:1039
+#: etikettor/editor.py:52 etikettor/editor.py:1977 etikettor/panels.py:1039
 msgid "Image"
 msgstr ""
 
-#: etikettor/editor.py:52 etikettor/editor.py:1785
+#: etikettor/editor.py:52 etikettor/editor.py:1846
 msgid "Line"
 msgstr ""
 
@@ -413,15 +640,15 @@ msgstr ""
 msgid "Symbol (placeholder)"
 msgstr ""
 
-#: etikettor/editor.py:53 etikettor/editor.py:1780
+#: etikettor/editor.py:53 etikettor/editor.py:1841
 msgid "Frame"
 msgstr ""
 
-#: etikettor/editor.py:53 etikettor/editor.py:1786 etikettor/editor.py:1920
+#: etikettor/editor.py:53 etikettor/editor.py:1847 etikettor/editor.py:1982
 msgid "Shape"
 msgstr ""
 
-#: etikettor/editor.py:53 etikettor/editor.py:430 etikettor/editor.py:1911
+#: etikettor/editor.py:53 etikettor/editor.py:430 etikettor/editor.py:1973
 #: etikettor/panels.py:1039
 msgid "Symbol"
 msgstr ""
@@ -439,7 +666,7 @@ msgstr ""
 msgid "Zoom out (Ctrl+mouse wheel)"
 msgstr ""
 
-#: etikettor/editor.py:816 etikettor/editor.py:1813
+#: etikettor/editor.py:816 etikettor/editor.py:1874
 msgid "Fit"
 msgstr ""
 
@@ -464,487 +691,499 @@ msgstr ""
 msgid "Multiple sheets are coming later."
 msgstr ""
 
-#: etikettor/editor.py:1083 etikettor/printdialog.py:275
+#: etikettor/editor.py:1088 etikettor/printdialog.py:281
 msgid "Printer"
 msgstr ""
 
-#: etikettor/editor.py:1089 etikettor/printdialog.py:283
+#: etikettor/editor.py:1094 etikettor/printdialog.py:289
 msgid "CUPS queue (lpstat -e)"
 msgstr ""
 
-#: etikettor/editor.py:1091
+#: etikettor/editor.py:1096
 msgid "Brother PT-P700 via CUPS"
 msgstr ""
 
-#: etikettor/editor.py:1098
+#: etikettor/editor.py:1103
 msgid "Tape"
 msgstr ""
 
-#: etikettor/editor.py:1109 etikettor/editor.py:1197
+#: etikettor/editor.py:1114 etikettor/editor.py:1249 etikettor/editor.py:1254
+#: etikettor/editor.py:1258
 msgid "Check tape"
 msgstr ""
 
-#: etikettor/editor.py:1114
+#: etikettor/editor.py:1119
 msgid "Length"
 msgstr ""
 
-#: etikettor/editor.py:1123
+#: etikettor/editor.py:1128
 msgid "Fixed length"
 msgstr ""
 
-#: etikettor/editor.py:1131
+#: etikettor/editor.py:1136
 msgid "Margins"
 msgstr ""
 
-#: etikettor/editor.py:1137
+#: etikettor/editor.py:1142
 msgid "Blank space at the start and end of the label"
 msgstr ""
 
-#: etikettor/editor.py:1142 etikettor/panels.py:421
+#: etikettor/editor.py:1147 etikettor/panels.py:421
 msgid "Orientation"
 msgstr ""
 
-#: etikettor/editor.py:1143
+#: etikettor/editor.py:1148
 msgid "Landscape"
 msgstr ""
 
-#: etikettor/editor.py:1145
+#: etikettor/editor.py:1150
 msgid "Portrait"
 msgstr ""
 
-#: etikettor/editor.py:1147
+#: etikettor/editor.py:1152
 msgid "Portrait is coming later."
 msgstr ""
 
-#: etikettor/editor.py:1153 etikettor/editor.py:1163 etikettor/editor.py:1274
+#: etikettor/editor.py:1158 etikettor/editor.py:1168 etikettor/editor.py:1334
 msgid "Cut line"
 msgstr ""
 
-#: etikettor/editor.py:1155
+#: etikettor/editor.py:1160
 msgid "Settings …"
 msgstr ""
 
-#: etikettor/editor.py:1161
+#: etikettor/editor.py:1166
 msgid "Auto cut: the printer cuts after every label."
 msgstr ""
 
-#: etikettor/editor.py:1163
+#: etikettor/editor.py:1168
 msgid ""
 "Auto cut on: the PT-P700 cuts after every label.\n"
 "Auto cut off: labels stay joined, you cut them yourself."
 msgstr ""
 
-#: etikettor/editor.py:1191
+#: etikettor/editor.py:1197
 #, python-brace-format
 msgid "{n} mm tape confirmed"
 msgstr ""
 
-#: etikettor/editor.py:1192
+#: etikettor/editor.py:1198
 #, python-brace-format
 msgid "Not yet confirmed that {n} mm tape is loaded"
 msgstr ""
 
-#: etikettor/editor.py:1198
-#, python-brace-format
-msgid ""
-"Automatic tape detection (asking the printer) is coming in a later version.\n"
-"\n"
-"Until then, please check yourself: is {n} mm tape loaded?"
+#: etikettor/editor.py:1205
+msgid "Asking the printer …"
 msgstr ""
 
-#: etikettor/editor.py:1210
+#: etikettor/editor.py:1237
+#, python-brace-format
+msgid ""
+"The printer reports {loaded} mm tape, but this label is for {mm} mm tape."
+msgstr ""
+
+#: etikettor/editor.py:1239
+#, python-brace-format
+msgid "The printer reports {mm} mm tape."
+msgstr ""
+
+#: etikettor/editor.py:1240 etikettor/printdialog.py:508
+#, python-brace-format
+msgid "Printer not asked: {error}"
+msgstr ""
+
+#: etikettor/editor.py:1254
+msgid "Change the tape (or the label) first."
+msgstr ""
+
+#: etikettor/editor.py:1257
+#, python-brace-format
+msgid "Please check: is {n} mm tape loaded?"
+msgstr ""
+
+#: etikettor/editor.py:1269
 msgid "Auto cut: off"
 msgstr ""
 
-#: etikettor/editor.py:1210
+#: etikettor/editor.py:1269
 msgid "Auto cut: on"
 msgstr ""
 
-#: etikettor/editor.py:1232
+#: etikettor/editor.py:1291
 #, python-brace-format
 msgid "automatic: {length} mm"
 msgstr ""
 
-#: etikettor/editor.py:1238
+#: etikettor/editor.py:1297
 #, python-brace-format
 msgid "Content needs {length} mm"
 msgstr ""
 
-#: etikettor/editor.py:1276
+#: etikettor/editor.py:1336
 msgid "Auto cut (cut after every label)"
 msgstr ""
 
-#: etikettor/editor.py:1279
+#: etikettor/editor.py:1339
 msgid "Applies to all prints in this session."
 msgstr ""
 
-#: etikettor/editor.py:1328
+#: etikettor/editor.py:1388
 msgid "Hide ▶"
 msgstr ""
 
-#: etikettor/editor.py:1328
+#: etikettor/editor.py:1388
 msgid "◀ Hide"
 msgstr ""
 
-#: etikettor/editor.py:1333
+#: etikettor/editor.py:1393
 msgid "Show"
 msgstr ""
 
-#: etikettor/editor.py:1403
+#: etikettor/editor.py:1463
 msgid "No object selected"
 msgstr ""
 
-#: etikettor/editor.py:1406
+#: etikettor/editor.py:1466
 msgid "Add text, images, etc."
 msgstr ""
 
-#: etikettor/editor.py:1445
+#: etikettor/editor.py:1505
 msgid "<b>Print preview</b> (exact print image, 180 dpi)"
 msgstr ""
 
-#: etikettor/editor.py:1469
+#: etikettor/editor.py:1529
 msgid "Preview not available: module etikettor.render is missing."
 msgstr ""
 
-#: etikettor/editor.py:1478 etikettor/printdialog.py:429
-#, python-brace-format
-msgid "Rendering error: {error}"
-msgstr ""
-
-#: etikettor/editor.py:1484
+#: etikettor/editor.py:1544
 #, python-brace-format
 msgid "{width}×{height} px · {length} mm long"
 msgstr ""
 
-#: etikettor/editor.py:1511
+#: etikettor/editor.py:1571
 msgid "Insert symbol (emoji)"
 msgstr ""
 
-#: etikettor/editor.py:1514
+#: etikettor/editor.py:1574
 msgid "Choose an emoji (goes at the start of the text):"
 msgstr ""
 
-#: etikettor/editor.py:1528
+#: etikettor/editor.py:1588
 msgid "Custom:"
 msgstr ""
 
-#: etikettor/editor.py:1530
+#: etikettor/editor.py:1590
 #, python-brace-format
 msgid "e.g. {example}"
 msgstr ""
 
-#: etikettor/editor.py:1534 etikettor/editor.py:2289 etikettor/editor.py:2293
+#: etikettor/editor.py:1594 etikettor/editor.py:2359 etikettor/editor.py:2363
 msgid "Insert"
 msgstr ""
 
-#: etikettor/editor.py:1555 etikettor/editor.py:1884
+#: etikettor/editor.py:1615 etikettor/editor.py:1946
 msgid "Home"
 msgstr ""
 
-#: etikettor/editor.py:1560 etikettor/editor.py:2140
+#: etikettor/editor.py:1620 etikettor/editor.py:2202
 msgid "New label"
 msgstr ""
 
-#: etikettor/editor.py:1562 etikettor/editor.py:1563
-#: etikettor/templatedialog.py:316
+#: etikettor/editor.py:1622 etikettor/editor.py:1623
+#: etikettor/templatedialog.py:348
 #, python-brace-format
 msgid "{n} mm tape"
 msgstr ""
 
-#: etikettor/editor.py:1567 etikettor/editor.py:1748
+#: etikettor/editor.py:1627 etikettor/editor.py:1808
 msgid "Open …"
 msgstr ""
 
-#: etikettor/editor.py:1573
+#: etikettor/editor.py:1633
 msgid "<b>Recent files and examples</b> (double-click to open)"
 msgstr ""
 
-#: etikettor/editor.py:1591
+#: etikettor/editor.py:1651
 msgid "Open"
 msgstr ""
 
-#: etikettor/editor.py:1664
+#: etikettor/editor.py:1724
 msgid "Label"
 msgstr ""
 
-#: etikettor/editor.py:1665
+#: etikettor/editor.py:1725
 msgid "No selection"
 msgstr ""
 
-#: etikettor/editor.py:1734
+#: etikettor/editor.py:1794
 msgid "&File"
 msgstr ""
 
-#: etikettor/editor.py:1735
+#: etikettor/editor.py:1795
 msgid "&Edit"
 msgstr ""
 
-#: etikettor/editor.py:1736
+#: etikettor/editor.py:1796
 msgid "&View"
 msgstr ""
 
-#: etikettor/editor.py:1737
+#: etikettor/editor.py:1797
 msgid "&Insert"
 msgstr ""
 
-#: etikettor/editor.py:1738
+#: etikettor/editor.py:1798
 msgid "&Format"
 msgstr ""
 
-#: etikettor/editor.py:1739
+#: etikettor/editor.py:1799
 msgid "&Layout"
 msgstr ""
 
-#: etikettor/editor.py:1740
+#: etikettor/editor.py:1800
 msgid "&Database"
 msgstr ""
 
-#: etikettor/editor.py:1741
+#: etikettor/editor.py:1801
 msgid "&Help"
 msgstr ""
 
-#: etikettor/editor.py:1745
+#: etikettor/editor.py:1805
 msgid "Home …"
 msgstr ""
 
-#: etikettor/editor.py:1746
+#: etikettor/editor.py:1806
 msgid "New …"
 msgstr ""
 
-#: etikettor/editor.py:1747
+#: etikettor/editor.py:1807
 msgid "New from template …"
 msgstr ""
 
-#: etikettor/editor.py:1750
+#: etikettor/editor.py:1810
 msgid "Recent files"
 msgstr ""
 
-#: etikettor/editor.py:1752
+#: etikettor/editor.py:1812
 msgid "Save"
 msgstr ""
 
-#: etikettor/editor.py:1754
+#: etikettor/editor.py:1814
 msgid "Save as …"
 msgstr ""
 
-#: etikettor/editor.py:1755
+#: etikettor/editor.py:1815
 msgid "Save as template …"
 msgstr ""
 
-#: etikettor/editor.py:1757
+#: etikettor/editor.py:1817
 msgid "Print …"
 msgstr ""
 
-#: etikettor/editor.py:1759
+#: etikettor/editor.py:1818
+msgid "Batch print from CSV …"
+msgstr ""
+
+#: etikettor/editor.py:1820
 msgid "Quit"
 msgstr ""
 
-#: etikettor/editor.py:1762 etikettor/editor.py:1770
+#: etikettor/editor.py:1823 etikettor/editor.py:1831
 msgid "Undo"
 msgstr ""
 
-#: etikettor/editor.py:1763 etikettor/editor.py:1772
+#: etikettor/editor.py:1824 etikettor/editor.py:1833
 msgid "Redo"
 msgstr ""
 
-#: etikettor/editor.py:1770
+#: etikettor/editor.py:1831
 #, python-brace-format
 msgid "Undo: {action}"
 msgstr ""
 
-#: etikettor/editor.py:1772
+#: etikettor/editor.py:1833
 #, python-brace-format
 msgid "Redo: {action}"
 msgstr ""
 
-#: etikettor/editor.py:1774
-msgid "Select all"
-msgstr ""
-
-#: etikettor/editor.py:1775
+#: etikettor/editor.py:1836
 msgid "Delete object\tDel"
 msgstr ""
 
-#: etikettor/editor.py:1779
+#: etikettor/editor.py:1840
 msgid "Insert text box"
 msgstr ""
 
-#: etikettor/editor.py:1781
+#: etikettor/editor.py:1842
 msgid "Frame around the print area"
 msgstr ""
 
-#: etikettor/editor.py:1782
+#: etikettor/editor.py:1843
 msgid "Symbol …"
 msgstr ""
 
-#: etikettor/editor.py:1783
+#: etikettor/editor.py:1844
 msgid "Insert symbol (built-in symbols, monochrome as printed)"
 msgstr ""
 
-#: etikettor/editor.py:1784
+#: etikettor/editor.py:1845
 msgid "Image …"
 msgstr ""
 
-#: etikettor/editor.py:1784 etikettor/editor.py:1916 etikettor/editor.py:2370
-#: etikettor/editor.py:2384
+#: etikettor/editor.py:1845 etikettor/editor.py:1978 etikettor/editor.py:2440
+#: etikettor/editor.py:2454
 msgid "Insert image"
 msgstr ""
 
-#: etikettor/editor.py:1785
+#: etikettor/editor.py:1846
 msgid "Horizontal line"
 msgstr ""
 
-#: etikettor/editor.py:1788
+#: etikettor/editor.py:1849
 msgid "Rectangle"
 msgstr ""
 
-#: etikettor/editor.py:1789
+#: etikettor/editor.py:1850
 msgid "Rounded rectangle"
 msgstr ""
 
-#: etikettor/editor.py:1791
+#: etikettor/editor.py:1852
 msgid "Ellipse"
 msgstr ""
 
-#: etikettor/editor.py:1794
+#: etikettor/editor.py:1855
 msgid "Table"
 msgstr ""
 
-#: etikettor/editor.py:1795
+#: etikettor/editor.py:1856
 msgid "Barcode …"
 msgstr ""
 
-#: etikettor/editor.py:1796
+#: etikettor/editor.py:1857
 msgid "Insert barcode (QR code, Code 128)"
 msgstr ""
 
-#: etikettor/editor.py:1797
+#: etikettor/editor.py:1858
 msgid "Date/Time"
 msgstr ""
 
-#: etikettor/editor.py:1798
+#: etikettor/editor.py:1859
 msgid "Today's date as text"
 msgstr ""
 
-#: etikettor/editor.py:1800
+#: etikettor/editor.py:1861
 msgid "Emoji at start of text …"
 msgstr ""
 
-#: etikettor/editor.py:1801
+#: etikettor/editor.py:1862
 msgid "Put an emoji at the start of the selected text"
 msgstr ""
 
-#: etikettor/editor.py:1804
+#: etikettor/editor.py:1865
 msgid "“Label” panel"
 msgstr ""
 
-#: etikettor/editor.py:1805
+#: etikettor/editor.py:1866
 msgid "“Properties” panel"
 msgstr ""
 
-#: etikettor/editor.py:1806
+#: etikettor/editor.py:1867
 msgid "Print preview"
 msgstr ""
 
-#: etikettor/editor.py:1807
+#: etikettor/editor.py:1868
 msgid "Rulers"
 msgstr ""
 
-#: etikettor/editor.py:1811
+#: etikettor/editor.py:1872
 msgid "Snap to 0.5 mm grid"
 msgstr ""
 
-#: etikettor/editor.py:1814
+#: etikettor/editor.py:1875
 msgid "Actual size (100 %)"
 msgstr ""
 
-#: etikettor/editor.py:1815
+#: etikettor/editor.py:1876
 msgid "Zoom in"
 msgstr ""
 
-#: etikettor/editor.py:1816
+#: etikettor/editor.py:1877
 msgid "Zoom out"
 msgstr ""
 
-#: etikettor/editor.py:1818 etikettor/editor.py:1869
+#: etikettor/editor.py:1879 etikettor/editor.py:1931
 msgid "Language"
 msgstr ""
 
-#: etikettor/editor.py:1823 etikettor/editor.py:1824
+#: etikettor/editor.py:1884 etikettor/editor.py:1885
 #, python-brace-format
 msgid "Tape {n} mm"
 msgstr ""
 
-#: etikettor/editor.py:1828 etikettor/panels.py:38 etikettor/panels.py:374
+#: etikettor/editor.py:1889 etikettor/panels.py:38 etikettor/panels.py:374
 msgid "Bold"
 msgstr ""
 
-#: etikettor/editor.py:1829 etikettor/panels.py:38 etikettor/panels.py:375
+#: etikettor/editor.py:1890 etikettor/panels.py:38 etikettor/panels.py:375
 msgid "Italic"
 msgstr ""
 
-#: etikettor/editor.py:1830 etikettor/panels.py:376
+#: etikettor/editor.py:1891 etikettor/panels.py:376
 msgid "Underline"
 msgstr ""
 
-#: etikettor/editor.py:1832
+#: etikettor/editor.py:1893
 msgid "Cut line …"
 msgstr ""
 
-#: etikettor/editor.py:1835 etikettor/panels.py:859
+#: etikettor/editor.py:1896 etikettor/panels.py:859
 msgid "Center horizontally"
 msgstr ""
 
-#: etikettor/editor.py:1836 etikettor/panels.py:861
+#: etikettor/editor.py:1897 etikettor/panels.py:861
 msgid "Center vertically"
 msgstr ""
 
-#: etikettor/editor.py:1837
+#: etikettor/editor.py:1898
 msgid "Center on label"
 msgstr ""
 
-#: etikettor/editor.py:1840
+#: etikettor/editor.py:1901
 msgid "Connect database …"
 msgstr ""
 
-#: etikettor/editor.py:1840 etikettor/editor.py:1929 etikettor/editor.py:1930
+#: etikettor/editor.py:1901 etikettor/editor.py:1991
 msgid "Database"
 msgstr ""
 
-#: etikettor/editor.py:1844
+#: etikettor/editor.py:1906
 msgid "About Etikettor …"
 msgstr ""
 
-#: etikettor/editor.py:1851
+#: etikettor/editor.py:1913
 msgid "System default"
 msgstr ""
 
-#: etikettor/editor.py:1869
+#: etikettor/editor.py:1931
 msgid "The language will change after restarting Etikettor."
 msgstr ""
 
-#: etikettor/editor.py:1873
+#: etikettor/editor.py:1935
 msgid "Tools"
 msgstr ""
 
-#: etikettor/editor.py:1886
+#: etikettor/editor.py:1948
 msgid "New label, open, recent files"
 msgstr ""
 
-#: etikettor/editor.py:1898 etikettor/printdialog.py:247
-#: etikettor/printdialog.py:395
-msgid "Print"
-msgstr ""
-
-#: etikettor/editor.py:1899
+#: etikettor/editor.py:1961
 msgid "Print (with preview and tape confirmation)"
 msgstr ""
 
-#: etikettor/editor.py:1947
+#: etikettor/editor.py:2009
 msgid "About Etikettor"
 msgstr ""
 
-#: etikettor/editor.py:1948
+#: etikettor/editor.py:2010
 msgid ""
 "<b>Etikettor</b> – label editor for Brother P-touch printers on Linux."
 "<br>Reads and writes .lbx files.<br>License: GPL-3.0-or-later. Brother and P-"
@@ -952,107 +1191,107 @@ msgid ""
 "independent project."
 msgstr ""
 
-#: etikettor/editor.py:1972
+#: etikettor/editor.py:2034
 msgid "(none)"
 msgstr ""
 
-#: etikettor/editor.py:2013
+#: etikettor/editor.py:2075
 msgid "Untitled"
 msgstr ""
 
-#: etikettor/editor.py:2116
+#: etikettor/editor.py:2178
 msgid "Select an object first."
 msgstr ""
 
-#: etikettor/editor.py:2129
+#: etikettor/editor.py:2191
 msgid "Save changes?"
 msgstr ""
 
-#: etikettor/editor.py:2130
+#: etikettor/editor.py:2192
 msgid "The label has been modified. Save changes?"
 msgstr ""
 
-#: etikettor/editor.py:2140
+#: etikettor/editor.py:2202
 msgid "Which tape width?"
 msgstr ""
 
-#: etikettor/editor.py:2158
+#: etikettor/editor.py:2220
 msgid "Open label"
 msgstr ""
 
-#: etikettor/editor.py:2159
+#: etikettor/editor.py:2221
 msgid "P-touch labels (*.lbx);;All files (*)"
 msgstr ""
 
-#: etikettor/editor.py:2166
+#: etikettor/editor.py:2228
 msgid "Cannot open"
 msgstr ""
 
-#: etikettor/editor.py:2166
+#: etikettor/editor.py:2228
 msgid ""
 "Module etikettor.lbx is missing, .lbx files cannot be read. An empty label "
 "is shown instead."
 msgstr ""
 
-#: etikettor/editor.py:2174
+#: etikettor/editor.py:2236
 msgid "Error opening file"
 msgstr ""
 
-#: etikettor/editor.py:2180
+#: etikettor/editor.py:2242
 #, python-brace-format
 msgid "Opened: {path} ({n} objects)"
 msgstr ""
 
-#: etikettor/editor.py:2190
+#: etikettor/editor.py:2252
 msgid "Brother symbols"
 msgstr ""
 
-#: etikettor/editor.py:2203
+#: etikettor/editor.py:2265
 #, python-brace-format
 msgid ""
 "{n} Brother symbol(s) replaced, {rest} without a matching substitute "
 "(placeholder)."
 msgstr ""
 
-#: etikettor/editor.py:2206
+#: etikettor/editor.py:2268
 #, python-brace-format
 msgid "{n} Brother symbol(s) replaced."
 msgstr ""
 
-#: etikettor/editor.py:2217
+#: etikettor/editor.py:2279
 msgid "P-touch labels (*.lbx)"
 msgstr ""
 
-#: etikettor/editor.py:2217
+#: etikettor/editor.py:2279
 msgid "Save label"
 msgstr ""
 
-#: etikettor/editor.py:2227
+#: etikettor/editor.py:2289
 msgid "Cannot save"
 msgstr ""
 
-#: etikettor/editor.py:2227
+#: etikettor/editor.py:2289
 msgid "Module etikettor.lbx is missing."
 msgstr ""
 
-#: etikettor/editor.py:2233
+#: etikettor/editor.py:2295
 msgid "Error saving file"
 msgstr ""
 
-#: etikettor/editor.py:2239
+#: etikettor/editor.py:2301
 #, python-brace-format
 msgid "Saved: {path}"
 msgstr ""
 
-#: etikettor/editor.py:2289
+#: etikettor/editor.py:2359
 msgid "This function is not available yet."
 msgstr ""
 
-#: etikettor/editor.py:2371
+#: etikettor/editor.py:2441
 msgid "Images (*.png *.jpg *.jpeg *.bmp);;All files (*)"
 msgstr ""
 
-#: etikettor/editor.py:2384
+#: etikettor/editor.py:2454
 #, python-brace-format
 msgid ""
 "Cannot read image:\n"
@@ -1388,141 +1627,324 @@ msgstr ""
 msgid "Layout"
 msgstr ""
 
-#: etikettor/panels.py:1040 etikettor/printdialog.py:384
-#: etikettor/printdialog.py:433
+#: etikettor/panels.py:1040 etikettor/printdialog.py:404
+#: etikettor/printdialog.py:454
 msgid "More"
 msgstr ""
 
-#: etikettor/printdialog.py:287
+#: etikettor/printdialog.py:293
 msgid "Copies"
 msgstr ""
 
-#: etikettor/printdialog.py:295
+#: etikettor/printdialog.py:301
 msgid "Quality"
 msgstr ""
 
-#: etikettor/printdialog.py:297
+#: etikettor/printdialog.py:303
 msgid "Standard 180 × 180 dpi"
 msgstr ""
 
-#: etikettor/printdialog.py:299
+#: etikettor/printdialog.py:305
 msgid "The PT-P700 prints at 180 dpi."
 msgstr ""
 
-#: etikettor/printdialog.py:303
+#: etikettor/printdialog.py:309
 msgid "Options"
 msgstr ""
 
-#: etikettor/printdialog.py:306
+#: etikettor/printdialog.py:312
 msgid "Auto cut"
 msgstr ""
 
-#: etikettor/printdialog.py:308
+#: etikettor/printdialog.py:314
 msgid "Cut after each label"
 msgstr ""
 
-#: etikettor/printdialog.py:309
+#: etikettor/printdialog.py:315
 msgid "Chain printing"
 msgstr ""
 
-#: etikettor/printdialog.py:310
+#: etikettor/printdialog.py:316
 msgid "Do not cut or feed after the last label (saves tape on the next print)"
 msgstr ""
 
-#: etikettor/printdialog.py:311
+#: etikettor/printdialog.py:317
 msgid "Special tape (no cut)"
 msgstr ""
 
-#: etikettor/printdialog.py:312
+#: etikettor/printdialog.py:318
 msgid "For tapes that must not be cut (e.g. fabric, heat-shrink tubing)"
 msgstr ""
 
-#: etikettor/printdialog.py:313
+#: etikettor/printdialog.py:319
 msgid "Mirror printing"
 msgstr ""
 
-#: etikettor/printdialog.py:314
+#: etikettor/printdialog.py:320
 msgid "Print mirror-inverted (for clear tape, readable from the back)"
 msgstr ""
 
-#: etikettor/printdialog.py:325
+#: etikettor/printdialog.py:331
 msgid "CUPS host"
 msgstr ""
 
-#: etikettor/printdialog.py:327
+#: etikettor/printdialog.py:333
 msgid "empty = local CUPS"
 msgstr ""
 
-#: etikettor/printdialog.py:346
+#: etikettor/printdialog.py:352
 #, python-brace-format
 msgid "Is {mm} mm tape loaded?"
 msgstr ""
 
-#: etikettor/printdialog.py:347
+#: etikettor/printdialog.py:353
 msgid "Check the preview, then confirm."
 msgstr ""
 
-#: etikettor/printdialog.py:350
+#: etikettor/printdialog.py:356
 #, python-brace-format
 msgid "Yes, {mm} mm tape is loaded"
 msgstr ""
 
-#: etikettor/printdialog.py:387
+#: etikettor/printdialog.py:367
+msgid "Ask printer"
+msgstr ""
+
+#: etikettor/printdialog.py:368
+msgid "Ask the printer which tape is loaded (USB, never prints)"
+msgstr ""
+
+#: etikettor/printdialog.py:407
 msgid "Dry run"
 msgstr ""
 
-#: etikettor/printdialog.py:388
+#: etikettor/printdialog.py:408
 msgid "Run the printer driver offline, print nothing"
 msgstr ""
 
-#: etikettor/printdialog.py:424
+#: etikettor/printdialog.py:445
 msgid "Module etikettor.render is missing: no preview, printing not possible."
 msgstr ""
 
-#: etikettor/printdialog.py:433
+#: etikettor/printdialog.py:454
 msgid "Less"
 msgstr ""
 
-#: etikettor/printdialog.py:446
+#: etikettor/printdialog.py:467
 #, python-brace-format
 msgid "Number of labels (1-200): {n}"
 msgstr ""
 
-#: etikettor/printdialog.py:493
+#: etikettor/printdialog.py:481
+#, python-brace-format
+msgid "Printer reports: {status}"
+msgstr ""
+
+#: etikettor/printdialog.py:487
+#, python-brace-format
+msgid ""
+"The printer reports {loaded} mm tape, but this label is for {mm} mm tape. "
+"Change the tape (or the label) before printing."
+msgstr ""
+
+#: etikettor/printdialog.py:492
+#, python-brace-format
+msgid "Printer reports {mm} mm"
+msgstr ""
+
+#: etikettor/printdialog.py:560
 msgid "Copies: sent as separate jobs"
 msgstr ""
 
-#: etikettor/printdialog.py:494
+#: etikettor/printdialog.py:561
 msgid "Copies: the print function does not know this parameter yet"
 msgstr ""
 
-#: etikettor/printdialog.py:496
+#: etikettor/printdialog.py:563
 #, python-brace-format
 msgid "{option}: not supported by the print function yet, ignored"
 msgstr ""
 
-#: etikettor/printdialog.py:498
+#: etikettor/printdialog.py:565
 #, python-brace-format
 msgid "Dry run (nothing printed): {result}"
 msgstr ""
 
-#: etikettor/printdialog.py:498
+#: etikettor/printdialog.py:565
 #, python-brace-format
 msgid "Printed: {result}"
 msgstr ""
 
-#: etikettor/printdialog.py:500
+#: etikettor/printdialog.py:567
 #, python-brace-format
 msgid "Note: {notes}"
 msgstr ""
 
-#: etikettor/printdialog.py:503
-#, python-brace-format
-msgid "Error: {kind}: {message}"
+#: etikettor/printerstatus.py:58 etikettor/printerstatus.py:78
+msgid "no tape"
 msgstr ""
 
-#: etikettor/printdialog.py:521
-msgid "Close"
+#: etikettor/printerstatus.py:59
+msgid "end of tape"
+msgstr ""
+
+#: etikettor/printerstatus.py:60
+msgid "cutter jam"
+msgstr ""
+
+#: etikettor/printerstatus.py:61
+msgid "weak batteries"
+msgstr ""
+
+#: etikettor/printerstatus.py:62
+msgid "printer in use"
+msgstr ""
+
+#: etikettor/printerstatus.py:63
+msgid "printer turned off"
+msgstr ""
+
+#: etikettor/printerstatus.py:64
+msgid "high-voltage adapter"
+msgstr ""
+
+#: etikettor/printerstatus.py:65
+msgid "fan motor error"
+msgstr ""
+
+#: etikettor/printerstatus.py:66
+msgid "wrong tape (replace media)"
+msgstr ""
+
+#: etikettor/printerstatus.py:67
+msgid "expansion buffer full"
+msgstr ""
+
+#: etikettor/printerstatus.py:68
+msgid "communication error"
+msgstr ""
+
+#: etikettor/printerstatus.py:69
+msgid "communication buffer full"
+msgstr ""
+
+#: etikettor/printerstatus.py:70
+msgid "cover open"
+msgstr ""
+
+#: etikettor/printerstatus.py:71
+msgid "overheating"
+msgstr ""
+
+#: etikettor/printerstatus.py:72
+msgid "black marking not detected"
+msgstr ""
+
+#: etikettor/printerstatus.py:73
+msgid "system error"
+msgstr ""
+
+#: etikettor/printerstatus.py:78
+msgid "laminated tape"
+msgstr ""
+
+#: etikettor/printerstatus.py:79
+msgid "heat-shrink tube"
+msgstr ""
+
+#: etikettor/printerstatus.py:79
+msgid "non-laminated tape"
+msgstr ""
+
+#: etikettor/printerstatus.py:80
+msgid "heat-shrink tube 3:1"
+msgstr ""
+
+#: etikettor/printerstatus.py:80
+msgid "incompatible tape"
+msgstr ""
+
+#: etikettor/printerstatus.py:81
+msgid "unknown tape type"
+msgstr ""
+
+#: etikettor/printerstatus.py:113
+msgid ""
+"To let Etikettor ask the printer, add your user to the group \"lp\" (sudo "
+"usermod -aG lp $USER) and log out and in again."
+msgstr ""
+
+#: etikettor/printerstatus.py:211
+#, python-brace-format
+msgid "{model}: {mm} mm tape loaded"
+msgstr ""
+
+#: etikettor/printerstatus.py:215
+#, python-brace-format
+msgid "{model}: no tape loaded"
+msgstr ""
+
+#: etikettor/printerstatus.py:218
+#, python-brace-format
+msgid "printer reports: {errors}"
+msgstr ""
+
+#: etikettor/printerstatus.py:261
+#, python-brace-format
+msgid "Incomplete status reply ({n} of 32 bytes)."
+msgstr ""
+
+#: etikettor/printerstatus.py:264
+#, python-brace-format
+msgid "Not a P-touch status reply (starts with {head})."
+msgstr ""
+
+#: etikettor/printerstatus.py:355 etikettor/printerstatus.py:399
+#, python-brace-format
+msgid "Printer device {path} does not exist."
+msgstr ""
+
+#: etikettor/printerstatus.py:359 etikettor/printerstatus.py:498
+msgid "No Brother P-touch printer found on USB (/dev/usb/lp*)."
+msgstr ""
+
+#: etikettor/printerstatus.py:377
+msgid "CUPS does not answer; not asking the printer."
+msgstr ""
+
+#: etikettor/printerstatus.py:384
+#, python-brace-format
+msgid "A print job is active ({job}); the printer is not asked while printing."
+msgstr ""
+
+#: etikettor/printerstatus.py:395
+#, python-brace-format
+msgid "No permission to open {path}."
+msgstr ""
+
+#: etikettor/printerstatus.py:397 etikettor/printerstatus.py:455
+#, python-brace-format
+msgid "{path} is in use by another program."
+msgstr ""
+
+#: etikettor/printerstatus.py:400
+#, python-brace-format
+msgid "Cannot open {path}: {error}"
+msgstr ""
+
+#: etikettor/printerstatus.py:408
+#, python-brace-format
+msgid "The printer at {path} does not accept data (timeout)."
+msgstr ""
+
+#: etikettor/printerstatus.py:424
+#, python-brace-format
+msgid "The printer at {path} did not answer in time."
+msgstr ""
+
+#: etikettor/printerstatus.py:456
+#, python-brace-format
+msgid "Error talking to {path}: {error}"
 msgstr ""
 
 #: etikettor/render.py:89
@@ -2844,54 +3266,54 @@ msgstr ""
 msgid "T-shirt / clothing"
 msgstr ""
 
-#: etikettor/templatedialog.py:205 etikettor/templatedialog.py:211
-#: etikettor/templatedialog.py:219
+#: etikettor/templatedialog.py:237 etikettor/templatedialog.py:243
+#: etikettor/templatedialog.py:251
 msgid "Save as template"
 msgstr ""
 
-#: etikettor/templatedialog.py:205
+#: etikettor/templatedialog.py:237
 msgid "Template name:"
 msgstr ""
 
-#: etikettor/templatedialog.py:212
+#: etikettor/templatedialog.py:244
 #, python-brace-format
 msgid "A template named “{name}” already exists. Replace it?"
 msgstr ""
 
-#: etikettor/templatedialog.py:240
+#: etikettor/templatedialog.py:272
 msgid "New from template"
 msgstr ""
 
-#: etikettor/templatedialog.py:260
+#: etikettor/templatedialog.py:292
 msgid "built-in"
 msgstr ""
 
-#: etikettor/templatedialog.py:260
+#: etikettor/templatedialog.py:292
 msgid "my template"
 msgstr ""
 
-#: etikettor/templatedialog.py:262
+#: etikettor/templatedialog.py:294
 #, python-brace-format
 msgid "{n} mm · {kind}"
 msgstr ""
 
-#: etikettor/templatedialog.py:275
+#: etikettor/templatedialog.py:307
 msgid "Preview:"
 msgstr ""
 
-#: etikettor/templatedialog.py:282
+#: etikettor/templatedialog.py:314
 msgid "Your own templates (File → Save as template …) are stored in:"
 msgstr ""
 
-#: etikettor/templatedialog.py:289
+#: etikettor/templatedialog.py:321
 msgid "Create"
 msgstr ""
 
-#: etikettor/templatedialog.py:301
+#: etikettor/templatedialog.py:333
 msgid "No templates found."
 msgstr ""
 
-#: etikettor/templatedialog.py:319
+#: etikettor/templatedialog.py:351
 msgid "This template has no fields."
 msgstr ""
 
@@ -2904,62 +3326,74 @@ msgid "Cable or plug name with a plug symbol"
 msgstr ""
 
 #: etikettor/templates/_strings.py:10
-msgid "Host / IP"
+msgid "Cable name"
 msgstr ""
 
 #: etikettor/templates/_strings.py:11
-msgid "Two lines: host name and IP address"
+msgid "Host / IP"
 msgstr ""
 
 #: etikettor/templates/_strings.py:12
-msgid "Host name"
+msgid "Two lines: host name and IP address"
 msgstr ""
 
 #: etikettor/templates/_strings.py:13
-msgid "IP address"
+msgid "Host name"
 msgstr ""
 
 #: etikettor/templates/_strings.py:14
-msgid "USB drive"
+msgid "IP address"
 msgstr ""
 
 #: etikettor/templates/_strings.py:15
-msgid "Drive name and capacity"
+msgid "USB drive"
 msgstr ""
 
 #: etikettor/templates/_strings.py:16
-msgid "Capacity"
+msgid "Drive name and capacity"
 msgstr ""
 
 #: etikettor/templates/_strings.py:17
-msgid "QR link"
+msgid "Capacity"
 msgstr ""
 
 #: etikettor/templates/_strings.py:18
-msgid "QR code with a link and a caption"
+msgid "Drive name"
 msgstr ""
 
 #: etikettor/templates/_strings.py:19
-msgid "Link"
+msgid "QR link"
 msgstr ""
 
 #: etikettor/templates/_strings.py:20
-msgid "Caption"
+msgid "QR code with a link and a caption"
 msgstr ""
 
 #: etikettor/templates/_strings.py:21
-msgid "Plain text 12 mm"
+msgid "Link"
 msgstr ""
 
 #: etikettor/templates/_strings.py:22
-msgid "A single line of text"
+msgid "Caption"
+msgstr ""
+
+#: etikettor/templates/_strings.py:23
+msgid "Scan me"
 msgstr ""
 
 #: etikettor/templates/_strings.py:24
-msgid "Plain text 24 mm"
+msgid "Plain text 12 mm"
 msgstr ""
 
 #: etikettor/templates/_strings.py:25
+msgid "A single line of text"
+msgstr ""
+
+#: etikettor/templates/_strings.py:27
+msgid "Plain text 24 mm"
+msgstr ""
+
+#: etikettor/templates/_strings.py:28
 msgid "A single line of large text"
 msgstr ""
 

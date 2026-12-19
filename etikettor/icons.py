@@ -136,6 +136,21 @@ def _ok(p):
     p.drawPolyline(QPolygonF([QPointF(20, 33), QPointF(28, 41), QPointF(44, 24)]))
 
 
+def _undo(p):
+    """Gebogener Pfeil nach links (Rückgängig)."""
+    path = QPainterPath(QPointF(50, 50))
+    path.cubicTo(QPointF(56, 32), QPointF(44, 20), QPointF(16, 24))
+    p.drawPath(path)
+    p.drawPolyline(QPolygonF([QPointF(26, 12), QPointF(14, 24), QPointF(27, 35)]))
+
+
+def _redo(p):
+    """Spiegelbild von _undo (Wiederholen)."""
+    p.translate(64, 0)
+    p.scale(-1, 1)
+    _undo(p)
+
+
 def _help(p):
     f = QFont("DejaVu Sans")
     f.setPixelSize(48)
@@ -147,7 +162,7 @@ def _help(p):
 _DRAW = {"home": _home, "print": _print, "text": _text, "frame": _frame, "symbol": _symbol, "image": _image,
          "line": _line, "shape": _shape, "table": _table, "barcode": _barcode, "clock": _clock,
          "database": _database, "tape": _tape, "length": _length, "warning": _warning, "ok": _ok,
-         "help": _help}
+         "help": _help, "undo": _undo, "redo": _redo}
 
 _CACHE: dict = {}
 
@@ -172,3 +187,8 @@ def icon(name: str) -> QIcon:
             ic.addPixmap(pixmap(name, s))
         _CACHE[name] = ic
     return _CACHE[name]
+
+
+def themed(theme_name: str, own: str) -> QIcon:
+    """Icon from the desktop theme (e.g. "edit-undo"), else our own drawing `own` as fallback."""
+    return QIcon.fromTheme(theme_name, icon(own))
