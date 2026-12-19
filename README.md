@@ -6,9 +6,9 @@ by Brother's P-touch Editor, shows an exact 180 dpi print preview and prints thr
 
 ![Etikettor main window with a 24 mm QR-code label](docs/screenshot.png)
 
-The user interface is available in English and German (more languages welcome, see *Translations*). The layout
-follows the familiar P-touch Editor workflow: menus, toolbar, label settings on the left, property tabs on the right,
-print preview at the bottom.
+The user interface is available in English and German (more languages welcome, see *Translations*). The window uses a classic
+label-editor layout: menus, toolbar, label settings on the left, property tabs on the right, print preview at the
+bottom.
 
 ## Features
 
@@ -362,9 +362,13 @@ label files created by the authors; no Brother software was decompiled or copied
 
 ## License
 
+Copyright © 2026 Julian Wiche and Etikettor contributors.
+
 Etikettor is free software under the **GNU General Public License v3.0 or later** (see `LICENSE`).
-The bundled font `etikettor/fonts/NotoEmoji-Regular.ttf` is © 2013 Google Inc. and licensed under the
-SIL Open Font License 1.1 (`etikettor/fonts/OFL.txt`).
+The bundled font `etikettor/fonts/NotoEmoji-Regular.ttf` (Noto Emoji, monochrome, version 1.05 from the
+[googlefonts/noto-emoji](https://github.com/googlefonts/noto-emoji) project, as also shipped by Debian/Ubuntu in
+`texlive-fonts-extra`) is © 2013 Google Inc. and licensed under the SIL Open Font License 1.1
+(`etikettor/fonts/OFL.txt`).
 
 ## Kurzfassung (Deutsch)
 

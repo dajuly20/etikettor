@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Eigenschaften-Reiter für die rechte Leiste (eigener Code).
 
-Aufbau angelehnt an das gewohnte Programm (Reiter „Text | Layout | Mehr“ bzw. „Bild | Layout | Mehr“),
+Eigenschaften je Objekt in Reitern (Reiter „Text | Layout | Mehr“ bzw. „Bild | Layout | Mehr“),
 gezeichnet und formuliert in unserem eigenen Stil; keine fremden Grafiken.
 
 Gemeinsame Schnittstelle aller Reiter (auch der Symbol-/Barcode-Reiter anderer Module):

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Barcode-Dialoge (eigener Code): Protokoll wählen, Barcode-Eigenschaften bearbeiten, Einfüge-Ablauf.
 
-Aufbau angelehnt an die Barcode-Dialoge von P-touch Editor 6, eigene Umsetzung:
+Eigene Umsetzung eines Barcode-Dialogs:
 
   ProtocolDialog       Liste „Protokoll“ links, „Beispiel“ + Kurzinfo rechts, OK/Abbrechen.
                        QR-Code und CODE128 sind wählbar, der Rest steht ausgegraut da („kommt später“).
