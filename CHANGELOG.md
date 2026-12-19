@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- PyPI package: `pyproject.toml` (setuptools, version from `etikettor.__version__`, license
+  `GPL-3.0-or-later AND OFL-1.1` for the bundled Noto Emoji font). `pipx install etikettor` installs the commands
+  `etikettor` and `etikettor-printerstatus`; the wheel contains fonts, templates, translations, icons, desktop
+  file, MIME XML and the samples (`assets/` and `samples/` become `etikettor/_assets/` and `etikettor/_samples/`).
+- `etikettor/resources.py` finds these data files both in the source tree and in an installed package; the window
+  icon and *Open sample* work from a pip/pipx install.
+- `etikettor --install-desktop` / `--uninstall-desktop`: menu entry, icons and `.lbx` file type for the current
+  user (same files as `install.sh`, no sudo); the entry starts the installed `etikettor` command.
+- `etikettor.__main__.main()` as entry point (`python3 -m etikettor` and `etikettor.py` unchanged).
+- GitHub Actions: `tests.yml` (test suites headless on Python 3.10 and 3.12, translation check, wheel install
+  smoke test) and `release.yml` (build and upload to PyPI with Trusted Publishing when a release is published).
+  One-time PyPI/GitHub setup in `docs/RELEASING.md`.
+- `tests/test_packaging.py`; README: *Installation* section (pipx, from source).
+
 ## 0.5.0 – 2026-12-19 – undo, templates, batch printing, printer status
 
 - `.lbx` frames, shapes, barcodes and dates aligned with files saved by P-touch Editor 6.13: ellipses are written as

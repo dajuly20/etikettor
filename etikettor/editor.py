@@ -30,7 +30,7 @@ from PyQt5.QtWidgets import (QAction, QActionGroup, QApplication, QCheckBox, QCo
                              QVBoxLayout, QWidget)
 
 from . import barcodedialog, panels, printdialog, symbolpanel, symbols, templatedialog, undo
-from . import i18n
+from . import i18n, resources
 from .i18n import N_, _, fmt_num
 from .model import (PT_PER_MM, Box, ClipartObject, Font, ImageObject, Label, LineObject, Run, TextObject,
                     change_tape)
@@ -53,7 +53,7 @@ KIND_NAMES = {"text": N_("Text"), "image": N_("Image"), "clipart": N_("Symbol (p
               "frame": N_("Frame"), "shape": N_("Shape"), "barcode": N_("Barcode"), "symbol": N_("Symbol")}
 # Objektarten, die die Arbeitsfläche aus dem Druckbild (render.py) zeichnet: sehen dann aus wie gedruckt
 PRINT_LOOK_KINDS = ("symbol", "barcode", "shape", "frame")
-SAMPLES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "samples")
+SAMPLES_DIR = str(resources.samples_dir())     # samples/ in the source tree, etikettor/_samples/ when installed
 LATER = N_("{feature}: coming in a later version.")
 # Druckeinstellungen, die nicht im Label stehen (Dialog „Schnittlinie“). Wird beim Drucken an
 # render.print_label weitergegeben, sobald dessen Signatur den Parameter kennt.
@@ -2498,7 +2498,7 @@ def main(argv=None) -> int:
     setup_language(app)
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName(APP_NAME)
-    icon = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "etikettor.svg")
+    icon = str(resources.assets_dir() / "etikettor.svg")
     if os.path.exists(icon):
         app.setWindowIcon(QIcon(icon))
     path = argv[1] if len(argv) > 1 else None
