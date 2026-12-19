@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Etikettor\n"
 "Report-Msgid-Bugs-To: https://github.com/dajuly20/etikettor/issues\n"
-"POT-Creation-Date: 2026-12-19 20:58+0100\n"
+"POT-Creation-Date: 2026-12-19 21:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1780,184 +1780,206 @@ msgstr ""
 msgid "Note: {notes}"
 msgstr ""
 
-#: etikettor/printerstatus.py:58 etikettor/printerstatus.py:78
+#: etikettor/printerstatus.py:59 etikettor/printerstatus.py:79
 msgid "no tape"
 msgstr ""
 
-#: etikettor/printerstatus.py:59
+#: etikettor/printerstatus.py:60
 msgid "end of tape"
 msgstr ""
 
-#: etikettor/printerstatus.py:60
+#: etikettor/printerstatus.py:61
 msgid "cutter jam"
 msgstr ""
 
-#: etikettor/printerstatus.py:61
+#: etikettor/printerstatus.py:62
 msgid "weak batteries"
 msgstr ""
 
-#: etikettor/printerstatus.py:62
+#: etikettor/printerstatus.py:63
 msgid "printer in use"
 msgstr ""
 
-#: etikettor/printerstatus.py:63
+#: etikettor/printerstatus.py:64
 msgid "printer turned off"
 msgstr ""
 
-#: etikettor/printerstatus.py:64
+#: etikettor/printerstatus.py:65
 msgid "high-voltage adapter"
 msgstr ""
 
-#: etikettor/printerstatus.py:65
+#: etikettor/printerstatus.py:66
 msgid "fan motor error"
 msgstr ""
 
-#: etikettor/printerstatus.py:66
+#: etikettor/printerstatus.py:67
 msgid "wrong tape (replace media)"
 msgstr ""
 
-#: etikettor/printerstatus.py:67
+#: etikettor/printerstatus.py:68
 msgid "expansion buffer full"
 msgstr ""
 
-#: etikettor/printerstatus.py:68
+#: etikettor/printerstatus.py:69
 msgid "communication error"
 msgstr ""
 
-#: etikettor/printerstatus.py:69
+#: etikettor/printerstatus.py:70
 msgid "communication buffer full"
 msgstr ""
 
-#: etikettor/printerstatus.py:70
+#: etikettor/printerstatus.py:71
 msgid "cover open"
 msgstr ""
 
-#: etikettor/printerstatus.py:71
+#: etikettor/printerstatus.py:72
 msgid "overheating"
 msgstr ""
 
-#: etikettor/printerstatus.py:72
+#: etikettor/printerstatus.py:73
 msgid "black marking not detected"
 msgstr ""
 
-#: etikettor/printerstatus.py:73
+#: etikettor/printerstatus.py:74
 msgid "system error"
 msgstr ""
 
-#: etikettor/printerstatus.py:78
+#: etikettor/printerstatus.py:79
 msgid "laminated tape"
 msgstr ""
 
-#: etikettor/printerstatus.py:79
+#: etikettor/printerstatus.py:80
 msgid "heat-shrink tube"
 msgstr ""
 
-#: etikettor/printerstatus.py:79
+#: etikettor/printerstatus.py:80
 msgid "non-laminated tape"
 msgstr ""
 
-#: etikettor/printerstatus.py:80
+#: etikettor/printerstatus.py:81
 msgid "heat-shrink tube 3:1"
 msgstr ""
 
-#: etikettor/printerstatus.py:80
+#: etikettor/printerstatus.py:81
 msgid "incompatible tape"
 msgstr ""
 
-#: etikettor/printerstatus.py:81
+#: etikettor/printerstatus.py:82
 msgid "unknown tape type"
 msgstr ""
 
-#: etikettor/printerstatus.py:113
+#: etikettor/printerstatus.py:114
 msgid ""
 "To let Etikettor ask the printer, add your user to the group \"lp\" (sudo "
 "usermod -aG lp $USER) and log out and in again."
 msgstr ""
 
-#: etikettor/printerstatus.py:211
+#: etikettor/printerstatus.py:118
+msgid ""
+"In the Flatpak version, asking the printer needs access to USB devices: "
+"flatpak override --user --device=all io.github.dajuly20.Etikettor"
+msgstr ""
+
+#: etikettor/printerstatus.py:216
 #, python-brace-format
 msgid "{model}: {mm} mm tape loaded"
 msgstr ""
 
-#: etikettor/printerstatus.py:215
+#: etikettor/printerstatus.py:220
 #, python-brace-format
 msgid "{model}: no tape loaded"
 msgstr ""
 
-#: etikettor/printerstatus.py:218
+#: etikettor/printerstatus.py:223
 #, python-brace-format
 msgid "printer reports: {errors}"
 msgstr ""
 
-#: etikettor/printerstatus.py:234
+#: etikettor/printerstatus.py:239
 #, python-brace-format
 msgid "Incomplete status reply ({n} of 32 bytes)."
 msgstr ""
 
-#: etikettor/printerstatus.py:237
+#: etikettor/printerstatus.py:242
 #, python-brace-format
 msgid "Not a P-touch status reply (starts with {head})."
 msgstr ""
 
-#: etikettor/printerstatus.py:328 etikettor/printerstatus.py:372
+#: etikettor/printerstatus.py:333 etikettor/printerstatus.py:377
 #, python-brace-format
 msgid "Printer device {path} does not exist."
 msgstr ""
 
-#: etikettor/printerstatus.py:332 etikettor/printerstatus.py:471
+#: etikettor/printerstatus.py:337 etikettor/printerstatus.py:481
 msgid "No Brother P-touch printer found on USB (/dev/usb/lp*)."
 msgstr ""
 
-#: etikettor/printerstatus.py:350
+#: etikettor/printerstatus.py:355
 msgid "CUPS does not answer; not asking the printer."
 msgstr ""
 
-#: etikettor/printerstatus.py:357
+#: etikettor/printerstatus.py:362
 #, python-brace-format
 msgid "A print job is active ({job}); the printer is not asked while printing."
 msgstr ""
 
-#: etikettor/printerstatus.py:368
+#: etikettor/printerstatus.py:373
 #, python-brace-format
 msgid "No permission to open {path}."
 msgstr ""
 
-#: etikettor/printerstatus.py:370 etikettor/printerstatus.py:428
+#: etikettor/printerstatus.py:375 etikettor/printerstatus.py:438
 #, python-brace-format
 msgid "{path} is in use by another program."
 msgstr ""
 
-#: etikettor/printerstatus.py:373
+#: etikettor/printerstatus.py:378
 #, python-brace-format
 msgid "Cannot open {path}: {error}"
 msgstr ""
 
-#: etikettor/printerstatus.py:381
+#: etikettor/printerstatus.py:386
 #, python-brace-format
 msgid "The printer at {path} does not accept data (timeout)."
 msgstr ""
 
-#: etikettor/printerstatus.py:397
+#: etikettor/printerstatus.py:402
 #, python-brace-format
 msgid "The printer at {path} did not answer in time."
 msgstr ""
 
-#: etikettor/printerstatus.py:429
+#: etikettor/printerstatus.py:439
 #, python-brace-format
 msgid "Error talking to {path}: {error}"
 msgstr ""
 
-#: etikettor/render.py:89
+#: etikettor/render.py:90
 #, python-brace-format
 msgid "No font found: {paths}"
 msgstr ""
 
-#: etikettor/render.py:402
+#: etikettor/render.py:403
 msgid "Code 128: character {char!r} cannot be encoded (ASCII 32..127 only)"
 msgstr ""
 
-#: etikettor/render.py:404
+#: etikettor/render.py:405
 msgid "Code 128: empty data"
+msgstr ""
+
+#: etikettor/sandbox.py:43
+#, python-brace-format
+msgid ""
+"The program \"{tool}\" is not available in the Flatpak sandbox. Printing "
+"needs the CUPS client inside the app and access to the host's CUPS (--"
+"socket=cups); the dry run needs printer-driver-ptouch, which only exists on "
+"the host, so it is not available in the Flatpak version."
+msgstr ""
+
+#: etikettor/sandbox.py:47
+#, python-brace-format
+msgid ""
+"The program \"{tool}\" was not found. Install CUPS and printer-driver-ptouch "
+"(Debian/Ubuntu: sudo apt install cups printer-driver-ptouch)."
 msgstr ""
 
 #: etikettor/symbolpanel.py:170

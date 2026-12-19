@@ -6,3 +6,8 @@ build/
 dist/
 .venv/
 venv/
+
+# Flatpak test builds (packaging/flatpak/local-build.sh)
+packaging/flatpak/.flatpak-builder/
+packaging/flatpak/repo/
+packaging/flatpak/*.local.yml

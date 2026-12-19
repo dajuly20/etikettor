@@ -38,6 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
+from . import sandbox
 from .i18n import N_, _
 
 STATUS_SIZE = 32
@@ -112,6 +113,10 @@ class PermissionDenied(PrinterStatusError):
 
     hint = N_("To let Etikettor ask the printer, add your user to the group \"lp\" "
               "(sudo usermod -aG lp $USER) and log out and in again.")
+
+
+FLATPAK_DEVICE_HINT = N_("In the Flatpak version, asking the printer needs access to USB devices: "
+                         "flatpak override --user --device=all io.github.dajuly20.Etikettor")
 
 
 class PrinterBusy(PrinterStatusError):
@@ -417,8 +422,13 @@ def query_status(dev: Optional[str] = None, queue: Optional[str] = None, timeout
     Raises DeviceNotFound, PermissionDenied, PrinterBusy, StatusTimeout or BadStatus (all PrinterStatusError).
     """
     ensure_idle(queue, run)
-    path = resolve_device(dev, sysfs_root, dev_root)
-    fd = _open(path)
+    try:
+        path = resolve_device(dev, sysfs_root, dev_root)
+        fd = _open(path)
+    except DeviceNotFound as e:
+        if sandbox.in_flatpak():                # /dev/usb is only visible with --device=all
+            raise DeviceNotFound("{} {}".format(e, _(FLATPAK_DEVICE_HINT))) from e
+        raise
     try:
         deadline = time.monotonic() + timeout
         _write_all(fd, QUERY, deadline, path)

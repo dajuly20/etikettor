@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Flatpak packaging in `packaging/flatpak/` (app ID `io.github.dajuly20.Etikettor`, KDE 5.15-25.08 runtime with the
+  PyQt BaseApp, bundled `lp`/`lpstat`, `--socket=cups`, file chooser portal, no filesystem or device access by
+  default), AppStream metainfo, desktop file and MIME type named after the app ID, build and Flathub submission
+  notes; extra screenshots in `docs/screenshots-app/` (`tools/make_app_screenshots.py`).
+- Sandbox helpers (`etikettor/sandbox.py`): fonts are also found in the Flatpak runtime layout
+  (`/usr/share/fonts/liberation-fonts/`, `/app/share/fonts`, `/run/host/fonts`); a missing `lp`, ptouch driver or
+  `foomatic-rip` gives a readable error instead of a traceback; *Check tape* inside Flatpak explains how to allow
+  USB access.
+
 ## 0.5.0 – 2026-12-19 – undo, templates, batch printing, printer status
 
 - `.lbx` frames, shapes, barcodes and dates aligned with files saved by P-touch Editor 6.13: ellipses are written as

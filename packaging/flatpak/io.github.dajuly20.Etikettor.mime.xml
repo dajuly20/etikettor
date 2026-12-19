@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- P-touch label file (.lbx); Flatpak copy of assets/x-ptouch-lbx.xml with the icon named after the app ID -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-ptouch-lbx">
+    <comment>P-touch label file (.lbx)</comment>
+    <comment xml:lang="de">P-touch-Etikett (.lbx)</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.lbx"/>
+    <icon name="io.github.dajuly20.Etikettor"/>
+  </mime-type>
+</mime-info>

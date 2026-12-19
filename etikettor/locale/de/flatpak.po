@@ -1,0 +1,18 @@
+# German translation of Etikettor – messages for running inside a Flatpak sandbox (sandbox, printerstatus).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "In the Flatpak version, asking the printer needs access to USB devices: flatpak override --user --device=all io.github.dajuly20.Etikettor"
+msgstr "In der Flatpak-Version braucht die Druckerabfrage Zugriff auf USB-Geräte: flatpak override --user --device=all io.github.dajuly20.Etikettor"
+
+msgid "The program \"{tool}\" is not available in the Flatpak sandbox. Printing needs the CUPS client inside the app and access to the host's CUPS (--socket=cups); the dry run needs printer-driver-ptouch, which only exists on the host, so it is not available in the Flatpak version."
+msgstr "Das Programm „{tool}“ ist in der Flatpak-Sandbox nicht verfügbar. Zum Drucken braucht die App den CUPS-Client und Zugriff auf das CUPS des Systems (--socket=cups); der Probelauf braucht printer-driver-ptouch, das es nur auf dem System gibt, und ist in der Flatpak-Version daher nicht verfügbar."
+
+msgid "The program \"{tool}\" was not found. Install CUPS and printer-driver-ptouch (Debian/Ubuntu: sudo apt install cups printer-driver-ptouch)."
+msgstr "Das Programm „{tool}“ wurde nicht gefunden. Bitte CUPS und printer-driver-ptouch installieren (Debian/Ubuntu: sudo apt install cups printer-driver-ptouch)."

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Etikettor
+GenericName=Label Editor
+GenericName[de]=Etiketten-Editor
+Comment=Design and print labels for P-touch label printers (.lbx)
+Comment[de]=Etiketten für P-touch-Etikettendrucker gestalten und drucken (.lbx)
+Exec=etikettor %f
+Icon=io.github.dajuly20.Etikettor
+Terminal=false
+Categories=Office;Qt;
+MimeType=application/x-ptouch-lbx;
+StartupWMClass=etikettor
+StartupNotify=true
+Keywords=label;labels;tape;P-touch;printer;Etikett;Beschriftung;

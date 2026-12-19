@@ -38,6 +38,7 @@ from typing import Optional
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 from . import emoji as _emoji
+from . import sandbox as _sandbox
 from .emoji import has_glyph
 from .i18n import _
 from .model import (BarcodeObject, ClipartObject, Font, FrameObject, ImageObject, Label, LineObject, ShapeObject,
@@ -83,7 +84,7 @@ def _family(name: str) -> str:
 
 
 def _first_existing(paths):
-    for p in paths:
+    for p in _sandbox.font_candidates(paths):
         if Path(p).exists():
             return p
     raise FileNotFoundError(_("No font found: {paths}").format(paths=paths))
@@ -700,22 +701,31 @@ def print_label(label: Label, queue: str = "PT-P700", host: Optional[str] = None
                    "-o", "fit-to-page=false", *_opt_args(opts), str(pdf)]
             if host:
                 cmd[1:1] = ["-h", host]
-            r = subprocess.run(cmd, capture_output=True, text=True)
+            try:
+                r = subprocess.run(cmd, capture_output=True, text=True)
+            except FileNotFoundError:
+                raise _sandbox.missing_tool("lp") from None
             if r.returncode:
                 raise RuntimeError(f"lp: {r.stderr.strip()}")
             return r.stdout.strip()
 
         ppd = td / "p700.ppd"
         with open(ppd, "wb") as fh:
-            subprocess.run(["/usr/lib/cups/driver/ptouch", "cat", PPD_SOURCE], stdout=fh, check=True)
+            try:
+                subprocess.run(["/usr/lib/cups/driver/ptouch", "cat", PPD_SOURCE], stdout=fh, check=True)
+            except FileNotFoundError:
+                raise _sandbox.missing_tool("/usr/lib/cups/driver/ptouch") from None
         # Das PDF direkt an foomatic-rip (wie CUPS: pdftopdf -> foomatic-rip). Ein Umweg über pdftops würde die
         # Seitenlänge auf ganze pt runden (67.6 -> 68 pt) und so 1-2 Rasterzeilen mehr ergeben als das Bild hat.
         env = dict(os.environ, PATH=os.environ.get("PATH", "") + ":/usr/lib/cups/filter")
         prn = td / "out.prn"
         with open(prn, "wb") as fh:
-            r = subprocess.run(["foomatic-rip", "--ppd", str(ppd), "-o", f"PageSize={page_size}",
-                                *_opt_args(opts), str(pdf)],
-                               stdout=fh, stderr=subprocess.PIPE, env=env)
+            try:
+                r = subprocess.run(["foomatic-rip", "--ppd", str(ppd), "-o", f"PageSize={page_size}",
+                                    *_opt_args(opts), str(pdf)],
+                                   stdout=fh, stderr=subprocess.PIPE, env=env)
+            except FileNotFoundError:
+                raise _sandbox.missing_tool("foomatic-rip") from None
         if r.returncode:
             raise RuntimeError(f"foomatic-rip rc={r.returncode}: {r.stderr.decode(errors='replace')[-500:]}")
         info = parse_prn(prn.read_bytes())
