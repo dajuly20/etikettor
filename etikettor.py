@@ -12,6 +12,9 @@ from PyQt5.QtWidgets import QApplication  # noqa: E402
 from etikettor import i18n  # noqa: E402
 
 if __name__ == "__main__":
+    from etikettor.cli import is_subcommand, main as cli_main
+    if is_subcommand(sys.argv[1:]):
+        sys.exit(cli_main(sys.argv[1:]))
     from etikettor.batch import main as batch_main, wants_cli
     if wants_cli(sys.argv[1:]):
         i18n.set_language()

@@ -14,7 +14,14 @@ from pathlib import Path
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from PyQt5.QtCore import QSettings  # noqa: E402
+
 from etikettor import i18n, printerstatus as ps  # noqa: E402
+
+# settings (printer/device) from a temp folder, not from ~/.config
+_SETTINGS_DIR = tempfile.mkdtemp(prefix="etikettor-ps-settings-")
+QSettings.setPath(QSettings.NativeFormat, QSettings.UserScope, _SETTINGS_DIR)
+QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, _SETTINGS_DIR)
 from etikettor.printerstatus import build_status, parse_status  # noqa: E402
 
 PT_ID = "MFG:Brother;CMD:PT-CBP;MDL:PT-P700;CLS:PRINTER;CID:Brother PT-P700;"

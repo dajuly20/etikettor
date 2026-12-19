@@ -4,7 +4,11 @@ import sys
 
 from . import i18n
 from .batch import main as batch_main, wants_cli
+from .cli import is_subcommand, main as cli_main
 
+if is_subcommand(sys.argv[1:]):
+    # subcommands (new, template, preview, info, print, status, symbols, config): headless, English
+    sys.exit(cli_main(sys.argv[1:]))
 if wants_cli(sys.argv[1:]):
     # command line (batch printing, --help): no window, no QApplication needed
     i18n.set_language()

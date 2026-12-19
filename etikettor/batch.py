@@ -298,6 +298,7 @@ def print_batch(batch: Batch, rows: Optional[Iterable[int]] = None, *, queue: st
 
 USAGE = """\
 python3 -m etikettor [file.lbx]
+       python3 -m etikettor COMMAND …   (new, template, preview, info, print, status, symbols, config; COMMAND --help)
        python3 -m etikettor --batch TEMPLATE.lbx DATA.csv --preview OUTDIR
        python3 -m etikettor --batch TEMPLATE.lbx DATA.csv --print --tape 12|24 [--queue Q] [--dry-run]"""
 
