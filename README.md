@@ -4,7 +4,10 @@
 by Brother's P-touch Editor, shows an exact 180 dpi print preview and prints through CUPS with the free
 `printer-driver-ptouch`.
 
-![Etikettor main window with a 24 mm QR-code label](docs/screenshot.png)
+*Etikettor is an independent project, not affiliated with, sponsored or endorsed by Brother Industries, Ltd.
+Brother and P-touch are trademarks of Brother Industries, Ltd., used here only to describe compatibility.*
+
+![Etikettor main window with a 24 mm QR-code label](https://raw.githubusercontent.com/dajuly20/etikettor/main/docs/screenshot.png)
 
 The user interface is available in English and German (more languages welcome, see *Translations*). The window uses a classic
 label-editor layout: menus, toolbar, label settings on the left, property tabs on the right, print preview at the
@@ -35,9 +38,32 @@ bottom.
   **dry run** that runs the ptouch driver offline without printing.
 - **Print rule built in: the tape width must be confirmed before every print.** The "Yes, N mm tape is loaded"
   checkbox starts unchecked and is reset after each print, so a wrong tape is noticed before tape is wasted.
-- Desktop integration via `install.sh`: menu entry, icon, `.lbx` double click (no root needed).
+- Desktop integration via `etikettor --install-desktop` (pipx/pip) or `install.sh` (source folder): menu entry,
+  icon, `.lbx` double click (no root needed).
 
-## Requirements
+## Installation
+
+### With pipx (recommended)
+
+```bash
+sudo apt install pipx cups printer-driver-ptouch fonts-liberation   # printer driver and fonts from the distribution
+pipx install etikettor
+etikettor --install-desktop       # optional: menu entry, icon and .lbx double click (current user, no sudo)
+```
+
+`pipx` installs Etikettor with its Python dependencies (PyQt5, Pillow, qrcode) into its own environment and puts
+the command `etikettor` into `~/.local/bin`. `etikettor --uninstall-desktop` removes the menu entry again,
+`pipx upgrade etikettor` updates, `pipx uninstall etikettor` removes the program. `pip install etikettor` in a
+virtual environment works the same way. A second command, `etikettor-printerstatus`, asks the printer which tape
+is loaded (see *Reading the loaded tape*).
+
+### From source
+
+Clone the repository and start `python3 etikettor.py` with the distribution packages below; `bash install.sh` adds
+the menu entry (see *Menu entry and file association*). `pip install .` in the source folder builds and installs
+the same package as on PyPI.
+
+### Requirements
 
 - Python 3.10 or newer (developed with 3.12)
 - PyQt5, Pillow, qrcode
@@ -66,7 +92,9 @@ sudo lpadmin -p PT-P700 -E -v <device-uri> -m ptouch:0/ppd/ptouch-driver/Brother
 ## Usage
 
 ```bash
-python3 etikettor.py                                 # new 12 mm label
+etikettor                                            # installed with pipx/pip: new 12 mm label
+etikettor label.lbx                                  # open a file
+python3 etikettor.py                                 # from the source folder: new 12 mm label
 python3 etikettor.py samples/qr-example-24mm.lbx     # open a file
 python3 -m etikettor samples/cable-desk-left.lbx     # same, as a module
 ```
@@ -107,6 +135,100 @@ python3 -m etikettor --batch template.lbx data.csv --print --tape 24 [--queue PT
 `--preview` writes one PNG per row (`001-<first column>.png`, …). Real printing (`--print` without `--dry-run`)
 is refused unless `--tape 12|24` confirms the loaded tape and matches the template. Tests: `tests/test_batch.py`.
 
+### Command line
+
+Subcommands work without the editor window (no display needed). `python3 -m etikettor COMMAND --help` shows all
+options; texts are English. Exit codes: 0 ok, 1 error, 2 usage error, 3 print refused.
+
+```bash
+# new label: [image] [QR] [emoji] [text lines] [Code 128], left to right, automatic length
+python3 -m etikettor new --tape 12 --emoji 🔌 --text "Desk left" -o desk.lbx --preview desk.png
+python3 -m etikettor new --tape 24 --emoji plug --text "Server rack" --text "192.0.2.10" \
+                         --qr https://example.org -o rack.lbx
+python3 -m etikettor new --tape 12 --text "Box 7" --code128 ABC-123 --length 80 --align center -o box.lbx
+
+python3 -m etikettor template list                     # built-in and own templates with their fields
+python3 -m etikettor template show qr-link-24mm
+python3 -m etikettor template fill qr-link-24mm --set Link=https://example.org --set Caption="Scan me" \
+                                   -o qr.lbx --preview qr.png
+
+python3 -m etikettor preview desk.lbx -o desk.png --scale 3     # exact print image, enlarged for viewing
+python3 -m etikettor info desk.lbx [--json]                       # tape, length, objects
+python3 -m etikettor print desk.lbx --tape 12 --dry-run           # shows the lp command, runs the driver offline
+python3 -m etikettor print desk.lbx --tape 12 [--queue Q] [--copies N] [--no-cut]
+python3 -m etikettor status [--json]                              # loaded tape (USB status, never prints)
+python3 -m etikettor symbols search plug
+python3 -m etikettor config list | get KEY | set KEY VALUE | unset KEY
+```
+
+Layout of `new`: every object is as high as the print area. Several `--text` give several lines (`\n` inside a
+text also starts a new line); the font size fills the tape height unless `--size` is given. With one text line the
+emoji is put in front of the text ("🔌 Desk left", like the built-in templates); with several lines it becomes its
+own symbol. `--emoji` also takes a word that is looked up in the symbol library. `--length` fixes the length; the
+text box then takes the free space, so `--align` has an effect.
+
+**Print rule:** `print` needs `--tape 12|24` every time, also for `--dry-run`, and it must match the label. For a
+real print the printer is asked which tape is loaded (if it can be asked); another tape (or none) refuses the print.
+`new` and `template fill` never print; preview is the default. Queue and auto cut default to the settings
+(Preferences / `etikettor config`). Without a subcommand, `etikettor [file.lbx]` and `--batch` work as before.
+
+### Preferences
+
+*Edit → Preferences …* (Ctrl+,) holds the settings shared by the editor, the command line and the MCP server
+(stored with QSettings in `~/.config/etikettor/etikettor.conf`; `etikettor config list` shows the same values):
+
+| Setting | Key | Default |
+|---|---|---|
+| Language (General) | `ui/language` | system |
+| Default printer queue | `print/default_queue` | `PT-P700` |
+| Auto cut between labels | `print/auto_cut` | on |
+| Printer device for the tape check | `printer/device` | auto-detect (`ETIKETTOR_PRINTER_DEV` wins) |
+| Allow printing via MCP | `mcp/allow_print` | **off** (`ETIKETTOR_MCP_ALLOW_PRINT=1/0` wins) |
+| MCP output folder | `mcp/output_dir` | documents folder/`Etikettor` (`ETIKETTOR_MCP_DIR` wins) |
+
+The MCP section also shows the command to register the server with Claude Code.
+
+### MCP server
+
+`etikettor/mcp_server.py` lets AI assistants that speak the Model Context Protocol (Claude Code, Claude Desktop, …)
+create and preview labels, and print them if you allow it. It uses the official MCP Python SDK, an optional
+dependency: `pip install "etikettor[mcp]"` (or `pip install mcp`). Start (stdio): `python3 -m etikettor.mcp_server`.
+Note: what the server returns (label texts, preview images, printer status) is sent to the AI assistant and thus to
+its provider; don't put confidential data on labels you create this way.
+
+```bash
+claude mcp add etikettor -- python3 -m etikettor.mcp_server
+```
+
+Claude Desktop (`claude_desktop_config.json`; add `"env": {"PYTHONPATH": "/path/to/etikettor"}` if Etikettor is
+not installed as a package):
+
+```json
+{"mcpServers": {"etikettor": {"command": "python3", "args": ["-m", "etikettor.mcp_server"]}}}
+```
+
+| Tool | What it does |
+|---|---|
+| `create_label(tape_mm, text_lines, emoji?, qr?, code128?, path?, …)` | same layout as `etikettor new`; saves `.lbx` + `.png`, returns path, summary, current printer tape and the preview image |
+| `list_templates()`, `fill_template(name, fields, path?)` | templates with their fields; filled label + preview image |
+| `preview_label(path)` | PNG of the exact print image |
+| `label_info(path)` | tape, length, objects |
+| `search_symbols(query)` | emoji/symbol lookup |
+| `printer_status(queue?)` | loaded tape width, media type, colours, errors, whether the device is accessible |
+| `print_label(path, confirm_tape_mm, queue?, copies?, dry_run=true)` | dry run by default; real print only under the rules below |
+
+Safety rules:
+
+- **Writing** only inside the output folder (see Preferences); relative paths are relative to it, paths outside it
+  are refused, existing files are only replaced with `overwrite=true`. **Reading**: `.lbx` files in that folder or
+  any absolute path to a `.lbx` file.
+- **Printing** needs all of: *Allow printing via MCP* switched on (off by default; `ETIKETTOR_MCP_ALLOW_PRINT=1`
+  or `0` overrides the setting for headless setups), `dry_run=false`, `confirm_tape_mm` equal to the label's tape
+  width, and, if the printer status can be read, the loaded tape equal to the label's tape. The tool description
+  tells the assistant to show you the preview and get your explicit OK and tape width first.
+- `create_label`, `fill_template` and `print_label` report the tape the printer has loaded, with a warning if it
+  differs from the label. The printer is never asked while CUPS has a job on the queue.
+
 ### Keyboard shortcuts
 
 | Keys | Action |
@@ -116,6 +238,7 @@ is refused unless `--tape 12|24` confirms the loaded tape and matches the templa
 | Ctrl+O | Open … |
 | Ctrl+S / Ctrl+Shift+S | Save / Save as … |
 | Ctrl+P | Print … |
+| Ctrl+, | Preferences … |
 | Ctrl+Q | Quit |
 | Ctrl+Z | Undo |
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
@@ -153,10 +276,15 @@ its USB backend the device may briefly disappear; just ask again after the job.
 ### Menu entry and file association
 
 ```bash
-bash install.sh               # current user only, no sudo: icon, menu entry "Etikettor" (Office), *.lbx type
+etikettor --install-desktop   # installed with pipx/pip: icon, menu entry "Etikettor" (Office), *.lbx type
+etikettor --uninstall-desktop # remove exactly these files again
+bash install.sh               # the same from the source folder (current user only, no sudo)
 bash install.sh --uninstall   # remove exactly these files again
 xdg-mime default etikettor.desktop application/x-ptouch-lbx    # optional: default app for .lbx
 ```
+
+Both write the same files to `~/.local/share` (`$XDG_DATA_HOME`); the menu entry starts the installed `etikettor`
+command or `etikettor.py` in the source folder.
 
 Icon sources are in `assets/src/`; `assets/build-icons.sh` rebuilds the PNGs.
 
@@ -169,6 +297,8 @@ python3 tests/test_lbx.py
 QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s tests
 QT_QPA_PLATFORM=offscreen python3 tests/test_editor_smoke.py
 ```
+
+`tests/test_mcp_server.py` is skipped unless the MCP SDK is installed (`pip install mcp`).
 
 Screenshots and preview images produced by the tests go to a temporary folder (override with `ETIKETTOR_SHOTS`,
 `ETIKETTOR_PANEL_SHOTS`, `ETIKETTOR_SYMBOL_SHOTS`, `ETIKETTOR_PREVIEW_DIR`). `tools/make_screenshot.py` renders
@@ -188,6 +318,11 @@ Screenshots and preview images produced by the tests go to a temporary folder (o
 | `etikettor/fonts/` | bundled Noto Emoji (SIL OFL 1.1) |
 | `etikettor/templatedialog.py`, `etikettor/templates/` | "New from template" dialog, built-in templates (`tools/make_templates.py`) |
 | `etikettor/batch.py`, `batchdialog.py` | batch printing from CSV (core + command line, dialog) |
+| `etikettor/resources.py`, `desktop.py` | data file lookup (source tree and installed wheel), `--install-desktop` |
+| `pyproject.toml`, `.github/workflows/` | PyPI package, CI tests, release upload (see `docs/RELEASING.md`) |
+| `etikettor/cli.py`, `compose.py` | command line subcommands; headless layout engine, info, print rule |
+| `etikettor/mcp_server.py` | MCP server (optional dependency `mcp`) |
+| `etikettor/settings.py`, `settingsdialog.py` | shared settings (QSettings), Preferences dialog |
 | `tests/` | test suites; `tests/ptouch_fixture.py` builds synthetic files in P-touch Editor's structure |
 
 ## Translations
@@ -376,5 +511,8 @@ Etikettor ist ein Etiketten-Editor für Brother-P-touch-Drucker unter Linux. Er 
 von P-touch Editor, zeigt eine exakte Druckvorschau (180 dpi) und druckt über CUPS mit `printer-driver-ptouch`.
 Text, Symbole (eigene Emoji-Bibliothek), Bilder, QR-Codes, Code 128, Rahmen, Formen, Linien und Datum werden
 unterstützt, dazu Vorlagen, Rückgängig/Wiederholen und Bandwechsel mit Neu-Layout. Vor jedem Druck muss die eingelegte Bandbreite bestätigt werden. Getestet mit dem PT-P700 und 12-mm-Band.
-Die Oberfläche gibt es auf Deutsch und Englisch. Start: `python3 etikettor.py [datei.lbx]`, Startmenü-Eintrag mit `bash install.sh`.
+Die Oberfläche gibt es auf Deutsch und Englisch. Installation: `pipx install etikettor` (dazu `sudo apt install cups printer-driver-ptouch`), Startmenü-Eintrag mit
+`etikettor --install-desktop`. Aus dem Quellordner: `python3 etikettor.py [datei.lbx]`, Startmenü-Eintrag mit `bash install.sh`.
+Aus dem Quellordner: `python3 etikettor.py [datei.lbx]`, Startmenü-Eintrag mit `bash install.sh`.
+Kommandozeile (`python3 -m etikettor new|template|preview|info|print|status|symbols|config`) und ein MCP-Server für KI-Assistenten (`python3 -m etikettor.mcp_server`, Drucken nur mit *Bearbeiten → Einstellungen → Drucken über MCP erlauben*) sind enthalten.
 Lizenz: GPL-3.0-or-later.

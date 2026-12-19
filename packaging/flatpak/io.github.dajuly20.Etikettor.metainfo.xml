@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.dajuly20.Etikettor</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later AND OFL-1.1</project_license>
+
+  <name>Etikettor</name>
+  <summary>Label editor for P-touch printers</summary>
+  <summary xml:lang="de">Etiketten-Editor für P-touch-Drucker</summary>
+
+  <developer id="io.github.dajuly20">
+    <name>Julian Wiche</name>
+  </developer>
+
+  <description>
+    <p>
+      Etikettor is a label editor for Brother P-touch tape label printers. It opens and saves .lbx label files,
+      shows an exact 180 dpi print preview and prints through CUPS with the free printer-driver-ptouch.
+    </p>
+    <p xml:lang="de">
+      Etikettor ist ein Etiketten-Editor für Brother-P-touch-Bandetikettendrucker. Er öffnet und speichert
+      .lbx-Etikettendateien, zeigt eine exakte Druckvorschau mit 180 dpi und druckt über CUPS mit dem
+      freien printer-driver-ptouch.
+    </p>
+    <p>Features:</p>
+    <p xml:lang="de">Funktionen:</p>
+    <ul>
+      <li>12 mm and 24 mm tape, automatic or fixed length</li>
+      <li xml:lang="de">12-mm- und 24-mm-Band, automatische oder feste Länge</li>
+      <li>Text with fonts and per-section formatting, symbols, images, frames, shapes and lines</li>
+      <li xml:lang="de">Text mit Schriften und abschnittsweiser Formatierung, Symbole, Bilder, Rahmen, Formen und Linien</li>
+      <li>QR codes and Code 128 barcodes</li>
+      <li xml:lang="de">QR-Codes und Code-128-Strichcodes</li>
+      <li>Templates and batch printing from CSV files</li>
+      <li xml:lang="de">Vorlagen und Seriendruck aus CSV-Dateien</li>
+      <li>Undo and redo for every edit</li>
+      <li xml:lang="de">Rückgängig und Wiederholen für jede Änderung</li>
+      <li>The tape width is confirmed before every print, so no tape is wasted</li>
+      <li xml:lang="de">Die Bandbreite wird vor jedem Druck bestätigt, damit kein Band verschwendet wird</li>
+    </ul>
+    <p>
+      Printing uses the CUPS queue of the host system; printer-driver-ptouch has to be installed there.
+      Asking the printer which tape is loaded needs access to USB devices, which the Flatpak does not grant by default.
+    </p>
+    <p xml:lang="de">
+      Gedruckt wird über die CUPS-Warteschlange des Systems; dort muss printer-driver-ptouch installiert sein.
+      Die Abfrage des eingelegten Bands braucht Zugriff auf USB-Geräte, den das Flatpak standardmäßig nicht hat.
+    </p>
+    <p>
+      Etikettor is an independent project. It is not affiliated with, sponsored or endorsed by Brother Industries, Ltd.
+      Brother and P-touch are trademarks of Brother Industries, Ltd. and are used here only to describe compatibility.
+    </p>
+    <p xml:lang="de">
+      Etikettor ist ein unabhängiges Projekt. Es steht in keiner Verbindung zu Brother Industries, Ltd. und wird von
+      Brother weder gesponsert noch unterstützt. Brother und P-touch sind Marken der Brother Industries, Ltd. und werden
+      hier nur zur Beschreibung der Kompatibilität genannt.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.dajuly20.Etikettor.desktop</launchable>
+
+  <url type="homepage">https://github.com/dajuly20/etikettor</url>
+  <url type="bugtracker">https://github.com/dajuly20/etikettor/issues</url>
+  <url type="vcs-browser">https://github.com/dajuly20/etikettor</url>
+  <url type="translate">https://github.com/dajuly20/etikettor#translations</url>
+
+  <provides>
+    <binary>etikettor</binary>
+    <mediatype>application/x-ptouch-lbx</mediatype>
+  </provides>
+
+  <categories>
+    <category>Office</category>
+  </categories>
+
+  <keywords>
+    <keyword>label</keyword>
+    <keyword>tape</keyword>
+    <keyword>P-touch</keyword>
+    <keyword>lbx</keyword>
+    <keyword xml:lang="de">Etikett</keyword>
+    <keyword xml:lang="de">Beschriftung</keyword>
+  </keywords>
+
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <recommends>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </recommends>
+
+  <content_rating type="oars-1.1"/>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Main window with a 24 mm label, property tabs and print preview</caption>
+      <caption xml:lang="de">Hauptfenster mit einem 24-mm-Etikett, Eigenschaften und Druckvorschau</caption>
+      <image>https://raw.githubusercontent.com/dajuly20/etikettor/main/docs/screenshot.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>New label from a template</caption>
+      <caption xml:lang="de">Neues Etikett aus einer Vorlage</caption>
+      <image>https://raw.githubusercontent.com/dajuly20/etikettor/main/docs/screenshots-app/template-dialog.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Batch printing from a CSV file</caption>
+      <caption xml:lang="de">Seriendruck aus einer CSV-Datei</caption>
+      <image>https://raw.githubusercontent.com/dajuly20/etikettor/main/docs/screenshots-app/batch-dialog.png</image>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="0.5.0" date="2026-12-19">
+      <url type="details">https://github.com/dajuly20/etikettor/blob/main/CHANGELOG.md</url>
+      <description>
+        <p>Undo and redo, templates, batch printing from CSV, tape re-layout between 12 and 24 mm, symbol favorites,
+          QR error correction level and an optional printer status query over USB.</p>
+      </description>
+    </release>
+    <release version="0.4.0" date="2026-12-15">
+      <description>
+        <p>Translatable user interface with a complete German translation.</p>
+      </description>
+    </release>
+    <release version="0.3.0" date="2026-12-15">
+      <description>
+        <p>First public release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

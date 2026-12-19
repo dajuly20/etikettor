@@ -28,7 +28,14 @@ def decode_qr(img):
     a = np.array(img.convert("L"))
     a = cv2.copyMakeBorder(a, 40, 40, 40, 40, cv2.BORDER_CONSTANT, value=255)
     a = cv2.resize(a, None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST)
-    return cv2.QRCodeDetector().detectAndDecode(a)[0]
+    # the classic detector of OpenCV 5 misses some valid symbols; the ArUco-based one reads them
+    for det in (cv2.QRCodeDetector, getattr(cv2, "QRCodeDetectorAruco", None)):
+        if det is None:
+            continue
+        text = det().detectAndDecode(a)[0]
+        if text:
+            return text
+    return ""
 
 
 class QrEccTest(unittest.TestCase):

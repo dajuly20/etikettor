@@ -38,6 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
+from . import sandbox
 from .i18n import N_, _
 
 STATUS_SIZE = 32
@@ -112,6 +113,10 @@ class PermissionDenied(PrinterStatusError):
 
     hint = N_("To let Etikettor ask the printer, add your user to the group \"lp\" "
               "(sudo usermod -aG lp $USER) and log out and in again.")
+
+
+FLATPAK_DEVICE_HINT = N_("In the Flatpak version, asking the printer needs access to USB devices: "
+                         "flatpak override --user --device=all io.github.dajuly20.Etikettor")
 
 
 class PrinterBusy(PrinterStatusError):
@@ -319,10 +324,19 @@ def find_devices(sysfs_root: str = SYSFS_USBMISC, dev_root: str = DEV_USB,
     return out
 
 
+def _device_setting() -> Optional[str]:
+    try:
+        from .settings import printer_device
+        return printer_device()
+    except Exception:
+        return None
+
+
 def resolve_device(path: Optional[str] = None, sysfs_root: str = SYSFS_USBMISC, dev_root: str = DEV_USB,
                    use_ioctl: bool = True) -> str:
-    """Explicit path > ETIKETTOR_PRINTER_DEV > first discovered P-touch device; else DeviceNotFound."""
-    path = path or os.environ.get(ENV_DEVICE) or None
+    """Explicit path > ETIKETTOR_PRINTER_DEV > setting printer/device (Preferences) > first discovered P-touch
+    device; else DeviceNotFound."""
+    path = path or os.environ.get(ENV_DEVICE) or _device_setting()
     if path:
         if not os.path.exists(path):
             raise DeviceNotFound(_("Printer device {path} does not exist.").format(path=path))
@@ -417,8 +431,13 @@ def query_status(dev: Optional[str] = None, queue: Optional[str] = None, timeout
     Raises DeviceNotFound, PermissionDenied, PrinterBusy, StatusTimeout or BadStatus (all PrinterStatusError).
     """
     ensure_idle(queue, run)
-    path = resolve_device(dev, sysfs_root, dev_root)
-    fd = _open(path)
+    try:
+        path = resolve_device(dev, sysfs_root, dev_root)
+        fd = _open(path)
+    except DeviceNotFound as e:
+        if sandbox.in_flatpak():                # /dev/usb is only visible with --device=all
+            raise DeviceNotFound("{} {}".format(e, _(FLATPAK_DEVICE_HINT))) from e
+        raise
     try:
         deadline = time.monotonic() + timeout
         _write_all(fd, QUERY, deadline, path)
@@ -455,7 +474,8 @@ def describe(st: PrinterStatus) -> str:
 def main(argv: Optional[list[str]] = None) -> int:
     from .i18n import set_language
     set_language()
-    ap = argparse.ArgumentParser(prog="python3 -m etikettor.printerstatus",
+    installed = bool(sys.argv) and os.path.basename(sys.argv[0]) == "etikettor-printerstatus"
+    ap = argparse.ArgumentParser(prog="etikettor-printerstatus" if installed else "python3 -m etikettor.printerstatus",
                                  description="Ask a Brother P-touch printer (USB) which tape is loaded. "
                                              "Sends only a status request, never prints.")
     ap.add_argument("--dev", help=f"printer device (default: ${ENV_DEVICE} or auto-detect /dev/usb/lp*)")

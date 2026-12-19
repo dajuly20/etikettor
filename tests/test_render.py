@@ -180,6 +180,7 @@ class ImageEffectTest(unittest.TestCase):
         self.assertIn(ink(50, 0), (0, full))     # Kontrast 0 = einheitliches Grau -> ganz weiß oder ganz schwarz
 
 
+@unittest.skipUnless(os.path.exists("/usr/lib/cups/driver/ptouch"), "printer-driver-ptouch not installed")
 class DryRunTest(unittest.TestCase):
     def test_dry_run(self):
         for tape, lab in ((12, emoji_label(12)), (24, mixed_label(24))):

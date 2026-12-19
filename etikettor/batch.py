@@ -297,9 +297,12 @@ def print_batch(batch: Batch, rows: Optional[Iterable[int]] = None, *, queue: st
 # ---------------------------------------------------------------- command line
 
 USAGE = """\
-python3 -m etikettor [file.lbx]
-       python3 -m etikettor --batch TEMPLATE.lbx DATA.csv --preview OUTDIR
-       python3 -m etikettor --batch TEMPLATE.lbx DATA.csv --print --tape 12|24 [--queue Q] [--dry-run]"""
+etikettor [file.lbx]
+       etikettor COMMAND …   (new, template, preview, info, print, status, symbols, config; COMMAND --help)
+       etikettor --batch TEMPLATE.lbx DATA.csv --preview OUTDIR
+       etikettor --batch TEMPLATE.lbx DATA.csv --print --tape 12|24 [--queue Q] [--dry-run]
+       etikettor --install-desktop | --uninstall-desktop
+       (from the source folder: python3 etikettor.py … or python3 -m etikettor …)"""
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -321,12 +324,16 @@ def build_parser() -> argparse.ArgumentParser:
                    help=_("loaded tape width in mm; required for real printing, must match the template"))
     p.add_argument("--chain", action="store_true", help=_("chain printing (no feed and cut after each job)"))
     p.add_argument("--no-cut", action="store_true", help=_("no auto cut between copies"))
+    p.add_argument("--install-desktop", action="store_true",
+                   help=_("add the menu entry, icons and the .lbx file type for the current user (no root)"))
+    p.add_argument("--uninstall-desktop", action="store_true", help=_("remove the menu entry again"))
     return p
 
 
 def wants_cli(argv: Sequence[str]) -> bool:
     """True if the command line asks for the CLI (batch mode or help) instead of the editor."""
-    return any(a in ("-h", "--help", "--batch") or a.startswith("--batch=") for a in argv)
+    return any(a in ("-h", "--help", "--batch", "--install-desktop", "--uninstall-desktop")
+               or a.startswith("--batch=") for a in argv)
 
 
 def main(argv: Optional[Sequence[str]] = None, out=None, err=None) -> int:
@@ -338,6 +345,10 @@ def main(argv: Optional[Sequence[str]] = None, out=None, err=None) -> int:
         args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
     except SystemExit as e:
         return int(e.code or 0)
+    if args.install_desktop or args.uninstall_desktop:
+        from . import desktop
+        say = lambda text: print(text, file=out)  # noqa: E731
+        return desktop.uninstall(say=say) if args.uninstall_desktop else desktop.install(say=say)
     if not args.batch:
         parser.print_usage(err)
         return 2

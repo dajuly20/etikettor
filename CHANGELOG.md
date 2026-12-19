@@ -1,5 +1,41 @@
 # Changelog
 
+## Unreleased
+
+- Flatpak packaging in `packaging/flatpak/` (app ID `io.github.dajuly20.Etikettor`, KDE 5.15-25.08 runtime with the
+  PyQt BaseApp, bundled `lp`/`lpstat`, `--socket=cups`, file chooser portal, no filesystem or device access by
+  default), AppStream metainfo, desktop file and MIME type named after the app ID, build and Flathub submission
+  notes; extra screenshots in `docs/screenshots-app/` (`tools/make_app_screenshots.py`).
+- Sandbox helpers (`etikettor/sandbox.py`): fonts are also found in the Flatpak runtime layout
+  (`/usr/share/fonts/liberation-fonts/`, `/app/share/fonts`, `/run/host/fonts`); a missing `lp`, ptouch driver or
+  `foomatic-rip` gives a readable error instead of a traceback; *Check tape* inside Flatpak explains how to allow
+  USB access.
+- PyPI package: `pyproject.toml` (setuptools, version from `etikettor.__version__`, license
+  `GPL-3.0-or-later AND OFL-1.1` for the bundled Noto Emoji font). `pipx install etikettor` installs the commands
+  `etikettor` and `etikettor-printerstatus`; the wheel contains fonts, templates, translations, icons, desktop
+  file, MIME XML and the samples (`assets/` and `samples/` become `etikettor/_assets/` and `etikettor/_samples/`).
+- `etikettor/resources.py` finds these data files both in the source tree and in an installed package; the window
+  icon and *Open sample* work from a pip/pipx install.
+- `etikettor --install-desktop` / `--uninstall-desktop`: menu entry, icons and `.lbx` file type for the current
+  user (same files as `install.sh`, no sudo); the entry starts the installed `etikettor` command.
+- `etikettor.__main__.main()` as entry point (`python3 -m etikettor` and `etikettor.py` unchanged).
+- GitHub Actions: `tests.yml` (test suites headless on Python 3.10 and 3.12, translation check, wheel install
+  smoke test) and `release.yml` (build and upload to PyPI with Trusted Publishing when a release is published).
+  One-time PyPI/GitHub setup in `docs/RELEASING.md`.
+- `tests/test_packaging.py`; README: *Installation* section (pipx, from source).
+- Command line subcommands (`etikettor/cli.py`, headless): `new` (simple layout engine: emoji, text lines, QR,
+  Code 128, image, fixed or automatic length), `template list|show|fill`, `preview`, `info [--json]`,
+  `print --tape 12|24 [--dry-run]` (refuses without or with a different tape, or if the printer reports another
+  tape; the dry run shows the `lp` command and runs the driver offline), `status`, `symbols search`,
+  `config list|get|set|unset`. `etikettor [file.lbx]` and `--batch` are unchanged.
+- MCP server `python3 -m etikettor.mcp_server` (optional dependency `mcp`): create/fill/preview/inspect labels,
+  symbol search, printer status, printing only with *Allow printing via MCP* on (or `ETIKETTOR_MCP_ALLOW_PRINT=1`),
+  confirmed tape width and matching printer tape; files only written inside the output folder.
+- *Edit → Preferences …* (Ctrl+,): language, default queue, auto cut default, printer device, MCP settings; one
+  settings store (`etikettor/settings.py`, QSettings) for editor, command line and MCP server. The printer device
+  setting is used by the tape check, the default queue is listed first in the printer list.
+- `render.lp_command` / `render.page_size`: the `lp` call of `print_label`, reusable for dry-run output.
+
 ## 0.5.0 – 2026-12-19 – undo, templates, batch printing, printer status
 
 - `.lbx` frames, shapes, barcodes and dates aligned with files saved by P-touch Editor 6.13: ellipses are written as

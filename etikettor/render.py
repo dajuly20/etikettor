@@ -38,6 +38,7 @@ from typing import Optional
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 from . import emoji as _emoji
+from . import sandbox as _sandbox
 from .emoji import has_glyph
 from .i18n import _
 from .model import (BarcodeObject, ClipartObject, Font, FrameObject, ImageObject, Label, LineObject, ShapeObject,
@@ -83,7 +84,7 @@ def _family(name: str) -> str:
 
 
 def _first_existing(paths):
-    for p in paths:
+    for p in _sandbox.font_candidates(paths):
         if Path(p).exists():
             return p
     raise FileNotFoundError(_("No font found: {paths}").format(paths=paths))
@@ -672,6 +673,22 @@ def _opt_args(opts: dict[str, str]) -> list[str]:
     return out
 
 
+def page_size(label: Label, dpi: int = DPI) -> str:
+    """PPD page size of the label as print_label uses it, e.g. "Custom.34x167.6" (tape pt x length pt)."""
+    return f"Custom.{TAPE_PT_PPD[label.tape_mm]}x{render(label, dpi).width / dpi * 72:.1f}"
+
+
+def lp_command(label: Label, pdf, page_size: str, queue: str = "PT-P700", host: Optional[str] = None,
+               copies: int = 1, opts: Optional[dict[str, str]] = None) -> list[str]:
+    """The `lp` command print_label runs for a real print (also shown by the command line's dry run)."""
+    cmd = ["lp", "-d", queue, "-n", str(max(1, int(copies))), "-t", f"Label: {label.title or 'etikettor'}",
+           "-o", f"PageSize={page_size}", "-o", "RequireMatchingLabelSize=True",
+           "-o", "fit-to-page=false", *_opt_args(opts if opts is not None else print_options()), str(pdf)]
+    if host:
+        cmd[1:1] = ["-h", host]
+    return cmd
+
+
 def _ja(b) -> str:
     return "ja" if b else "nein"
 
@@ -695,27 +712,32 @@ def print_label(label: Label, queue: str = "PT-P700", host: Optional[str] = None
         tape_pt, len_pt, px = _build_pdf(label, pdf, dpi, rotate)
         page_size = f"Custom.{tape_pt}x{len_pt:.1f}"
         if not dry_run:
-            cmd = ["lp", "-d", queue, "-n", str(copies), "-t", f"Label: {label.title or 'etikettor'}",
-                   "-o", f"PageSize={page_size}", "-o", "RequireMatchingLabelSize=True",
-                   "-o", "fit-to-page=false", *_opt_args(opts), str(pdf)]
-            if host:
-                cmd[1:1] = ["-h", host]
-            r = subprocess.run(cmd, capture_output=True, text=True)
+            cmd = lp_command(label, pdf, page_size, queue=queue, host=host, copies=copies, opts=opts)
+            try:
+                r = subprocess.run(cmd, capture_output=True, text=True)
+            except FileNotFoundError:
+                raise _sandbox.missing_tool("lp") from None
             if r.returncode:
                 raise RuntimeError(f"lp: {r.stderr.strip()}")
             return r.stdout.strip()
 
         ppd = td / "p700.ppd"
         with open(ppd, "wb") as fh:
-            subprocess.run(["/usr/lib/cups/driver/ptouch", "cat", PPD_SOURCE], stdout=fh, check=True)
+            try:
+                subprocess.run(["/usr/lib/cups/driver/ptouch", "cat", PPD_SOURCE], stdout=fh, check=True)
+            except FileNotFoundError:
+                raise _sandbox.missing_tool("/usr/lib/cups/driver/ptouch") from None
         # Das PDF direkt an foomatic-rip (wie CUPS: pdftopdf -> foomatic-rip). Ein Umweg über pdftops würde die
         # Seitenlänge auf ganze pt runden (67.6 -> 68 pt) und so 1-2 Rasterzeilen mehr ergeben als das Bild hat.
         env = dict(os.environ, PATH=os.environ.get("PATH", "") + ":/usr/lib/cups/filter")
         prn = td / "out.prn"
         with open(prn, "wb") as fh:
-            r = subprocess.run(["foomatic-rip", "--ppd", str(ppd), "-o", f"PageSize={page_size}",
-                                *_opt_args(opts), str(pdf)],
-                               stdout=fh, stderr=subprocess.PIPE, env=env)
+            try:
+                r = subprocess.run(["foomatic-rip", "--ppd", str(ppd), "-o", f"PageSize={page_size}",
+                                    *_opt_args(opts), str(pdf)],
+                                   stdout=fh, stderr=subprocess.PIPE, env=env)
+            except FileNotFoundError:
+                raise _sandbox.missing_tool("foomatic-rip") from None
         if r.returncode:
             raise RuntimeError(f"foomatic-rip rc={r.returncode}: {r.stderr.decode(errors='replace')[-500:]}")
         info = parse_prn(prn.read_bytes())

@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Flatpak manifest for Etikettor. Build and submission steps: packaging/flatpak/README.md
+#
+# Runtime: org.kde.Platform 5.15-25.08 (Qt 5.15 + KDE patch collection on freedesktop-sdk 25.08, the newest
+# runtime branch that still ships Qt 5) with the Flathub base app com.riverbankcomputing.PyQt.BaseApp (PyQt5,
+# same branch) — the way Flathub recommends packaging PyQt apps instead of building PyQt5/sip in every app.
+app-id: io.github.dajuly20.Etikettor
+runtime: org.kde.Platform
+runtime-version: 5.15-25.08
+sdk: org.kde.Sdk
+base: com.riverbankcomputing.PyQt.BaseApp
+base-version: 5.15-25.08
+command: etikettor
+
+finish-args:
+  # GUI: Wayland with X11 fallback, shared memory for X11, GPU for Qt rendering
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Printing: the bundled CUPS client (lp, lpstat) talks to the host's cupsd through its socket.
+  # The XDG print portal cannot pass the PPD options of printer-driver-ptouch (PageSize=Custom.…, AutoCut,
+  # AutoEject, MirrorPrint, RequireMatchingLabelSize) and would rasterise through the generic print path.
+  - --socket=cups
+  # No --filesystem: open/save/insert image/CSV go through the file chooser portal (Qt 5.15 uses it
+  # automatically inside Flatpak via the xdgdesktopportal platform theme of the KDE runtime).
+  # No --device=all: "Check tape" (status query over /dev/usb/lp*) is optional and degrades to a hint.
+  # Users who want it: flatpak override --user --device=all io.github.dajuly20.Etikettor
+
+cleanup-commands:
+  - /app/cleanup-BaseApp.sh
+
+build-options:
+  env:
+    - BASEAPP_REMOVE_WEBENGINE=1
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/man
+  - '*.a'
+  - '*.la'
+
+modules:
+  # ---------------------------------------------------------------- CUPS client (lp, lpstat)
+  # The freedesktop runtime only contains libcups and lpr, not lp/lpstat. libcups is linked statically into the
+  # two tools (--disable-shared), so they do not depend on the runtime's private libcups symbols. Only lp and
+  # lpstat are installed; no scheduler, no filters, no backends.
+  - name: cups-client
+    buildsystem: simple
+    build-commands:
+      - ./configure --prefix=${FLATPAK_DEST} --disable-shared --with-tls=openssl --disable-gssapi
+        --disable-dbus --with-rundir=/run/cups --with-cups-group=lp
+      - make -C cups
+      - make -C systemv lp lpstat
+      - install -Dm755 -t ${FLATPAK_DEST}/bin systemv/lp systemv/lpstat
+      # Apache-2.0 §4(d): ship the NOTICE of the CUPS client tools next to their LICENSE
+      - install -Dm644 -t ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/cups-client NOTICE  # LICENSE is collected by flatpak-builder
+    sources:
+      - type: git
+        url: https://github.com/OpenPrinting/cups.git
+        tag: v2.4.12                                          # same version as the runtime's libcups
+        commit: 0b0425d34739c30ea1979472b023501bc8357fa8
+        x-checker-data:
+          type: git
+          tag-pattern: ^v(2\.4\.[\d]+)$
+
+  # ---------------------------------------------------------------- Python dependencies
+  # Regenerate with flatpak-pip-generator (see README.md); hashes are PyPI's published sha256 values.
+  - name: python3-pybind11
+    # build-time requirement of Pillow >= 12 (header-only C++ helper, pure-Python wheel); cleaned up after the build
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --exists-action=i --no-index --find-links="file://${PWD}" --prefix=${FLATPAK_DEST}
+        "pybind11" --no-build-isolation
+    cleanup:
+      - '*'
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/33/fd/8762f7ee3e4e4be6d1d846cffb4916dd9bb02b2f800d3603718a0efe494c/pybind11-3.1.0-py3-none-any.whl
+        sha256: b8488090f8acffbcb6b5d6a85571a6827a0a2981ffb75e5a0b27b87c4a6b7dd0
+
+  - name: python3-pillow
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --exists-action=i --no-index --find-links="file://${PWD}" --prefix=${FLATPAK_DEST}
+        "pillow" --no-build-isolation
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz
+        sha256: cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510
+        x-checker-data:
+          type: pypi
+          name: pillow
+
+  - name: python3-qrcode
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --exists-action=i --no-index --find-links="file://${PWD}" --prefix=${FLATPAK_DEST}
+        "qrcode" --no-build-isolation
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/cb/3b/1d8a6af6db744ba52478a23957c081691a16276bd81543abf99635b64ad1/qrcode-8.3.1-py3-none-any.whl
+        sha256: 2676ce398e63997f1b56398940dd7371188de4953c6443f42f4d039f17a0f905
+        x-checker-data:
+          type: pypi
+          name: qrcode
+          packagetype: bdist_wheel
+
+  # ---------------------------------------------------------------- Etikettor
+  - name: etikettor
+    buildsystem: simple
+    build-commands:
+      - install -d ${FLATPAK_DEST}/share/etikettor
+      - cp -r etikettor etikettor.py LICENSE assets samples ${FLATPAK_DEST}/share/etikettor/
+      - find ${FLATPAK_DEST}/share/etikettor -name __pycache__ -prune -exec rm -rf {} +
+      - python3 -m compileall -q ${FLATPAK_DEST}/share/etikettor/etikettor
+      - install -Dm755 etikettor.sh ${FLATPAK_DEST}/bin/etikettor
+      # desktop integration, everything named after the app ID
+      - install -Dm644 packaging/flatpak/${FLATPAK_ID}.desktop -t ${FLATPAK_DEST}/share/applications/
+      - install -Dm644 packaging/flatpak/${FLATPAK_ID}.metainfo.xml -t ${FLATPAK_DEST}/share/metainfo/
+      - install -Dm644 packaging/flatpak/${FLATPAK_ID}.mime.xml ${FLATPAK_DEST}/share/mime/packages/${FLATPAK_ID}.xml
+      - install -Dm644 assets/etikettor.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg
+      - for s in 16 24 32 48 64 128 256; do install -Dm644 assets/etikettor-$s.png
+        ${FLATPAK_DEST}/share/icons/hicolor/${s}x${s}/apps/${FLATPAK_ID}.png; done
+    sources:
+      - type: git
+        url: https://github.com/dajuly20/etikettor.git
+        # PLACEHOLDER: v0.5.0 does not yet contain packaging/flatpak/ nor the sandbox fixes (etikettor/sandbox.py:
+        # font paths of the runtime, readable error without lp). Replace tag and commit with the first release
+        # that contains branch sprint8-flatpak before building on Flathub; until then build locally from the
+        # working tree (README.md, "Local build").
+        tag: v0.5.0
+        commit: d985c3bdf687e15861cfc2a0fc63f17a54aa03c8
+        x-checker-data:
+          type: git
+          tag-pattern: ^v([\d.]+)$
+      - type: script
+        dest-filename: etikettor.sh
+        commands:
+          - exec python3 /app/share/etikettor/etikettor.py "$@"
