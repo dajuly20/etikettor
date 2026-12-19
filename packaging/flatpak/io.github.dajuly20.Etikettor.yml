@@ -97,7 +97,7 @@ modules:
     buildsystem: simple
     build-commands:
       - install -d ${FLATPAK_DEST}/share/etikettor
-      - cp -r etikettor etikettor.py LICENSE ${FLATPAK_DEST}/share/etikettor/
+      - cp -r etikettor etikettor.py LICENSE assets samples ${FLATPAK_DEST}/share/etikettor/
       - find ${FLATPAK_DEST}/share/etikettor -name __pycache__ -prune -exec rm -rf {} +
       - python3 -m compileall -q ${FLATPAK_DEST}/share/etikettor/etikettor
       - install -Dm755 etikettor.sh ${FLATPAK_DEST}/bin/etikettor
