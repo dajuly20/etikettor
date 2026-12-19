@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Built-in template sample texts follow the UI language ("🔌 Kabelname", "💾 Laufwerksname", "Scannen" in German),
+  in the thumbnails, the fields and the created label; emoji prefixes and technical samples (host name, IP, URL)
+  stay. Fields marked `"translate": true` in `templates/index.json`.
+- Numbers in visible UI text (automatic length, content length, image length, barcode size, font size, line width)
+  use the UI language's decimal separator via `i18n.fmt_num`, matching the spin boxes; `.lbx` output keeps dots.
+- One rule for "is this a symbol object": `model.is_symbol_object`, used by tape re-layout, `panels.kind_of` and
+  `symbols.is_symbol`.
+- Own undo/redo icons as fallback when the desktop icon theme has no `edit-undo`/`edit-redo` (`icons.themed`).
+- `tools/i18n_extract.py --orphans` lists .po entries whose msgid is no longer in the code; removed one stale
+  QR tooltip translation.
+- README: keyboard shortcut table, feature list updated (undo/redo, templates, tape re-layout).
 - Undo/redo for all edits (move, resize, text, font and properties, insert, delete, tape width, length, margins):
   *Edit → Undo/Redo* with the step's name, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z; a mouse drag or typed word is one step,
   the "modified" mark follows the undo history.

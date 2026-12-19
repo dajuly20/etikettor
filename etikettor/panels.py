@@ -27,8 +27,8 @@ from PyQt5.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox,
                              QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
                              QSlider, QStackedWidget, QStyle, QTabBar, QToolButton, QVBoxLayout, QWidget)
 
-from .i18n import N_, _
-from .model import PT_PER_MM, Font, ImageObject, Run, TextObject
+from .i18n import N_, _, fmt_num
+from .model import PT_PER_MM, Font, ImageObject, Run, TextObject, is_symbol_object
 
 ACCENT = QColor(37, 99, 190)
 FONT_CHOICES = ["Helsinki", "Liberation Sans", "Noto Sans", "DejaVu Sans", "Impact", "Arial",
@@ -79,7 +79,7 @@ def kind_of(obj) -> str:
     """Objektart für die Reiterwahl: text, symbol, image, barcode, clipart, line, frame, shape …"""
     if obj is None:
         return ""
-    if isinstance(obj, TextObject) and (obj.box.name or "").startswith("Symbol"):
+    if is_symbol_object(obj):
         return "symbol"
     return getattr(obj, "kind", type(obj).__name__.lower())
 
@@ -649,7 +649,7 @@ class TextTab(_Tab):
 
 
 def _fmt_size(v: float) -> str:
-    return f"{v:.1f}".rstrip("0").rstrip(".").replace(".", ",")
+    return fmt_num(v, 1, trim=True)
 
 
 def _style_index(bold: bool, italic: bool) -> int:
@@ -1019,7 +1019,7 @@ class MehrTab(_Tab):
             info = _("Symbol from a Brother font ({name}). It is not printed; better replace it with an emoji "
                      "or an image.").format(name=getattr(o, "original_name", ""))
         elif kind == "line":
-            info = _("Line, width {width} pt").format(width=f"{getattr(o, 'width', 0):g}")
+            info = _("Line, width {width} pt").format(width=fmt_num(getattr(o, 'width', 0), 2, trim=True))
         else:
             info = ""
         self.kind_info.setText(info)

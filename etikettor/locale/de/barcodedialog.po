@@ -276,14 +276,6 @@ msgstr "Ändern…"
 msgid "Error correction:"
 msgstr "Fehlerkorrektur:"
 
-#: etikettor/barcodedialog.py:415
-msgid ""
-"How much of the code may be damaged. Higher = more modules, i.e. smaller dots.\n"
-"Note: the printout always uses M for now (TODO render.py)."
-msgstr ""
-"Wie viel vom Code beschädigt sein darf. Höher = mehr Module, also kleinere Punkte.\n"
-"Hinweis: Druckbild nutzt vorerst immer M (TODO render.py)."
-
 #: etikettor/barcodedialog.py:426
 msgid "Data"
 msgstr "Daten"

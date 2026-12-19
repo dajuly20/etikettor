@@ -186,6 +186,12 @@ class Label:
 _EDGE_EPS = 0.01        # pt: Toleranz beim Vergleich von Kanten (Rundung auf 3 Nachkommastellen)
 
 
+def is_symbol_object(o) -> bool:
+    """Symbol-Objekt des Editors: ein TextObject, dessen Name mit „Symbol“ beginnt (siehe symbols.make_symbol).
+    Einzige Stelle für diese Regel (Bandwechsel, Reiterwahl panels.kind_of, symbols.is_symbol)."""
+    return isinstance(o, TextObject) and (o.box.name or "").startswith("Symbol")
+
+
 def _keeps_aspect(o) -> bool:
     """Objekte, deren Seitenverhältnis erhalten bleiben muss: Bilder, Brother-Symbole, QR-Codes und Symbole
     (TextObject mit Namen „Symbol…“, siehe symbols.make_symbol)."""
@@ -193,7 +199,7 @@ def _keeps_aspect(o) -> bool:
         return True
     if isinstance(o, BarcodeObject):
         return o.symbology == "qr"
-    return isinstance(o, TextObject) and (o.box.name or "").startswith("Symbol")
+    return is_symbol_object(o)
 
 
 def _grows_along(o) -> bool:

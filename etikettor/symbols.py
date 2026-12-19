@@ -29,7 +29,7 @@ from functools import lru_cache
 from typing import Optional
 
 from .i18n import N_, _
-from .model import Box, ClipartObject, Font, Label, Run, TextObject
+from .model import Box, ClipartObject, Font, Label, Run, TextObject, is_symbol_object
 from .inserts import free_x, next_name, printable_height
 
 FONT_EMOJI_NAME = "Segoe UI Emoji"      # wie Emoji-Texte in P-touch-Editor-Dateien
@@ -228,7 +228,7 @@ def make_symbol(label: Label, char: str) -> TextObject:
 
 
 def is_symbol(obj) -> bool:
-    return (isinstance(obj, TextObject) and obj.box.name.startswith("Symbol") and not obj.datetime_format
+    return (is_symbol_object(obj) and not obj.datetime_format
             and is_single_grapheme(obj.text))
 
 

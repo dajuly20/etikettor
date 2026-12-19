@@ -139,6 +139,24 @@ def _(msg: str) -> str:
     return _catalog.get(msg, msg)
 
 
+def fmt_num(value: float, decimals: int = 1, trim: bool = False) -> str:
+    """A number for display in the UI language (QLocale default: 23,8 in German, 23.8 in English).
+
+    trim=True drops trailing zeros (12,0 -> 12). No thousands separator, as in the spin boxes. Only for visible
+    text; file output (.lbx/XML) keeps Python's str/format with a dot."""
+    try:
+        from PyQt5.QtCore import QLocale
+        loc = QLocale()
+        loc.setNumberOptions(loc.numberOptions() | QLocale.OmitGroupSeparator)
+        s = loc.toString(float(value), "f", decimals)
+        point = loc.decimalPoint()
+    except Exception:
+        s, point = f"{float(value):.{decimals}f}", "."
+    if trim and point in s:
+        s = s.rstrip("0").rstrip(point)
+    return s
+
+
 def N_(msg: str) -> str:
     """Mark a string for extraction without translating it now (module-level constants); call _() on use."""
     return msg

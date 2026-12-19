@@ -11,6 +11,10 @@ data of a barcode::
 
     t = builtin_templates()[0]
     label = t.make_label({"Name": "🔌 Printer USB"})
+
+Sample texts of built-in templates follow the UI language: a field marked ``"translate": true`` in index.json has its
+default translated without its emoji prefix (``"🔌 Cable name"`` → ``"🔌 Kabelname"`` in German), both in the
+thumbnail and in the filled label. The .lbx files themselves keep the English text.
 """
 from __future__ import annotations
 
@@ -41,6 +45,16 @@ class Field:
     object: str            # object name in the label
     label: str             # English source text (translated on display for built-in templates)
     default: str = ""
+    translate: bool = False   # built-in templates: default is an English sample text, shown in the UI language
+
+
+def split_prefix(text: str) -> tuple[str, str]:
+    """("🔌 ", "Cable name") for "🔌 Cable name": leading emoji/symbols/spaces and the rest (starts with a letter
+    or digit)."""
+    i = 0
+    while i < len(text) and not text[i].isalnum():
+        i += 1
+    return text[:i], text[i:]
 
 
 @dataclass
@@ -71,13 +85,30 @@ class Template:
     def display_field(self, f: Field) -> str:
         return _(f.label) if self.builtin else f.label
 
+    def display_default(self, f: Field) -> str:
+        """The field's default in the UI language (emoji prefix kept); unchanged for user templates."""
+        if not (self.builtin and f.translate):
+            return f.default
+        prefix, rest = split_prefix(f.default)
+        return prefix + _(rest) if rest else f.default
+
+    def preview_label(self) -> Label:
+        """The template as shown in the library: label() with the sample texts in the UI language."""
+        if any(self.display_default(f) != f.default for f in self.fields):
+            return self.make_label()
+        return self.label()
+
     def make_label(self, values: Optional[dict[str, str]] = None) -> Label:
-        """New Label from the template with the fields filled (missing values: the field's default)."""
+        """New Label from the template with the fields filled (missing values: the field's default in the UI
+        language; a value equal to the English default is translated as well)."""
         lab = copy.deepcopy(self.label())
         lab.revision = 0
         lab.title = ""
         fill = {f.object: f.default for f in self.fields}
         fill.update(values or {})
+        for f in self.fields:
+            if fill.get(f.object) == f.default:
+                fill[f.object] = self.display_default(f)
         apply_fields(lab, fill)
         return lab
 
@@ -139,7 +170,8 @@ def builtin_templates() -> list[Template]:
         p = BUILTIN_DIR / e["file"]
         if p.exists():
             out.append(Template(p, e.get("title") or p.stem, e.get("description", ""),
-                                [Field(f["object"], f.get("label") or f["object"], f.get("default", ""))
+                                [Field(f["object"], f.get("label") or f["object"], f.get("default", ""),
+                                       bool(f.get("translate", False)))
                                  for f in e.get("fields", [])]))
     return out
 
@@ -254,7 +286,7 @@ class TemplateDialog(QDialog):
         self.list.setMinimumWidth(THUMB_SIZE.width() + 60)
         for t in self.templates:
             try:
-                icon = _pixmap(t.label(), THUMB_SIZE.width(), THUMB_SIZE.height())
+                icon = _pixmap(t.preview_label(), THUMB_SIZE.width(), THUMB_SIZE.height())
             except Exception:
                 icon = QPixmap()
             kind = _("built-in") if t.builtin else _("my template")
@@ -318,7 +350,7 @@ class TemplateDialog(QDialog):
         if not t.fields:
             self.form.addRow(QLabel(_("This template has no fields.")))
         for f in t.fields:
-            e = QLineEdit(f.default)
+            e = QLineEdit(t.display_default(f))
             e.textChanged.connect(self._refresh)
             self.form.addRow(self.tr_field(t, f), e)
             self.edits[f.object] = e

@@ -25,7 +25,7 @@ from PyQt5.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QF
                              QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit,
                              QPushButton, QScrollArea, QToolButton, QVBoxLayout, QWidget)
 
-from .i18n import N_, _
+from .i18n import N_, _, fmt_num
 from .model import BarcodeObject, Box, Label
 
 LATER = N_("coming in a later version")
@@ -509,8 +509,8 @@ class BarcodeTab(QWidget):
             self.preview.setText(_("Error: {error}").format(error=type(e).__name__))
         b = self.obj.box
         mm = 25.4 / 72
-        self.size_info.setText(_("Size: {width} × {height} mm").format(width=f"{b.width * mm:.1f}",
-                                                                         height=f"{b.height * mm:.1f}"))
+        self.size_info.setText(_("Size: {width} × {height} mm").format(width=fmt_num(b.width * mm),
+                                                                         height=fmt_num(b.height * mm)))
 
     def _emit(self) -> None:
         self._refresh()

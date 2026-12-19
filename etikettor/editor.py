@@ -31,7 +31,7 @@ from PyQt5.QtWidgets import (QAction, QActionGroup, QApplication, QCheckBox, QCo
 
 from . import barcodedialog, panels, printdialog, symbolpanel, symbols, templatedialog, undo
 from . import i18n
-from .i18n import N_, _
+from .i18n import N_, _, fmt_num
 from .model import (PT_PER_MM, Box, ClipartObject, Font, ImageObject, Label, LineObject, Run, TextObject,
                     change_tape)
 
@@ -1229,13 +1229,14 @@ class LabelSettingsPanel(QWidget):
             return
         L = self.label.effective_length()
         if self.label.length is None:
-            self.len_info.setText(_("automatic: {length} mm").format(length=f"{mm(L):.1f}"))
+            self.len_info.setText(_("automatic: {length} mm").format(length=fmt_num(mm(L))))
             if not self.length.hasFocus():
                 self._loading = True
                 self.length.setValue(mm(L))
                 self._loading = False
         else:
-            self.len_info.setText(_("Content needs {length} mm").format(length=f"{mm(self.label.content_length()):.1f}"))
+            self.len_info.setText(_("Content needs {length} mm").format(
+                length=fmt_num(mm(self.label.content_length()))))
 
     def _on_tape(self, *_):
         if self._loading or self.label is None:
@@ -1482,7 +1483,7 @@ class PreviewPane(QWidget):
         self.last_error = ""
         self._apply_pixmap()
         self.info.setText(_("{width}×{height} px · {length} mm long").format(
-            width=img.width, height=img.height, length=f"{img.width / 180 * 25.4:.1f}"))
+            width=img.width, height=img.height, length=fmt_num(img.width / 180 * 25.4)))
 
     def _apply_pixmap(self) -> None:
         if self.last_image is not None:
@@ -1759,8 +1760,8 @@ class MainWindow(QMainWindow):
         A(_("Quit"), self.close, QKeySequence.Quit, None, m_file)
 
         # Bearbeiten
-        self.act_undo = A(_("Undo"), self.undo_stack.undo, QKeySequence.Undo, QIcon.fromTheme("edit-undo"), m_edit)
-        self.act_redo = A(_("Redo"), self.undo_stack.redo, None, QIcon.fromTheme("edit-redo"), m_edit)
+        self.act_undo = A(_("Undo"), self.undo_stack.undo, QKeySequence.Undo, icons.themed("edit-undo", "undo"), m_edit)
+        self.act_redo = A(_("Redo"), self.undo_stack.redo, None, icons.themed("edit-redo", "redo"), m_edit)
         self.act_redo.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])
         self.act_undo.setEnabled(False)
         self.act_redo.setEnabled(False)
