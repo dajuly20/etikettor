@@ -103,6 +103,30 @@ saved template becomes a field. The built-in templates live in `etikettor/templa
 | Ctrl+0 / Ctrl+1 | Zoom to fit / actual size (100 %) |
 | Ctrl++ / Ctrl+- , Ctrl+mouse wheel | Zoom in / out |
 
+### Reading the loaded tape
+
+*Check tape* in the left *Label* panel asks the printer over USB which tape is loaded (PT-P700 class printers,
+USB printer device `/dev/usb/lp*`). The answer appears in the status bar, e.g. "PT-P700: 12 mm tape loaded", and
+you still confirm the tape yourself. The print dialog then shows "Printer reports 12 mm" next to the confirmation
+checkbox (the checkbox is never ticked for you); if the printer reports a different width than the label, a warning
+is shown and *Print* stays disabled until the tape or label is changed (*Ask printer* asks again).
+
+Only a status request is sent (invalidate, `ESC @`, `ESC i S`; layout from Brother's public raster command
+reference), never print data. While CUPS has a job on the queue (`lpstat -o <queue>`), the printer is not asked.
+Without a printer or without permission everything works as before (manual confirmation only).
+
+One-time setup: the device belongs to the group `lp`, so add your user to it and log out and in again:
+
+```bash
+sudo usermod -aG lp $USER        # then log out and in again
+python3 -m etikettor.printerstatus --list       # detected P-touch devices
+python3 -m etikettor.printerstatus --queue PT-P700        # print the parsed status (never prints a label)
+python3 -m etikettor.printerstatus --dev /dev/usb/lp0     # explicit device (or ETIKETTOR_PRINTER_DEV)
+```
+
+The device is found via its IEEE-1284 ID (`/sys/class/usbmisc/lp*/device/ieee1284_id`). While CUPS prints through
+its USB backend the device may briefly disappear; just ask again after the job.
+
 ### Menu entry and file association
 
 ```bash
@@ -134,6 +158,7 @@ Screenshots and preview images produced by the tests go to a temporary folder (o
 | `etikettor/model.py` | data model (Label, TextObject, ImageObject, ClipartObject, BarcodeObject, …) |
 | `etikettor/lbx.py` | read and write `.lbx` |
 | `etikettor/render.py` | print image (180 dpi), PDF, printing via CUPS (`print_label`, with `dry_run`) |
+| `etikettor/printerstatus.py` | ask the printer for the loaded tape (USB status request, no Qt; also a CLI) |
 | `etikettor/emoji.py` | emoji font lookup and glyph helpers |
 | `etikettor/editor.py`, `panels.py`, `symbolpanel.py`, `barcodedialog.py`, `printdialog.py` | PyQt5 user interface |
 | `etikettor/symbols.py`, `inserts.py` | symbol library, factories for new objects |

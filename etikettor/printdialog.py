@@ -7,8 +7,10 @@
   unten   Mehr · Probelauf · Anzahl der Etiketten · Drucken · Abbrechen
 
 Zusätzlich unsere Druckregel (Bandbreite vor jedem Druck bestätigen): Drucken geht erst, wenn „Ja, <12|24> mm Band ist eingelegt“
-angehakt ist; nach jedem Druck wird der Haken zurückgesetzt. „Probelauf“ ruft print_label(dry_run=True) auf
-(ptouch-Treiber offline, druckt nichts) und zeigt das Ergebnis.
+angehakt ist; nach jedem Druck wird der Haken zurückgesetzt. Liegt ein Druckerstatus vor (printerstatus.PrinterStatus,
+„Band prüfen“ bzw. „Drucker fragen“), steht neben dem Haken „Drucker meldet 12 mm“; meldet der Drucker eine andere
+Bandbreite als das Etikett, erscheint eine Warnung und Drucken bleibt gesperrt. Der Haken wird nie vorab gesetzt.
+„Probelauf“ ruft print_label(dry_run=True) auf (ptouch-Treiber offline, druckt nichts) und zeigt das Ergebnis.
 
 print_label bekommt queue, host, dry_run, copies, auto_cut, chain, mirror. Kennt die installierte Fassung einen
 Parameter nicht (TypeError „unexpected keyword argument“), wird ohne ihn erneut aufgerufen und ein Hinweis gezeigt;
@@ -241,9 +243,13 @@ def _hline() -> QFrame:
 class PrintDialog(QDialog):
     """Druckdialog. Drucken erst nach Bandbestätigung; Probelauf druckt nie."""
 
-    def __init__(self, label: Label, parent=None, queue: str = "PT-P700", render_module=None):
+    def __init__(self, label: Label, parent=None, queue: str = "PT-P700", render_module=None,
+                 printer_status=None, query_status: Callable | None = None):
         super().__init__(parent)
         self.label = label
+        self.printer_status = None
+        self._tape_mismatch = False
+        self._query_status = query_status
         self.setWindowTitle(_("Print"))
         self.resize(980, 620)
         self.printed = False
@@ -350,6 +356,20 @@ class PrintDialog(QDialog):
         self.confirm = QCheckBox(_("Yes, {mm} mm tape is loaded").format(mm=label.tape_mm))
         self.confirm.setStyleSheet("font-weight: bold")
         tl.addWidget(self.confirm)
+        # Druckerstatus (nur Hinweis; der Haken oben bleibt immer Sache des Benutzers)
+        prow = QHBoxLayout()
+        prow.setContentsMargins(0, 0, 0, 0)
+        self.printer_note = QLabel()
+        self.printer_note.setWordWrap(True)
+        self.printer_note.hide()
+        prow.addWidget(self.printer_note, 1)
+        self.btn_ask = QToolButton()
+        self.btn_ask.setText(_("Ask printer"))
+        self.btn_ask.setToolTip(_("Ask the printer which tape is loaded (USB, never prints)"))
+        self.btn_ask.setVisible(query_status is not None)
+        self.btn_ask.clicked.connect(self.ask_printer)
+        prow.addWidget(self.btn_ask, 0, Qt.AlignTop)
+        tl.addLayout(prow)
 
         # Bandbestätigung steht fest unter den Optionen (scrollt nie weg)
         lcol = QVBoxLayout()
@@ -416,6 +436,7 @@ class PrintDialog(QDialog):
         self._render_preview()
         self._options_changed()
         self._count_changed()
+        self.set_printer_status(printer_status)
         self._sync_buttons()
 
     # ---- Anzeige
@@ -446,7 +467,53 @@ class PrintDialog(QDialog):
         self.count_label.setText(_("Number of labels (1-200): {n}").format(n=f"<b>{n}</b>"))
 
     def _sync_buttons(self, *_a) -> None:
-        self.btn_print.setEnabled(self._can_print and self.confirm.isChecked())
+        self.btn_print.setEnabled(self._can_print and self.confirm.isChecked() and not self._tape_mismatch)
+
+    # ---- Druckerstatus
+    def set_printer_status(self, st) -> None:
+        """Zeigt, was der Drucker meldet. Andere Bandbreite -> Warnung, Drucken gesperrt. Setzt nie den Haken."""
+        self.printer_status = st
+        self._tape_mismatch = False
+        width = getattr(st, "tape_mm", None)
+        if st is None:
+            self.printer_note.hide()
+        elif width is None:
+            self.printer_note.setText(_("Printer reports: {status}").format(status=st.summary()))
+            self.printer_note.setStyleSheet("color: #8a5a00")
+            self.printer_note.show()
+        elif width != self.label.tape_mm:
+            self._tape_mismatch = True
+            self.printer_note.setText("<b>{}</b>".format(
+                _("The printer reports {loaded} mm tape, but this label is for {mm} mm tape. "
+                  "Change the tape (or the label) before printing.").format(loaded=width, mm=self.label.tape_mm)))
+            self.printer_note.setStyleSheet("color: #b3261e")
+            self.printer_note.show()
+        else:
+            self.printer_note.setText(_("Printer reports {mm} mm").format(mm=width))
+            self.printer_note.setStyleSheet("color: #2e7d32")
+            self.printer_note.show()
+        self._sync_buttons()
+
+    def ask_printer(self) -> None:
+        """Drucker erneut fragen (kurzer Timeout); Fehler erscheinen als Hinweis, der Dialog bleibt benutzbar."""
+        if self._query_status is None:
+            return
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            st = self._query_status()
+        except Exception as e:
+            st = None
+            # alte Meldung (auch eine Warnung „falsches Band“) bleibt stehen, Fehler kommt dazu
+            old = self.printer_note.text() if self.printer_status is not None else ""
+            self.printer_note.setText((old + "<br>" if old else "") + _("Printer not asked: {error}").format(
+                error=str(e).replace("<", "&lt;")))
+            if not self._tape_mismatch:
+                self.printer_note.setStyleSheet("color: #8a5a00")
+            self.printer_note.show()
+        finally:
+            QApplication.restoreOverrideCursor()
+        if st is not None:
+            self.set_printer_status(st)
 
     def _show(self, text: str) -> None:
         self.output.setText(text)
@@ -513,7 +580,7 @@ class PrintDialog(QDialog):
         return self._call(dry=True)
 
     def do_print(self) -> str:
-        if not (self._can_print and self.confirm.isChecked()):
+        if not (self._can_print and self.confirm.isChecked()) or self._tape_mismatch:
             return ""
         text = self._call(dry=False)
         if not self.failed:

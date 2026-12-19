@@ -13,6 +13,12 @@
 - `tools/i18n_extract.py --orphans` lists .po entries whose msgid is no longer in the code; removed one stale
   QR tooltip translation.
 - README: keyboard shortcut table, feature list updated (undo/redo, templates, tape re-layout).
+- *Check tape* asks the printer over USB which tape is loaded (`etikettor/printerstatus.py`, PT-P700 class,
+  `/dev/usb/lp*` found via its IEEE-1284 ID or `ETIKETTOR_PRINTER_DEV`); result in the status bar. The query is
+  refused while CUPS has a job on the queue. Needs membership in group `lp` (one-time hint in the app).
+- Print dialog: "Printer reports N mm" next to the tape confirmation (never pre-ticked); a different tape width
+  shows a warning and keeps *Print* disabled; *Ask printer* asks again.
+- `python3 -m etikettor.printerstatus [--dev PATH] [--queue Q] [--list]` prints the parsed printer status.
 - Undo/redo for all edits (move, resize, text, font and properties, insert, delete, tape width, length, margins):
   *Edit → Undo/Redo* with the step's name, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z; a mouse drag or typed word is one step,
   the "modified" mark follows the undo history.
