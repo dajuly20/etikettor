@@ -1,0 +1,141 @@
+# German translation of Etikettor – batch printing from CSV (batch.py, batchdialog.py, editor menu).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Batch print from CSV"
+msgstr "Seriendruck aus CSV"
+
+msgid "Batch print from CSV …"
+msgstr "Seriendruck aus CSV …"
+
+msgid "Batch printing: the CSV header names objects of the template label (text objects get their text, barcode/QR objects their data); an optional column “copies” sets the copies per row. Real printing needs --tape with the tape width of the template (confirm the loaded tape)."
+msgstr "Seriendruck: Die Kopfzeile der CSV-Datei nennt Objekte der Vorlage (Textobjekte bekommen ihren Text, Barcode-/QR-Objekte ihre Daten); eine optionale Spalte „copies“ legt die Kopien je Zeile fest. Echtes Drucken braucht --tape mit der Bandbreite der Vorlage (eingelegtes Band bestätigen)."
+
+msgid "CSV file:"
+msgstr "CSV-Datei:"
+
+msgid "CSV files (*.csv *.tsv *.txt);;All files (*)"
+msgstr "CSV-Dateien (*.csv *.tsv *.txt);;Alle Dateien (*)"
+
+msgid "CUPS queue (default: %(default)s)"
+msgstr "CUPS-Warteschlange (Standard: %(default)s)"
+
+msgid "Choose CSV file"
+msgstr "CSV-Datei wählen"
+
+msgid "Choose …"
+msgstr "Wählen …"
+
+msgid "Column without a name in the header row is ignored."
+msgstr "Spalte ohne Namen in der Kopfzeile wird ignoriert."
+
+msgid "Column “{name}” appears twice, only the first one is used."
+msgstr "Spalte „{name}“ kommt doppelt vor, nur die erste wird verwendet."
+
+msgid "Columns without a matching object (ignored): {cols}"
+msgstr "Spalten ohne passendes Objekt (ignoriert): {cols}"
+
+msgid "Columns → objects: {pairs}"
+msgstr "Spalten → Objekte: {pairs}"
+
+msgid "Copies per row from column “{col}”."
+msgstr "Kopien je Zeile aus Spalte „{col}“."
+
+msgid "Dry run (nothing printed): {n} label(s)"
+msgstr "Probelauf (nichts gedruckt): {n} Etikett(en)"
+
+msgid "Label editor for Brother P-touch .lbx files. Without options the editor opens (optionally with a .lbx file)."
+msgstr "Etiketten-Editor für Brother-P-touch-.lbx-Dateien. Ohne Optionen öffnet sich der Editor (optional mit einer .lbx-Datei)."
+
+msgid "Multiplies the copies of every row"
+msgstr "Vervielfacht die Kopien jeder Zeile"
+
+msgid "No CSV file loaded."
+msgstr "Keine CSV-Datei geladen."
+
+msgid "No column matches an object name of the label."
+msgstr "Keine Spalte passt zu einem Objektnamen des Etiketts."
+
+msgid "Nothing to do: give --preview OUTDIR and/or --print."
+msgstr "Nichts zu tun: --preview AUSGABEORDNER und/oder --print angeben."
+
+msgid "Objects without a column keep the template text: {names}"
+msgstr "Objekte ohne Spalte behalten den Text der Vorlage: {names}"
+
+msgid "Preview of the current row:"
+msgstr "Vorschau der aktuellen Zeile:"
+
+msgid "Print selected …"
+msgstr "Auswahl drucken …"
+
+msgid "Print – batch ({rows} row(s))"
+msgstr "Drucken – Seriendruck ({rows} Zeile(n))"
+
+msgid "Printed: {n} label(s)"
+msgstr "Gedruckt: {n} Etikett(en)"
+
+msgid "Refusing to print: --tape {tape} does not match the template ({mm} mm tape)."
+msgstr "Drucken verweigert: --tape {tape} passt nicht zur Vorlage ({mm}-mm-Band)."
+
+msgid "Refusing to print: confirm the loaded tape with --tape {mm} (the template is for {mm} mm tape), or use --dry-run."
+msgstr "Drucken verweigert: eingelegtes Band mit --tape {mm} bestätigen (die Vorlage ist für {mm}-mm-Band) oder --dry-run verwenden."
+
+msgid "Rows: {rows}, labels: {n}"
+msgstr "Zeilen: {rows}, Etiketten: {n}"
+
+msgid "Select none"
+msgstr "Keine auswählen"
+
+msgid "Template: the current label ({mm} mm tape). Fillable objects: {names}"
+msgstr "Vorlage: das aktuelle Etikett ({mm}-mm-Band). Füllbare Objekte: {names}"
+
+msgid "The CSV file has no data rows."
+msgstr "Die CSV-Datei enthält keine Datenzeilen."
+
+msgid "The CSV header row names the objects (object name in the “More” tab); an optional column “copies” sets the copies per row."
+msgstr "Die Kopfzeile der CSV-Datei nennt die Objekte (Objektname im Reiter „Mehr“); eine optionale Spalte „copies“ legt die Kopien je Zeile fest."
+
+msgid "Warning: {text}"
+msgstr "Warnung: {text}"
+
+msgid "batch mode: fill TEMPLATE.lbx once per CSV row"
+msgstr "Seriendruck: TEMPLATE.lbx einmal je CSV-Zeile füllen"
+
+msgid "chain printing (no feed and cut after each job)"
+msgstr "Kettendruck (kein Vorschub und Schnitt nach jedem Auftrag)"
+
+msgid "label file to open in the editor"
+msgstr "Etikettendatei, die im Editor geöffnet wird"
+
+msgid "loaded tape width in mm; required for real printing, must match the template"
+msgstr "eingelegte Bandbreite in mm; für echtes Drucken nötig, muss zur Vorlage passen"
+
+msgid "no auto cut between copies"
+msgstr "kein automatischer Schnitt zwischen den Kopien"
+
+msgid "print one label per row"
+msgstr "ein Etikett je Zeile drucken"
+
+msgid "run the printer driver offline, print nothing"
+msgstr "Druckertreiber offline laufen lassen, nichts drucken"
+
+msgid "write one PNG per row into OUTDIR"
+msgstr "ein PNG je Zeile nach OUTDIR schreiben"
+
+msgid "{n} preview(s) written to {dir}"
+msgstr "{n} Vorschau(en) nach {dir} geschrieben"
+
+msgid "{n} row(s)"
+msgstr "{n} Zeile(n)"
+
+msgid "{rows} of {total} row(s) selected, {n} label(s)"
+msgstr "{rows} von {total} Zeile(n) ausgewählt, {n} Etikett(en)"
+
+msgid "{rows} row(s), {n} label(s)"
+msgstr "{rows} Zeile(n), {n} Etikett(en)"

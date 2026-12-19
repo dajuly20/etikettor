@@ -1755,6 +1755,7 @@ class MainWindow(QMainWindow):
         A(_("Save as template …"), lambda: templatedialog.ask_save_template(self, self.label), None, None, m_file)
         m_file.addSeparator()
         self.act_print = A(_("Print …"), self.file_print, QKeySequence.Print, icons.icon("print"), m_file)
+        self.act_batch = A(_("Batch print from CSV …"), self.file_batch_print, None, None, m_file)
         m_file.addSeparator()
         A(_("Quit"), self.close, QKeySequence.Quit, None, m_file)
 
@@ -1839,6 +1840,7 @@ class MainWindow(QMainWindow):
         # Datenbank
         self.act_db = A(_("Connect database …"), lambda: self.later(_("Database")), None, icons.icon("database"),
                         m_db)
+        m_db.addAction(self.act_batch)
 
         # ?
         A(_("About Etikettor …"), self.about, None, None, m_help)
@@ -2258,6 +2260,13 @@ class MainWindow(QMainWindow):
         self.update_preview()
         dlg = self.make_print_dialog()
         dlg.exec_()
+
+    def file_batch_print(self):
+        """Datei/Datenbank → Seriendruck aus CSV: aktuelles Label als Vorlage, Druck über den normalen Druckdialog."""
+        from . import batchdialog
+        self.update_preview()
+        start = os.path.dirname(self.path) if self.path else os.getcwd()
+        batchdialog.BatchDialog(self.label, self, print_dialog_factory=self.make_print_dialog, start_dir=start).exec_()
 
     # Einfügen -------------------------------------------------------------
     def _free_x(self) -> float:
