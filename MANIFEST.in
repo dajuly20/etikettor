@@ -1,0 +1,10 @@
+# sdist = the whole source tree needed to build, test and develop (the wheel only gets the runtime files,
+# see [tool.setuptools.package-data] in pyproject.toml)
+include README.md CHANGELOG.md LICENSE install.sh etikettor.py
+graft etikettor
+graft assets
+graft samples
+graft tests
+graft tools
+graft docs
+global-exclude __pycache__ *.py[cod]

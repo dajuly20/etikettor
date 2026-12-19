@@ -1,0 +1,27 @@
+# German translation of Etikettor – menu entry for pip/pipx installs (desktop.py, batch.py --install-desktop).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Desktop files not found in {dir}."
+msgstr "Desktop-Dateien nicht gefunden in {dir}."
+
+msgid "Etikettor is now in the application menu (Office); .lbx files open with a double click. Remove it again with: etikettor --uninstall-desktop"
+msgstr "Etikettor steht jetzt im Anwendungsmenü (Büro); .lbx-Dateien öffnen sich per Doppelklick. Wieder entfernen mit: etikettor --uninstall-desktop"
+
+msgid "Menu entry installed: {path}"
+msgstr "Menüeintrag installiert: {path}"
+
+msgid "Menu entry removed ({n} files)."
+msgstr "Menüeintrag entfernt ({n} Dateien)."
+
+msgid "add the menu entry, icons and the .lbx file type for the current user (no root)"
+msgstr "Menüeintrag, Symbole und den Dateityp .lbx für den aktuellen Benutzer einrichten (ohne root)"
+
+msgid "remove the menu entry again"
+msgstr "den Menüeintrag wieder entfernen"

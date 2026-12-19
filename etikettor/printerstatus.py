@@ -465,7 +465,8 @@ def describe(st: PrinterStatus) -> str:
 def main(argv: Optional[list[str]] = None) -> int:
     from .i18n import set_language
     set_language()
-    ap = argparse.ArgumentParser(prog="python3 -m etikettor.printerstatus",
+    installed = bool(sys.argv) and os.path.basename(sys.argv[0]) == "etikettor-printerstatus"
+    ap = argparse.ArgumentParser(prog="etikettor-printerstatus" if installed else "python3 -m etikettor.printerstatus",
                                  description="Ask a Brother P-touch printer (USB) which tape is loaded. "
                                              "Sends only a status request, never prints.")
     ap.add_argument("--dev", help=f"printer device (default: ${ENV_DEVICE} or auto-detect /dev/usb/lp*)")

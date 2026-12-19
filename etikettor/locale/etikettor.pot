@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Etikettor\n"
 "Report-Msgid-Bugs-To: https://github.com/dajuly20/etikettor/issues\n"
-"POT-Creation-Date: 2026-12-19 21:37+0100\n"
+"POT-Creation-Date: 2026-12-19 21:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -389,13 +389,13 @@ msgstr ""
 msgid "No column matches an object name of the label."
 msgstr ""
 
-#: etikettor/batch.py:308
+#: etikettor/batch.py:310
 msgid ""
 "Label editor for Brother P-touch .lbx files. Without options the editor "
 "opens (optionally with a .lbx file)."
 msgstr ""
 
-#: etikettor/batch.py:310
+#: etikettor/batch.py:312
 msgid ""
 "Batch printing: the CSV header names objects of the template label (text "
 "objects get their text, barcode/QR objects their data); an optional column "
@@ -403,87 +403,97 @@ msgid ""
 "width of the template (confirm the loaded tape)."
 msgstr ""
 
-#: etikettor/batch.py:313
+#: etikettor/batch.py:315
 msgid "label file to open in the editor"
 msgstr ""
 
-#: etikettor/batch.py:315
+#: etikettor/batch.py:317
 msgid "batch mode: fill TEMPLATE.lbx once per CSV row"
 msgstr ""
 
-#: etikettor/batch.py:316
+#: etikettor/batch.py:318
 msgid "write one PNG per row into OUTDIR"
 msgstr ""
 
-#: etikettor/batch.py:317
+#: etikettor/batch.py:319
 msgid "print one label per row"
 msgstr ""
 
-#: etikettor/batch.py:318
+#: etikettor/batch.py:320
 #, python-format
 msgid "CUPS queue (default: %(default)s)"
 msgstr ""
 
-#: etikettor/batch.py:319
+#: etikettor/batch.py:321
 msgid "run the printer driver offline, print nothing"
 msgstr ""
 
-#: etikettor/batch.py:321
+#: etikettor/batch.py:323
 msgid ""
 "loaded tape width in mm; required for real printing, must match the template"
 msgstr ""
 
-#: etikettor/batch.py:322
+#: etikettor/batch.py:324
 msgid "chain printing (no feed and cut after each job)"
 msgstr ""
 
-#: etikettor/batch.py:323
+#: etikettor/batch.py:325
 msgid "no auto cut between copies"
 msgstr ""
 
-#: etikettor/batch.py:345
+#: etikettor/batch.py:327
+msgid ""
+"add the menu entry, icons and the .lbx file type for the current user (no "
+"root)"
+msgstr ""
+
+#: etikettor/batch.py:328
+msgid "remove the menu entry again"
+msgstr ""
+
+#: etikettor/batch.py:355
 msgid "Nothing to do: give --preview OUTDIR and/or --print."
 msgstr ""
 
-#: etikettor/batch.py:351 etikettor/batch.py:378 etikettor/batchdialog.py:163
+#: etikettor/batch.py:361 etikettor/batch.py:388 etikettor/batchdialog.py:163
 #: etikettor/printdialog.py:570
 #, python-brace-format
 msgid "Error: {kind}: {message}"
 msgstr ""
 
-#: etikettor/batch.py:354
+#: etikettor/batch.py:364
 #, python-brace-format
 msgid "Warning: {text}"
 msgstr ""
 
-#: etikettor/batch.py:356
+#: etikettor/batch.py:366
 msgid "The CSV file has no data rows."
 msgstr ""
 
-#: etikettor/batch.py:360
+#: etikettor/batch.py:370
 #, python-brace-format
 msgid ""
 "Refusing to print: confirm the loaded tape with --tape {mm} (the template is "
 "for {mm} mm tape), or use --dry-run."
 msgstr ""
 
-#: etikettor/batch.py:364
+#: etikettor/batch.py:374
 #, python-brace-format
 msgid ""
 "Refusing to print: --tape {tape} does not match the template ({mm} mm tape)."
 msgstr ""
 
-#: etikettor/batch.py:370
+#: etikettor/batch.py:380
 #, python-brace-format
 msgid "{n} preview(s) written to {dir}"
 msgstr ""
 
-#: etikettor/batch.py:375
+#: etikettor/batch.py:385
 #, python-brace-format
 msgid "Dry run (nothing printed): {n} label(s)"
 msgstr ""
 
-#: etikettor/batch.py:375
+#: etikettor/batch.py:385
 #, python-brace-format
 msgid "Printed: {n} label(s)"
 msgstr ""
@@ -596,6 +606,27 @@ msgstr ""
 
 #: etikettor/batchdialog.py:282
 msgid "Multiplies the copies of every row"
+msgstr ""
+
+#: etikettor/desktop.py:89
+#, python-brace-format
+msgid "Desktop files not found in {dir}."
+msgstr ""
+
+#: etikettor/desktop.py:102
+#, python-brace-format
+msgid "Menu entry installed: {path}"
+msgstr ""
+
+#: etikettor/desktop.py:103
+msgid ""
+"Etikettor is now in the application menu (Office); .lbx files open with a "
+"double click. Remove it again with: etikettor --uninstall-desktop"
+msgstr ""
+
+#: etikettor/desktop.py:117
+#, python-brace-format
+msgid "Menu entry removed ({n} files)."
 msgstr ""
 
 #: etikettor/editor.py:48
@@ -1910,7 +1941,7 @@ msgstr ""
 msgid "Printer device {path} does not exist."
 msgstr ""
 
-#: etikettor/printerstatus.py:337 etikettor/printerstatus.py:481
+#: etikettor/printerstatus.py:337 etikettor/printerstatus.py:482
 msgid "No Brother P-touch printer found on USB (/dev/usb/lp*)."
 msgstr ""
 
