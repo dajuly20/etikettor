@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 – 2026-12-19 – packaging (PyPI, Flatpak), command line, MCP server, preferences
 
 - Flatpak packaging in `packaging/flatpak/` (app ID `io.github.dajuly20.Etikettor`, KDE 5.15-25.08 runtime with the
   PyQt BaseApp, bundled `lp`/`lpstat`, `--socket=cups`, file chooser portal, no filesystem or device access by

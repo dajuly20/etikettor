@@ -126,12 +126,9 @@ modules:
     sources:
       - type: git
         url: https://github.com/dajuly20/etikettor.git
-        # PLACEHOLDER: v0.5.0 does not yet contain packaging/flatpak/ nor the sandbox fixes (etikettor/sandbox.py:
-        # font paths of the runtime, readable error without lp). Replace tag and commit with the first release
-        # that contains branch sprint8-flatpak before building on Flathub; until then build locally from the
-        # working tree (README.md, "Local build").
-        tag: v0.5.0
-        commit: d985c3bdf687e15861cfc2a0fc63f17a54aa03c8
+        # Release tag. The commit hash of the tag is added in the Flathub copy of this manifest (a file cannot
+        # contain the hash of the commit that contains it); see README.md, "Submitting to Flathub".
+        tag: v0.6.0
         x-checker-data:
           type: git
           tag-pattern: ^v([\d.]+)$

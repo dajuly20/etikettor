@@ -112,6 +112,13 @@
   </screenshots>
 
   <releases>
+    <release version="0.6.0" date="2026-12-19">
+      <url type="details">https://github.com/dajuly20/etikettor/blob/main/CHANGELOG.md</url>
+      <description>
+        <p>Command line for creating, previewing and printing labels, an optional MCP server for AI assistants,
+          a preferences dialog, .lbx output verified against the original editor, and packaging for PyPI and Flatpak.</p>
+      </description>
+    </release>
     <release version="0.5.0" date="2026-12-19">
       <url type="details">https://github.com/dajuly20/etikettor/blob/main/CHANGELOG.md</url>
       <description>
