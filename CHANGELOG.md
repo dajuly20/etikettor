@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 – 2026-12-19 – undo, templates, batch printing, printer status
 
 - `.lbx` frames, shapes, barcodes and dates aligned with files saved by P-touch Editor 6.13: ellipses are written as
   `draw:rect` with `rectStyle shape="ELLIPSE"` (files with the old `draw:ellipse` still open), outlines use
