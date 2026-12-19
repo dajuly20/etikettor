@@ -179,3 +179,89 @@ class Label:
 
     def effective_length(self) -> float:
         return self.length if self.length is not None else self.content_length()
+
+
+# ------------------------------------------------------------------ Bandwechsel
+_EDGE_EPS = 0.01        # pt: Toleranz beim Vergleich von Kanten (Rundung auf 3 Nachkommastellen)
+
+
+def _keeps_aspect(o) -> bool:
+    """Objekte, deren Seitenverhältnis erhalten bleiben muss: Bilder, Brother-Symbole, QR-Codes und Symbole
+    (TextObject mit Namen „Symbol…“, siehe symbols.make_symbol)."""
+    if isinstance(o, (ImageObject, ClipartObject)):
+        return True
+    if isinstance(o, BarcodeObject):
+        return o.symbology == "qr"
+    return isinstance(o, TextObject) and (o.box.name or "").startswith("Symbol")
+
+
+def _grows_along(o) -> bool:
+    """Wird das Objekt beim Bandwechsel auch entlang des Bandes (Breite) mitskaliert?
+    Ja bei festem Seitenverhältnis und bei Text mit automatischer Länge (Breite folgt der Schriftgröße)."""
+    return _keeps_aspect(o) or (isinstance(o, TextObject) and o.control == "AUTOLEN")
+
+
+def _scaled_size(size: float, k: float) -> float:
+    """Schriftgröße skaliert, auf 0,5 pt gerundet, mindestens 1 pt."""
+    return max(1.0, round(size * k * 2) / 2)
+
+
+def change_tape(label: Label, tape_mm: int) -> None:
+    """Bandbreite wechseln (12 <-> 24 mm) und das Layout anpassen (ändert `label` an Ort und Stelle).
+
+    Quer zum Band (y/Höhe) wird jedes Objekt im Verhältnis der Druckbereichshöhen skaliert und in den neuen
+    Druckbereich gelegt; Schriftgrößen skalieren mit demselben Faktor (auf 0,5 pt gerundet). Entlang des Bandes
+    (x) bleibt alles, wo es ist, außer wo nötig: Objekte mit festem Seitenverhältnis (Bild, QR-Code, Symbol) und
+    Text mit automatischer Länge werden auch breiter/schmaler; was rechts davon liegt, rückt entsprechend mit,
+    was darüber hinwegreicht (z. B. ein Rahmen), wird mit verbreitert, eine feste Etikettlänge ebenso.
+    """
+    if tape_mm not in TAPES:
+        raise ValueError(f"tape {tape_mm} mm not supported (only {sorted(TAPES)})")
+    if tape_mm == label.tape_mm:
+        return
+    old_m, old_p = label.margin_across, label.tape_width - 2 * label.margin_across
+    label.tape_mm = tape_mm
+    new_m, new_p = label.margin_across, label.tape_width - 2 * label.margin_across
+    k = new_p / old_p
+
+    font_cache: dict[int, Font] = {}
+
+    def scaled(f: Font) -> Font:
+        # Läufe teilen sich oft dasselbe Font-Objekt mit obj.font: genau einmal skalieren, Teilung erhalten
+        if id(f) not in font_cache:
+            font_cache[id(f)] = Font(name=f.name, size=_scaled_size(f.size, k), bold=f.bold, italic=f.italic,
+                                     underline=f.underline, strikeout=f.strikeout)
+        return font_cache[id(f)]
+
+    # 1) quer zum Band: Lage und Höhe, Schrift; Breitenänderung merken (Originalkoordinaten)
+    orig = [(o.box.x, o.box.width) for o in label.objects]
+    growth: list[tuple[int, float, float]] = []          # (Index, alte rechte Kante, Breitenänderung)
+    for i, o in enumerate(label.objects):
+        b = o.box
+        h = min(b.height * k, new_p)
+        top = new_m + (b.y - old_m) * k
+        top = min(max(top, new_m), new_m + new_p - h)
+        b.y, b.height = round(top, 3), round(h, 3)
+        if isinstance(o, TextObject):
+            o.font = scaled(o.font)
+            o.runs = [Run(r.length, scaled(r.font)) for r in o.runs]
+            if o.line_space:
+                o.line_space = round(o.line_space * k, 3)
+        if _grows_along(o):
+            new_w = max(1.0, round(b.width * k, 3))
+            if abs(new_w - b.width) > 1e-9:
+                growth.append((i, b.x + b.width, new_w - b.width))
+            b.width = new_w
+
+    # 2) entlang des Bandes: Nachfolgende verschieben, Überspannende verbreitern
+    if growth:
+        for i, o in enumerate(label.objects):
+            x0, w0 = orig[i]
+            shift = sum(dw for j, edge, dw in growth if j != i and x0 >= edge - _EDGE_EPS)
+            widen = sum(dw for j, edge, dw in growth if j != i and x0 < edge - _EDGE_EPS < x0 + w0 - _EDGE_EPS)
+            o.box.x = round(x0 + shift, 3)
+            if widen:
+                o.box.width = round(max(1.0, o.box.width + widen), 3)
+        if label.length is not None:
+            label.length = round(max(label.length + sum(dw for _i, _e, dw in growth), 2 * label.margin_along + 1),
+                                 3)

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Undo/redo for all edits (move, resize, text, font and properties, insert, delete, tape width, length, margins):
+  *Edit → Undo/Redo* with the step's name, Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z; a mouse drag or typed word is one step,
+  the "modified" mark follows the undo history.
+- Switching between 12 and 24 mm tape re-lays out the label: objects and font sizes scale to the new print area,
+  images, QR codes and symbols keep their aspect ratio (`model.change_tape`).
+
 ## 0.4.0 – 2026-12-15 – translations
 
 - User interface translatable: English source strings, German translation (`etikettor/locale/de/*.po`, 670 strings).
