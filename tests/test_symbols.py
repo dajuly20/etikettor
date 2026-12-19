@@ -17,6 +17,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+from PyQt5.QtCore import QSettings  # noqa: E402
+
+QSettings.setPath(QSettings.NativeFormat, QSettings.UserScope,      # Favoriten/zuletzt benutzt nicht in ~/.config
+                  tempfile.mkdtemp(prefix="etikettor-sym-settings-"))
 
 import ptouch_fixture  # noqa: E402
 from etikettor import i18n, lbx, render as R, symbols as S  # noqa: E402
@@ -288,6 +292,115 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(dlg.result(), dlg.Accepted)
 
 
+class FavoritesRecentTest(unittest.TestCase):
+    """Favoriten und zuletzt benutzte Symbole: Speichern in QSettings, Kontextmenü, Reihen oben im Raster."""
+
+    @classmethod
+    def setUpClass(cls):
+        from PyQt5.QtWidgets import QApplication
+        cls.app = QApplication.instance() or QApplication(sys.argv)
+
+    def setUp(self):
+        set_language("de")
+        st = QSettings("etikettor", "etikettor")
+        st.remove(S.SETTINGS_FAVORITES)
+        st.remove(S.SETTINGS_RECENT)
+        st.sync()
+
+    def _flush(self):
+        for _ in range(5):
+            self.app.processEvents()
+
+    def test_default_favorites_all_in_catalog(self):
+        favs = S.favorites()
+        self.assertEqual(len(favs), len(S.DEFAULT_FAVORITES))
+        self.assertEqual(favs[:3], ["🔌", "🖥", "🌐"])          # 🖥️ (mit VS16) -> Katalogschreibweise
+        self.assertIn("🐧", favs)
+
+    def test_add_remove_persist_and_unknown_ignored(self):
+        S.remove_favorite("🔌")
+        S.add_favorite("🍷")
+        favs = S.favorites()
+        self.assertNotIn("🔌", favs)
+        self.assertEqual(favs[-1], "🍷")
+        S.add_favorite("🍷")                                   # keine Doppelten
+        self.assertEqual(S.favorites().count("🍷"), 1)
+        # unbekannte/kaputte Einträge in den Einstellungen werden beim Laden ignoriert
+        st = QSettings("etikettor", "etikettor")
+        st.setValue(S.SETTINGS_FAVORITES, '["💻", "X-unknown", "' + TOFU + '", "💻", 5, "⚡"]')
+        st.setValue(S.SETTINGS_RECENT, "kein json")
+        st.sync()
+        self.assertEqual(S.favorites(), ["💻", "⚡"])
+        self.assertEqual(S.recent(), [])
+        S.set_favorites([])
+        self.assertEqual(S.favorites(), [])                     # leer bleibt leer (keine Standardwerte)
+
+    def test_recent_order_dedupe_limit(self):
+        for ch in ["←", "→", "←", "unbekannt"]:
+            S.note_used(ch)
+        self.assertEqual(S.recent(), ["←", "→"])
+        chars = [c for c, _n, _k in S.all_symbols()][:30]
+        for ch in chars:
+            S.note_used(ch)
+        rec = S.recent()
+        self.assertEqual(len(rec), S.RECENT_MAX)
+        self.assertEqual(rec[0], chars[-1])
+        self.assertEqual(rec, list(reversed(chars))[:S.RECENT_MAX])
+
+    def test_picker_rows_context_menu_and_recent(self):
+        from etikettor.symbolpanel import SymbolPicker
+        dlg = SymbolPicker()
+        dlg.show()
+        self._flush()
+        grid = dlg.browser.grid
+        titles = [t for t, *_r in grid.sections]
+        self.assertEqual(titles[0], "Favoriten")
+        self.assertNotIn("Zuletzt benutzt", titles)              # noch nichts benutzt
+        self.assertEqual(titles[1], tr(S.CATEGORIES[0][0]))
+        self.assertEqual([b.property("symbol") for b in grid.sections[0][3]], S.favorites())
+        # Kontextmenü auf einem Nicht-Favoriten
+        menu = grid.context_menu_for("🍷")
+        self.assertEqual([a.text() for a in menu.actions()], ["Zu Favoriten hinzufügen"])
+        menu.actions()[0].trigger()
+        self._flush()
+        self.assertIn("🍷", S.favorites())
+        self.assertIn("🍷", [b.property("symbol") for b in grid.sections[0][3]])
+        menu = grid.context_menu_for("🍷")
+        self.assertEqual([a.text() for a in menu.actions()], ["Aus Favoriten entfernen"])
+        menu.actions()[0].trigger()
+        self._flush()
+        self.assertNotIn("🍷", [b.property("symbol") for b in grid.sections[0][3]])
+        dlg.grab().save(str(SHOTS / "symbol_picker_favoriten.png"))
+        # Einfügen merkt das Symbol als zuletzt benutzt
+        grid.buttons["🍷"][0].click()
+        self.assertEqual(dlg.chosen, "🍷")
+        self.assertEqual(S.recent(), ["🍷"])
+        dlg2 = SymbolPicker()
+        titles = [t for t, *_r in dlg2.browser.grid.sections]
+        self.assertEqual(titles[:2], ["Favoriten", "Zuletzt benutzt"])
+        self.assertEqual([b.property("symbol") for b in dlg2.browser.grid.sections[1][3]], ["🍷"])
+
+    def test_symbol_tab_records_recent(self):
+        from etikettor.symbolpanel import SymbolTab
+        lab = Label(tape_mm=12)
+        o = S.make_symbol(lab, "←")
+        lab.objects.append(o)
+        tab = SymbolTab()
+        tab.resize(320, 760)
+        tab.show()
+        tab.set_target(o, lab)
+        self._flush()
+        cat_btn = tab.browser.grid.buttons["🔥"][-1]
+        cat_btn.click()
+        self._flush()
+        self.assertEqual(o.text, "🔥")
+        self.assertEqual(S.recent(), ["🔥"])
+        titles = [t for t, *_r in tab.browser.grid.sections]
+        self.assertIn("Zuletzt benutzt", titles)
+        tab.grab().save(str(SHOTS / "symbol_tab_zuletzt.png"))
+        tab.close()
+
+
 class EnglishTest(unittest.TestCase):
     """Quelltexte sind englisch, Deutsch kommt aus locale/de/symbols.po; Suche findet beide Sprachen."""
 
@@ -337,7 +450,9 @@ class EnglishTest(unittest.TestCase):
         app.processEvents()
         self.assertEqual(dlg.windowTitle(), "Insert symbol")
         self.assertEqual(dlg.browser.combo.itemText(0), "Arrows")
-        self.assertEqual(dlg.browser.grid.sections[0][0], "Arrows")
+        titles = [t for t, *_r in dlg.browser.grid.sections]
+        self.assertEqual(titles[0], "Favorites")
+        self.assertIn("Arrows", titles)
         self.assertEqual(dlg.browser.grid.buttons["🍷"][0].property("symbol_name"), "Wine glass")
         dlg.browser.search_edit.setText("glass")
         app.processEvents()

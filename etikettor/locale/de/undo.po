@@ -1,0 +1,61 @@
+# German translation of Etikettor (undo/redo, tape change).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Redo"
+msgstr "Wiederherstellen"
+
+#, python-brace-format
+msgid "Undo: {action}"
+msgstr "Rückgängig: {action}"
+
+#, python-brace-format
+msgid "Redo: {action}"
+msgstr "Wiederherstellen: {action}"
+
+msgid "Move"
+msgstr "Verschieben"
+
+msgid "Resize"
+msgstr "Größe ändern"
+
+msgid "Edit text"
+msgstr "Text bearbeiten"
+
+msgid "Change font"
+msgstr "Schrift ändern"
+
+msgid "Change properties"
+msgstr "Eigenschaften ändern"
+
+msgid "Insert object"
+msgstr "Objekt einfügen"
+
+#, python-brace-format
+msgid "Delete {n} objects"
+msgstr "{n} Objekte löschen"
+
+msgid "Change tape width"
+msgstr "Bandbreite ändern"
+
+msgid "Change label length"
+msgstr "Etikettlänge ändern"
+
+msgid "Change margins"
+msgstr "Ränder ändern"
+
+msgid "Change label settings"
+msgstr "Etiketteinstellungen ändern"
+
+msgid "Replace Brother symbols"
+msgstr "Brother-Symbole ersetzen"

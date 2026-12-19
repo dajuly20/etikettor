@@ -96,7 +96,7 @@ class TextTabTest(unittest.TestCase):
         tab.btn_bold.setChecked(True)
         self.assertEqual(t.runs, [])
         self.assertTrue(t.font.bold)
-        self.assertEqual(tab.font_style.currentText(), "Bold")
+        self.assertEqual(tab.font_style.currentText(), "Fett")
         self.assertIn("aufgehoben", tab.runs_hint.text())
         n = c.n
         tab.font_style.setCurrentIndex(2)       # Italic
@@ -328,6 +328,59 @@ class ObjectPropertiesWidgetTest(unittest.TestCase):
         sym = TextObject(Box(10, 2, 20, 20, name="Symbol1"), "🔌")
         w.set_target(sym, Label())
         self.assertEqual(w.tab_titles(), ["Text", "Layout", "Mehr"])
+
+
+def _text_tab_min_width(lang: str) -> int:
+    """Mindestbreite des Text-Reiters mit allen Abschnitten offen und gesetztem Ziel (Hinweise sichtbar)."""
+    set_language(lang)
+    try:
+        lab, t, *_ = _label()
+        tab = P.TextTab()
+        tab.set_target(t, lab)
+        for sec in (tab.sec_content, tab.sec_font, tab.sec_align, tab.sec_dir, tab.sec_space, tab.sec_field,
+                    tab.sec_number):
+            sec.set_open(True)
+        tab.runs_hint.show()
+        tab.store_default()              # Hinweis „Neuer Text: …“ sichtbar
+        tab.resize(P.PANEL_WIDTH, 1000)
+        tab.show()
+        APP.processEvents()
+        tab.layout().activate()
+        w = tab.minimumSizeHint().width()
+        tab.close()
+        return w
+    finally:
+        set_language("de")
+
+
+class TextTabWidthTest(unittest.TestCase):
+    """Der Text-Reiter muss in die ~340 px breite rechte Leiste passen (kein Querscrollen, nichts abgeschnitten)."""
+
+    def test_fits_panel_german(self):
+        self.assertLessEqual(_text_tab_min_width("de"), P.PANEL_WIDTH)
+
+    def test_fits_panel_english(self):
+        self.assertLessEqual(_text_tab_min_width("en"), P.PANEL_WIDTH)
+
+    def test_style_names_translated(self):
+        tab = P.TextTab()
+        self.assertEqual([tab.font_style.itemText(i) for i in range(4)], ["Normal", "Fett", "Kursiv", "Fett kursiv"])
+        set_language("en")
+        try:
+            tab = P.TextTab()
+            self.assertEqual([tab.font_style.itemText(i) for i in range(4)],
+                             ["Regular", "Bold", "Italic", "Bold Italic"])
+        finally:
+            set_language("de")
+
+    def test_check_rows_toggle_by_text(self):
+        tab = P.TextTab()
+        lab, t, *_ = _label()
+        tab.set_target(t, lab)
+        before = tab.autolen.isChecked()
+        tab.autolen.parent().text_label.mousePressEvent(None)
+        self.assertNotEqual(tab.autolen.isChecked(), before)
+        self.assertEqual(t.control == "AUTOLEN", tab.autolen.isChecked())
 
 
 class TranslationTest(unittest.TestCase):

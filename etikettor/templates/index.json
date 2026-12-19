@@ -1,0 +1,89 @@
+[
+  {
+    "file": "cable-12mm.lbx",
+    "title": "Cable",
+    "description": "Cable or plug name with a plug symbol",
+    "fields": [
+      {
+        "object": "Name",
+        "label": "Name",
+        "default": "🔌 Cable name"
+      }
+    ]
+  },
+  {
+    "file": "host-ip-12mm.lbx",
+    "title": "Host / IP",
+    "description": "Two lines: host name and IP address",
+    "fields": [
+      {
+        "object": "Host",
+        "label": "Host name",
+        "default": "🖥️ hostname"
+      },
+      {
+        "object": "IP",
+        "label": "IP address",
+        "default": "🌐 192.0.2.10"
+      }
+    ]
+  },
+  {
+    "file": "usb-drive-24mm.lbx",
+    "title": "USB drive",
+    "description": "Drive name and capacity",
+    "fields": [
+      {
+        "object": "Name",
+        "label": "Name",
+        "default": "💾 Drive name"
+      },
+      {
+        "object": "Capacity",
+        "label": "Capacity",
+        "default": "2 TB"
+      }
+    ]
+  },
+  {
+    "file": "qr-link-24mm.lbx",
+    "title": "QR link",
+    "description": "QR code with a link and a caption",
+    "fields": [
+      {
+        "object": "QR",
+        "label": "Link",
+        "default": "https://example.org"
+      },
+      {
+        "object": "Caption",
+        "label": "Caption",
+        "default": "Scan me"
+      }
+    ]
+  },
+  {
+    "file": "plain-12mm.lbx",
+    "title": "Plain text 12 mm",
+    "description": "A single line of text",
+    "fields": [
+      {
+        "object": "Text",
+        "label": "Text",
+        "default": "Text"
+      }
+    ]
+  },
+  {
+    "file": "plain-24mm.lbx",
+    "title": "Plain text 24 mm",
+    "description": "A single line of large text",
+    "fields": [
+      {
+        "object": "Text",
+        "label": "Text",
+        "default": "Text"
+      }
+    ]
+  }
+]

@@ -15,6 +15,9 @@ P-touch Editor unter Windows das Zeichen ebenfalls zeigt.
     is_symbol(obj)                  -> bool
     set_symbol_char(obj, char)      Zeichen eines Symbol-Objekts austauschen (Schrift passend)
     search(query)                   -> [(Zeichen, Name), …]
+    favorites() / set_favorites(chars) / add_favorite(ch) / remove_favorite(ch) / is_favorite(ch)
+    recent() / note_used(ch)        zuletzt eingefügte Symbole (neueste zuerst, max. RECENT_MAX, ohne Doppelte)
+                                    beide gespeichert in QSettings("etikettor", "etikettor"), symbols/favorites|recent
     clipart_to_symbol(original_name, category) -> Optional[str]
     replace_cliparts(label)         -> Anzahl ersetzter ClipartObjects
 """
@@ -80,7 +83,7 @@ CATEGORIES: list[tuple[str, list[tuple[str, str]]]] = [
         ("📺", N_("Television / TV")), ("📻", N_("Radio")), ("📷", N_("Camera")), ("📹", N_("Video camera")), ("🎥", N_("Movie camera")),
         ("📼", N_("Videocassette")), ("🎮", N_("Game console / controller")), ("🎧", N_("Headphones")), ("🎤", N_("Microphone")),
         ("🔊", N_("Speaker loud")), ("🔈", N_("Speaker")), ("⌚", N_("Wristwatch")), ("⏰", N_("Alarm clock")),
-        ("🔦", N_("Flashlight / torch")),
+        ("🔦", N_("Flashlight / torch")), ("🐧", N_("Penguin / Linux")),
     ]),
     (N_("Network & power"), [
         ("🔌", N_("Plug / power")), ("⚡", N_("Power / lightning")), ("🔋", N_("Battery / UPS")), ("💡", N_("Light bulb / light")),
@@ -268,6 +271,121 @@ def search(query: str) -> list[tuple[str, str]]:
         elif words and all(w in hay for w in words):
             out.append((ch, name))
     return out
+
+
+# --------------------------------------------------------------------------- Favoriten / zuletzt benutzt
+
+DEFAULT_FAVORITES = ["🔌", "🖥️", "🌐", "💾", "🔋", "🐧", "💻", "📶", "🔑", "⚡"]
+RECENT_MAX = 16
+SETTINGS_FAVORITES = "symbols/favorites"
+SETTINGS_RECENT = "symbols/recent"
+
+
+def catalog_char(ch: str) -> Optional[str]:
+    """Zeichen so, wie es im Katalog steht (Variantenselektor egal), oder None, wenn unbekannt."""
+    if not isinstance(ch, str) or not ch:
+        return None
+    known = {c for c, _n, _c in all_symbols()}
+    if ch in known:
+        return ch
+    bare = ch.replace("\ufe0f", "").replace("\ufe0e", "")
+    for c in known:
+        if c.replace("\ufe0f", "").replace("\ufe0e", "") == bare:
+            return c
+    return None
+
+
+def symbol_name(ch: str) -> str:
+    """Quellname (englisch) eines Katalogzeichens, sonst ''."""
+    c = catalog_char(ch)
+    return next((n for k, n, _c in all_symbols() if k == c), "")
+
+
+def clean_symbol_list(chars, limit: Optional[int] = None) -> list[str]:
+    """Unbekannte Zeichen weglassen, auf Katalogschreibweise bringen, Doppelte entfernen (erstes gewinnt)."""
+    out: list[str] = []
+    for ch in chars or []:
+        c = catalog_char(ch)
+        if c and c not in out:
+            out.append(c)
+    return out[:limit] if limit else out
+
+
+def _settings():
+    from PyQt5.QtCore import QSettings
+    return QSettings("etikettor", "etikettor")
+
+
+def _load_list(key: str, default: list[str]) -> list[str]:
+    import json
+    try:
+        raw = _settings().value(key, None)
+    except Exception:
+        return list(default)
+    if raw is None:
+        return list(default)
+    if isinstance(raw, (list, tuple)):
+        return [str(x) for x in raw]
+    try:
+        val = json.loads(raw)
+    except (TypeError, ValueError):
+        return list(default)
+    return [str(x) for x in val] if isinstance(val, list) else list(default)
+
+
+def _save_list(key: str, chars: list[str]) -> None:
+    import json
+    try:
+        s = _settings()
+        s.setValue(key, json.dumps(chars, ensure_ascii=False))
+        s.sync()
+    except Exception:
+        pass
+
+
+def favorites() -> list[str]:
+    """Favoriten (Standard DEFAULT_FAVORITES, solange nichts gespeichert ist); unbekannte Zeichen fallen weg."""
+    return clean_symbol_list(_load_list(SETTINGS_FAVORITES, DEFAULT_FAVORITES))
+
+
+def set_favorites(chars) -> list[str]:
+    favs = clean_symbol_list(chars)
+    _save_list(SETTINGS_FAVORITES, favs)
+    return favs
+
+
+def is_favorite(ch: str) -> bool:
+    return catalog_char(ch) in favorites()
+
+
+def add_favorite(ch: str) -> list[str]:
+    c = catalog_char(ch)
+    favs = favorites()
+    if c and c not in favs:
+        favs.append(c)
+        _save_list(SETTINGS_FAVORITES, favs)
+    return favs
+
+
+def remove_favorite(ch: str) -> list[str]:
+    c = catalog_char(ch)
+    favs = [f for f in favorites() if f != c]
+    _save_list(SETTINGS_FAVORITES, favs)
+    return favs
+
+
+def recent() -> list[str]:
+    return clean_symbol_list(_load_list(SETTINGS_RECENT, []), RECENT_MAX)
+
+
+def note_used(ch: str) -> list[str]:
+    """Symbol als zuletzt benutzt merken: nach vorn, ohne Doppelte, höchstens RECENT_MAX."""
+    c = catalog_char(ch)
+    lst = recent()
+    if c:
+        lst = ([c] + [x for x in lst if x != c])[:RECENT_MAX]
+        _save_list(SETTINGS_RECENT, lst)
+    return lst
 
 
 # --------------------------------------------------------------------------- Brother-Clip-Art ersetzen

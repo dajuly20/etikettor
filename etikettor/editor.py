@@ -26,13 +26,14 @@ from PyQt5.QtWidgets import (QAction, QActionGroup, QApplication, QCheckBox, QCo
                              QGraphicsRectItem, QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout,
                              QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMenu,
                              QMessageBox, QPushButton, QRadioButton, QScrollArea, QSizePolicy,
-                             QSplitter, QStackedWidget, QStyle, QTabBar, QToolBar, QToolButton, QVBoxLayout,
-                             QWidget)
+                             QSplitter, QStackedWidget, QStyle, QTabBar, QToolBar, QToolButton, QUndoStack,
+                             QVBoxLayout, QWidget)
 
-from . import barcodedialog, panels, printdialog, symbolpanel, symbols
+from . import barcodedialog, panels, printdialog, symbolpanel, symbols, templatedialog, undo
 from . import i18n
 from .i18n import N_, _
-from .model import (PT_PER_MM, Box, ClipartObject, Font, ImageObject, Label, LineObject, Run, TextObject)
+from .model import (PT_PER_MM, Box, ClipartObject, Font, ImageObject, Label, LineObject, Run, TextObject,
+                    change_tape)
 
 APP_NAME = "etikettor"
 APP_TITLE = "Etikettor"
@@ -558,6 +559,7 @@ class LabelCanvas(QGraphicsView):
     changed = pyqtSignal()           # Modell geändert (Geometrie, Löschen)
     selection_changed = pyqtSignal(object)   # ausgewähltes Modellobjekt oder None
     view_changed = pyqtSignal()      # Zoom/Scrollen (für Lineale und Zoom-Anzeige)
+    interaction_finished = pyqtSignal()   # Maustaste losgelassen: Ende eines Zieh-/Größenschritts (Undo)
 
     BG = QColor(233, 233, 235)
     STRIP = QColor(246, 246, 247)
@@ -586,7 +588,7 @@ class LabelCanvas(QGraphicsView):
         self.zoom_widget = ZoomWidget(self)
 
     # Aufbau ---------------------------------------------------------------
-    def set_label(self, label: Label) -> None:
+    def set_label(self, label: Label, fit: bool = True) -> None:
         self._building = True
         self.label = label
         sc = self.scene()
@@ -602,7 +604,8 @@ class LabelCanvas(QGraphicsView):
             self._add_item(o)
         self._building = False
         self.update_tape()
-        self.fit_zoom()
+        if fit:
+            self.fit_zoom()
 
     def _add_item(self, o) -> ObjectItem:
         it = ObjectItem(o, self)
@@ -678,6 +681,21 @@ class LabelCanvas(QGraphicsView):
         for it in self.items_by_id.values():
             it.setSelected(True)
 
+    def selected_indices(self) -> list[int]:
+        """Positionen der ausgewählten Objekte in label.objects (für Undo)."""
+        if self.label is None:
+            return []
+        ids = {id(i.obj) for i in self.scene().selectedItems() if isinstance(i, ObjectItem)}
+        return [n for n, o in enumerate(self.label.objects) if id(o) in ids]
+
+    def select_indices(self, indices: list[int]) -> None:
+        self.scene().clearSelection()
+        for n in indices:
+            if self.label is not None and 0 <= n < len(self.label.objects):
+                it = self.item_for(self.label.objects[n])
+                if it:
+                    it.setSelected(True)
+
     # Zeichnen -------------------------------------------------------------
     def drawBackground(self, painter: QPainter, rect: QRectF):
         painter.fillRect(rect, self.BG)
@@ -738,6 +756,10 @@ class LabelCanvas(QGraphicsView):
                     it.moveBy(dx, dy)
             return
         super().keyPressEvent(ev)
+
+    def mouseReleaseEvent(self, ev):
+        super().mouseReleaseEvent(ev)
+        self.interaction_finished.emit()
 
     def wheelEvent(self, ev):
         if ev.modifiers() & Qt.ControlModifier:
@@ -1188,7 +1210,9 @@ class LabelSettingsPanel(QWidget):
         self.cut_info.setText(_("Auto cut: on") if PRINT_SETTINGS.get("auto_cut", True) else _("Auto cut: off"))
 
     # Etikett ----------------------------------------------------------------
-    def set_label(self, label: Label) -> None:
+    def set_label(self, label: Label, keep_confirmation: bool = False) -> None:
+        confirmed = keep_confirmation and self.tape_confirmed and self.label is label \
+            and int(self.tape.currentData()) == label.tape_mm
         self.label = label
         self._loading = True
         self.tape.setCurrentIndex(0 if label.tape_mm == 12 else 1)
@@ -1197,7 +1221,7 @@ class LabelSettingsPanel(QWidget):
         self.length.setEnabled(label.length is not None)
         self.margin.setValue(mm(label.margin_along))
         self._loading = False
-        self.set_tape_confirmed(False)
+        self.set_tape_confirmed(confirmed)
         self.refresh_length_info()
 
     def refresh_length_info(self) -> None:
@@ -1222,7 +1246,18 @@ class LabelSettingsPanel(QWidget):
     def _on_label_edit(self, *_):
         if self._loading or self.label is None:
             return
-        self.label.tape_mm = int(self.tape.currentData())
+        tape_mm = int(self.tape.currentData())
+        if tape_mm != self.label.tape_mm:
+            # Bandwechsel: Objekte und Schrift an den neuen Druckbereich anpassen (model.change_tape),
+            # eine feste Länge kann sich dabei ändern -> Feld nachziehen statt es auszulesen
+            change_tape(self.label, tape_mm)
+            self._loading = True
+            if self.label.length is not None:
+                self.length.setValue(mm(self.label.length))
+            self._loading = False
+            self.refresh_length_info()
+            self.label_changed.emit()
+            return
         if self.fixed_len.isChecked():
             self.label.length = round(pt(self.length.value()), 3)
         else:
@@ -1608,7 +1643,12 @@ class MainWindow(QMainWindow):
     def __init__(self, path: Optional[str] = None):
         super().__init__()
         self.path: Optional[str] = None
-        self.dirty = False
+        # Undo/Redo (etikettor/undo.py): jede Änderung wird nachträglich als Schnappschuss-Schritt aufgezeichnet
+        self.undo_stack = QUndoStack(self)
+        self._undo_base: Label = Label()     # Stand nach dem letzten aufgezeichneten Schritt
+        self._undo_seq = 0                   # neue Zusammenfassungs-Gruppe nach Mausloslassen/Auswahlwechsel
+        self._restoring = False
+        self._force_dirty = False
         self.label = Label()
         self.resize(1600, 900)
 
@@ -1652,6 +1692,9 @@ class MainWindow(QMainWindow):
         self._make_toolbar()
         self.canvas.changed.connect(self._on_canvas_changed)
         self.canvas.selection_changed.connect(self.props.show_object)
+        self.canvas.selection_changed.connect(self._new_undo_group)
+        self.canvas.interaction_finished.connect(self._new_undo_group)
+        self.undo_stack.cleanChanged.connect(self._update_title)
         self.panel.object_changed.connect(self._on_object_edited)
         self.panel.delete_requested.connect(self.canvas.delete_selected)
         self.panel.insert_emoji_requested.connect(lambda: self.insert_emoji())
@@ -1701,6 +1744,7 @@ class MainWindow(QMainWindow):
         # Datei
         self.act_start = A(_("Home …"), self.show_start, None, icons.icon("home"), m_file)
         self.act_new = A(_("New …"), self.file_new, QKeySequence.New, st.standardIcon(QStyle.SP_FileIcon), m_file)
+        self.act_from_template = A(_("New from template …"), self.file_new_from_template, "Ctrl+Shift+N", None, m_file)
         self.act_open = A(_("Open …"), self.file_open, QKeySequence.Open,
                           st.standardIcon(QStyle.SP_DialogOpenButton), m_file)
         self.m_recent = m_file.addMenu(_("Recent files"))
@@ -1708,12 +1752,25 @@ class MainWindow(QMainWindow):
         self.act_save = A(_("Save"), self.file_save, QKeySequence.Save,
                           st.standardIcon(QStyle.SP_DialogSaveButton), m_file)
         self.act_save_as = A(_("Save as …"), self.file_save_as, QKeySequence.SaveAs, None, m_file)
+        A(_("Save as template …"), lambda: templatedialog.ask_save_template(self, self.label), None, None, m_file)
         m_file.addSeparator()
         self.act_print = A(_("Print …"), self.file_print, QKeySequence.Print, icons.icon("print"), m_file)
         m_file.addSeparator()
         A(_("Quit"), self.close, QKeySequence.Quit, None, m_file)
 
         # Bearbeiten
+        self.act_undo = A(_("Undo"), self.undo_stack.undo, QKeySequence.Undo, QIcon.fromTheme("edit-undo"), m_edit)
+        self.act_redo = A(_("Redo"), self.undo_stack.redo, None, QIcon.fromTheme("edit-redo"), m_edit)
+        self.act_redo.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])
+        self.act_undo.setEnabled(False)
+        self.act_redo.setEnabled(False)
+        self.undo_stack.canUndoChanged.connect(self.act_undo.setEnabled)
+        self.undo_stack.canRedoChanged.connect(self.act_redo.setEnabled)
+        self.undo_stack.undoTextChanged.connect(
+            lambda t: self.act_undo.setText(_("Undo: {action}").format(action=t) if t else _("Undo")))
+        self.undo_stack.redoTextChanged.connect(
+            lambda t: self.act_redo.setText(_("Redo: {action}").format(action=t) if t else _("Redo")))
+        m_edit.addSeparator()
         A(_("Select all"), self.canvas.select_all, QKeySequence.SelectAll, None, m_edit)
         self.act_delete = A(_("Delete object\tDel"), self.canvas.delete_selected, None,
                             st.standardIcon(QStyle.SP_TrashIcon), m_edit)
@@ -1830,6 +1887,7 @@ class MainWindow(QMainWindow):
         self.btn_start.clicked.connect(self.show_start)
         m = QMenu(self.btn_start)
         m.addAction(self.act_new)
+        m.addAction(self.act_from_template)
         m.addAction(self.act_open)
         m.addMenu(self.m_recent)
         m.addAction(self.act_save)
@@ -1932,11 +1990,14 @@ class MainWindow(QMainWindow):
     def set_label(self, label: Label, path: Optional[str]) -> None:
         self.label = label
         self.path = path
-        self.dirty = False
+        self.undo_stack.clear()
         self.canvas.set_label(label)
         self.etikett.set_label(label)
         self.props.label = label
         self.props.show_object(None)
+        # erst nach dem Aufbau: die Arbeitsfläche rundet Maße beim Anlegen der Objekte
+        self._undo_base = undo.snapshot(label)
+        self.dirty = False
         self._sync_tape_actions()
         self._update_title()
         self.update_preview()
@@ -1948,15 +2009,62 @@ class MainWindow(QMainWindow):
         if self.label.tape_mm != tape_mm:
             self.etikett.tape.setCurrentIndex(0 if tape_mm == 12 else 1)
 
-    def _update_title(self):
+    def _update_title(self, *_args):
         name = os.path.basename(self.path) if self.path else _("Untitled")
         self.setWindowTitle(f"{name}{' *' if self.dirty else ''} – {APP_TITLE}")
 
-    def mark_dirty(self):
-        if not self.dirty:
-            self.dirty = True
-            self._update_title()
+    @property
+    def dirty(self) -> bool:
+        """Geändert seit Öffnen/Speichern: folgt dem „sauberen“ Stand des Undo-Stapels."""
+        return self._force_dirty or not self.undo_stack.isClean()
+
+    @dirty.setter
+    def dirty(self, on: bool) -> None:
+        self._force_dirty = bool(on)
+        if not on:
+            self.undo_stack.setClean()
+        self._update_title()
+
+    def mark_dirty(self, undo_text: Optional[str] = None):
+        """Nach jeder Änderung am Label: als Undo-Schritt aufzeichnen, Titel und Vorschau nachziehen.
+        undo_text: eigene Beschreibung (englischer Quelltext, wird übersetzt) statt der automatisch ermittelten."""
+        self.record_undo(undo_text)
+        self._update_title()
         self.schedule_preview()
+
+    # Undo/Redo --------------------------------------------------------------
+    def _new_undo_group(self, *_args) -> None:
+        self._undo_seq += 1
+
+    def record_undo(self, text: Optional[str] = None) -> None:
+        """Änderung seit dem letzten Schritt als Undo-Schritt auf den Stapel legen (gleichartige Folgeschritte
+        an derselben Auswahl werden zusammengefasst)."""
+        if self._restoring:
+            return
+        after = undo.snapshot(self.label)
+        if after == self._undo_base:
+            return
+        cmd = undo.make_command(self._undo_base, after, self.canvas.selected_indices(), self._undo_seq,
+                                self._restore_snapshot, text)
+        self._undo_base = after
+        self.undo_stack.push(cmd)
+
+    def _restore_snapshot(self, snap: Label, selection: list[int]) -> None:
+        """Undo/Redo: Labelstand übernehmen, Arbeitsfläche neu aufbauen, Auswahl wiederherstellen."""
+        self._restoring = True
+        try:
+            undo.restore_into(self.label, snap)
+            self.canvas.set_label(self.label, fit=False)
+            self.etikett.set_label(self.label, keep_confirmation=True)
+            self.canvas.select_indices(selection)
+            self.props.show_object(self.canvas.selected_object())
+            self._sync_tape_actions()
+            self._undo_base = undo.snapshot(self.label)
+        finally:
+            self._restoring = False
+        self._new_undo_group()
+        self._update_title()
+        self.update_preview()
 
     def schedule_preview(self):
         self._timer.start()
@@ -1992,6 +2100,11 @@ class MainWindow(QMainWindow):
         self.mark_dirty()
 
     def _on_label_edited(self):
+        if self.label.tape_mm != self._undo_base.tape_mm:
+            # Bandwechsel hat Objekte umgelegt (change_tape): alle Objekte und den Eigenschaften-Reiter nachziehen
+            for it in self.canvas.items_by_id.values():
+                it.sync_from_model()
+            self.props.show_object(self.canvas.selected_object())
         self.canvas.update_tape()
         self.canvas.scene().update()
         self._sync_tape_actions()
@@ -2030,6 +2143,13 @@ class MainWindow(QMainWindow):
                 return
             tape_mm = 12 if item.startswith("12") else 24
         self.set_label(new_label(tape_mm), None)
+
+    def file_new_from_template(self):
+        if not self.maybe_save():
+            return
+        dlg = templatedialog.TemplateDialog(self)
+        if dlg.exec_() == QDialog.Accepted and dlg.result_label() is not None:
+            self.set_label(dlg.result_label(), None)
 
     def file_open(self):
         if not self.maybe_save():
@@ -2076,7 +2196,7 @@ class MainWindow(QMainWindow):
             self.canvas.set_label(self.label)
             self.props.show_object(None)
             self.etikett.refresh_length_info()
-            self.mark_dirty()
+            self.mark_dirty(undo.REPLACE_SYMBOLS)
             self.update_preview()
         rest = n_clip - n
         if rest:

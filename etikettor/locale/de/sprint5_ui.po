@@ -1,0 +1,46 @@
+# German translation of Etikettor – strings added in sprint 5 (symbol favorites, text tab, QR error correction).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: etikettor/symbolpanel.py
+msgid "Favorites"
+msgstr "Favoriten"
+
+#: etikettor/symbolpanel.py
+msgid "Recently used"
+msgstr "Zuletzt benutzt"
+
+#: etikettor/symbolpanel.py
+msgid "Add to favorites"
+msgstr "Zu Favoriten hinzufügen"
+
+#: etikettor/symbolpanel.py
+msgid "Remove from favorites"
+msgstr "Aus Favoriten entfernen"
+
+#: etikettor/symbolpanel.py
+msgid "Right-click a symbol to add it to the favorites."
+msgstr "Rechtsklick auf ein Symbol fügt es zu den Favoriten hinzu."
+
+#: etikettor/symbols.py
+msgid "Penguin / Linux"
+msgstr "Pinguin / Linux"
+
+#. Font style names in the style combo of the text tab
+#: etikettor/panels.py
+msgid "Regular"
+msgstr "Normal"
+
+#: etikettor/panels.py
+msgid "Bold Italic"
+msgstr "Fett kursiv"
+
+#: etikettor/barcodedialog.py
+msgid "How much of the code may be damaged. Higher = more modules, i.e. smaller dots."
+msgstr "Wie viel vom Code beschädigt sein darf. Höher = mehr Module, also kleinere Punkte."
