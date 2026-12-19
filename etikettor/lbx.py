@@ -14,16 +14,27 @@ Besonderheiten:
     `76.60000000000001pt`), damit load -> save -> load stabil ist.
   * Bilder liegen als 32-bit-BMP (BI_RGB, unten-nach-oben, 4. Byte = Alpha) im ZIP; im Modell als PNG (RGBA).
 
-UNGEPRÜFT (keine Beispieldatei, Aufbau nach dem Muster der bekannten Objekte geraten):
-  Rahmen  draw:frame   + draw:frameStyle category="SIMPLE"|"ROUND"
-  Form    draw:rect    + draw:rectStyle shape="RECTANGLE"|"ROUNDRECTANGLE" roundnessX/Y
-          draw:ellipse + draw:ellipseStyle
-  Barcode barcode:barcode + barcode:barcodeStyle protocol="QRCODE"|"CODE128" humanReadable
-          (+ barcode:qrcodeStyle bei QR, eccLevel "7%"/"15%"/"25%"/"30%" für L/M/Q/H), Daten in pt:data
-  Linienstärke in pt:pen@widthX (style="SOLID"), Füllung in pt:brush@style="SOLID" (bekannt sind nur "NULL").
-  Gelesen werden diese Elemente nur, wenn sie genau so aussehen; alles andere bleibt roh in raw_objects.
-  Datum/Uhrzeit wird als normaler text:text mit dem aktuellen Datum gespeichert (P-touch hat ein eigenes
-  Datumsobjekt, dessen Format unbekannt ist); das strftime-Format geht beim Speichern verloren.
+Rahmen, Formen, Barcodes, Datum – verified against P-touch Editor 6.13 output (2026-12):
+  Rahmen  draw:frame + draw:frameStyle category="SIMPLE" style="0" stretchCenter="true"
+  Form    draw:rect  + draw:rectStyle shape="RECTANGLE"|"ELLIPSE" roundnessX/Y="0.1pt"
+          (eine Ellipse ist KEIN draw:ellipse, sondern draw:rect mit shape="ELLIPSE")
+  Barcode barcode:barcode + barcode:barcodeStyle protocol="QRCODE"|"CODE128" lengths="48" barWidth
+          humanReadableAlignment="LEFT" checkDigit (Code 128 "true", QR "false"), bei QR zusätzlich
+          barcode:qrcodeStyle model="2" eccLevel="7%"|"15%"|"25%"|"30%" (= L/M/Q/H) cellSize="1.6pt"; Daten in pt:data.
+          P-touch schreibt bei QR humanReadable="true", zeigt aber keinen Klartext.
+  Datum   text:datetime: pt:objectStyle, text:ptFontInfo, text:dateTimeStyle mode="DATE" format="25" atPrint="true"
+          fixedFrame …, text:dateAndTime date="JJJJ-MM-TT" hour minute
+  Linie bei Rahmen/Form/Barcode: pt:pen style="INSIDEFRAME" widthX/widthY; pt:expanded@lock Rahmen/Form/Datum "2",
+  Barcode "0".
+  Attribute, die Etikettor nicht auswertet, werden gelesen (Objekt.lbx_extra) und beim Speichern unverändert
+  zurückgeschrieben.
+UNGEPRÜFT (nicht in den Beispieldateien):
+  abgerundetes Rechteck rectStyle shape="ROUNDRECTANGLE" (Name und roundnessX/Y geraten),
+  abgerundeter Rahmen frameStyle category="ROUND" (Etikettor-eigen; P-touch hat andere Rahmenstile),
+  Füllung pt:brush style="SOLID", Datumsformate außer format="25", Uhrzeit (mode="TIME").
+  Unbekannte Varianten (andere Rahmenstile, Formen, Symbologien) bleiben roh in raw_objects.
+Abwärtskompatibel: Etikettor ≤ 0.4 schrieb Ellipsen als draw:ellipse + draw:ellipseStyle; das wird weiter gelesen.
+Ältere Etikettor-Dateien speicherten Datum/Uhrzeit als normalen text:text; sie laden als normaler Text.
 """
 from __future__ import annotations
 
@@ -186,8 +197,9 @@ def load(path: str | os.PathLike) -> Label:
 
         objects = sheet.find(_q("pt", "objects")) if sheet is not None else None
         if objects is not None:
+            ptouch = not root.get("generator", "").startswith("Etikettor")
             for el in objects:
-                obj = _load_object(el, zf, names)
+                obj = _load_object(el, zf, names, ptouch)
                 if obj is not None:
                     label.objects.append(obj)
                 else:
@@ -213,9 +225,10 @@ def _raw_xml(el: ET.Element) -> str:
     return s.replace(" />", "/>")
 
 
-# pt:expanded@lock: Standardwert je Objektart (Beispiele: Text 0, Bild/Symbol 2). UNGEPRÜFT: Bit 0 (Wert 1)
-# = Objekt gesperrt (Box.locked). Box.lock_raw hält die übrigen Bits, wenn sie vom Standard abweichen.
-_LOCK_DEFAULT = {"image": 2, "clipart": 2}
+# pt:expanded@lock: Standardwert je Objektart (Beispiele: Text/Barcode 0, Bild/Symbol/Rahmen/Form/Datum 2; verified
+# against P-touch Editor 6.13 output (2026-12)). UNGEPRÜFT: Bit 0 (Wert 1) = Objekt gesperrt (Box.locked).
+# Box.lock_raw hält die übrigen Bits, wenn sie vom Standard abweichen.
+_LOCK_DEFAULT = {"image": 2, "clipart": 2, "frame": 2, "shape": 2, "datetime": 2}
 
 
 def _lock_fields(raw: Optional[str], kind: str) -> tuple[bool, Optional[int]]:
@@ -274,9 +287,17 @@ def _load_font(fi: Optional[ET.Element]) -> Font:
     return f
 
 
-def _load_object(el: ET.Element, zf: zipfile.ZipFile, names: set[str]):
+def _attrs(el: Optional[ET.Element]) -> dict[str, str]:
+    """Attribute ohne Namespace in Dateireihenfolge (für Objekt.lbx_extra)."""
+    return {k: v for k, v in el.attrib.items() if not k.startswith("{")} if el is not None else {}
+
+
+def _load_object(el: ET.Element, zf: zipfile.ZipFile, names: set[str], ptouch: bool = False):
+    """ptouch = Datei stammt nicht von Etikettor (pt:document@generator), siehe _load_barcode."""
     if el.tag == _q("text", "text"):
         return _load_text(el)
+    if el.tag == _q("text", "datetime"):
+        return _load_datetime(el)
     if el.tag == _q("image", "image"):
         return _load_image(el, zf, names)
     if el.tag == _q("image", "clipart"):
@@ -301,7 +322,7 @@ def _load_object(el: ET.Element, zf: zipfile.ZipFile, names: set[str]):
     if el.tag in (_q("draw", "frame"), _q("draw", "rect"), _q("draw", "ellipse")):
         return _load_draw(el)
     if el.tag == _q("barcode", "barcode"):
-        return _load_barcode(el)
+        return _load_barcode(el, ptouch)
     return None
 
 
@@ -315,31 +336,39 @@ def _pen_brush(el: ET.Element) -> tuple[float, bool]:
     return lw, filled
 
 
-# UNGEPRÜFT: Element- und Attributnamen geraten (siehe Modulkopf).
+# draw:frameStyle category/style: SIMPLE + style "0" = einfacher Rahmen (verified against P-touch Editor 6.13
+# output (2026-12)). "ROUND" ist Etikettors eigener, UNGEPRÜFTER Wert für den abgerundeten Rahmen.
 _FRAME_CATEGORY = {"SIMPLE": "plain", "ROUND": "rounded"}
-_RECT_SHAPE = {"RECTANGLE": "rect", "ROUNDRECTANGLE": "roundrect"}
+# draw:rectStyle shape: RECTANGLE und ELLIPSE verified against P-touch Editor 6.13 output (2026-12);
+# ROUNDRECTANGLE UNGEPRÜFT (kein Beispiel).
+_RECT_SHAPE = {"RECTANGLE": "rect", "ROUNDRECTANGLE": "roundrect", "ELLIPSE": "ellipse"}
 
 
 def _load_draw(el: ET.Element):
-    box = _load_box(el)
     lw, filled = _pen_brush(el)
     if el.tag == _q("draw", "frame"):
         fs = el.find(_q("draw", "frameStyle"))
-        if fs is None or fs.get("category") not in _FRAME_CATEGORY:
-            return None                    # unbekannter (z. B. Zier-)Rahmen -> roh behalten
-        return FrameObject(box=box, line_width=lw, style=_FRAME_CATEGORY[fs.get("category")])
+        cat = fs.get("category") if fs is not None else None
+        if cat not in _FRAME_CATEGORY or (cat == "SIMPLE" and fs.get("style", "0") != "0"):
+            return None                    # anderer (z. B. Zier-)Rahmen -> roh behalten
+        return FrameObject(box=_load_box(el, "frame"), line_width=lw, style=_FRAME_CATEGORY[cat],
+                           lbx_extra={"frameStyle": _attrs(fs)})
     if el.tag == _q("draw", "rect"):
         rs = el.find(_q("draw", "rectStyle"))
         if rs is None or rs.get("shape") not in _RECT_SHAPE:
             return None
-        return ShapeObject(box=box, shape=_RECT_SHAPE[rs.get("shape")], line_width=lw, filled=filled)
+        return ShapeObject(box=_load_box(el, "shape"), shape=_RECT_SHAPE[rs.get("shape")], line_width=lw,
+                           filled=filled, lbx_extra={"rectStyle": _attrs(rs)})
+    # Etikettor <= 0.4: draw:ellipse + draw:ellipseStyle (geraten, von P-touch nicht erkannt) -> weiter lesen
     if el.find(_q("draw", "ellipseStyle")) is None:
         return None
-    return ShapeObject(box=box, shape="ellipse", line_width=lw, filled=filled)
+    return ShapeObject(box=_load_box(el, "shape"), shape="ellipse", line_width=lw, filled=filled)
 
 
-_BARCODE_PROTOCOL = {"QRCODE": "qr", "CODE128": "code128"}     # UNGEPRÜFT
-# UNGEPRÜFT: barcode:qrcodeStyle eccLevel – Prozentwerte geraten (Restaurationsanteil je Stufe nach QR-Norm)
+# verified against P-touch Editor 6.13 output (2026-12)
+_BARCODE_PROTOCOL = {"QRCODE": "qr", "CODE128": "code128"}
+# barcode:qrcodeStyle@eccLevel in Prozent (L/M/Q/H = 7/15/25/30 %, P-touch-Standard 15 %);
+# verified against P-touch Editor 6.13 output (2026-12)
 _QR_ECC = {"L": "7%", "M": "15%", "Q": "25%", "H": "30%"}
 _QR_ECC_IN = {v: k for k, v in _QR_ECC.items()}
 
@@ -350,14 +379,48 @@ def _load_qr_ecc(el: ET.Element) -> str:
     return v if v in _QR_ECC else _QR_ECC_IN.get(v, "M")       # "15%" oder direkt "M"; unbekannt -> M
 
 
-def _load_barcode(el: ET.Element):
+def _load_barcode(el: ET.Element, ptouch: bool = False):
     bs = el.find(_q("barcode", "barcodeStyle"))
     data = el.find(_q("pt", "data"))
     if bs is None or data is None or bs.get("protocol") not in _BARCODE_PROTOCOL:
         return None                        # andere Symbologie / unbekannter Aufbau -> roh behalten
-    return BarcodeObject(box=_load_box(el), symbology=_BARCODE_PROTOCOL[bs.get("protocol")],
-                         data=data.text or "", show_text=_bool(bs.get("humanReadable"), True),
-                         error_correction=_load_qr_ecc(el))
+    symbology = _BARCODE_PROTOCOL[bs.get("protocol")]
+    show_text = _bool(bs.get("humanReadable"), True)
+    if symbology == "qr" and ptouch:
+        show_text = False                  # P-touch schreibt humanReadable="true", zeigt bei QR aber keinen Klartext
+    ecc = _load_qr_ecc(el)
+    extra = {"barcodeStyle": _attrs(bs)}
+    qs = el.find(_q("barcode", "qrcodeStyle"))
+    if qs is not None:
+        extra["qrcodeStyle"] = _attrs(qs)
+        extra["loaded_ecc"] = ecc
+    return BarcodeObject(box=_load_box(el, "barcode"), symbology=symbology, data=data.text or "",
+                         show_text=show_text, error_correction=ecc, lbx_extra=extra)
+
+
+# text:dateTimeStyle (mode, format) -> strftime. format="25" ist P-touchs Standard „* 28.03.2024“ (Stern =
+# kurzes Datum nach Regionseinstellung, deutsch TT.MM.JJJJ); verified against P-touch Editor 6.13 output (2026-12).
+# Weitere Nummern sind UNGEPRÜFT: sie werden mit dem Ersatzformat angezeigt und unverändert zurückgeschrieben.
+_DT_FORMATS = {("DATE", "25"): "%d.%m.%Y"}
+_DT_CODES = {v: k for k, v in _DT_FORMATS.items()}
+_DT_FALLBACK = {"DATE": "%d.%m.%Y", "TIME": "%H:%M"}
+
+
+def _load_datetime(el: ET.Element) -> Optional[TextObject]:
+    ds = el.find(_q("text", "dateTimeStyle"))
+    if ds is None:
+        return None
+    da = el.find(_q("text", "dateAndTime"))
+    mode = ds.get("mode", "DATE")
+    fmt = _DT_FORMATS.get((mode, ds.get("format", ""))) or _DT_FALLBACK.get(mode, "%d.%m.%Y")
+    obj = TextObject(box=_load_box(el, "datetime"), text="", font=_load_font(el.find(_q("text", "ptFontInfo"))),
+                     control="FREE" if _bool(ds.get("fixedFrame"), True) else "AUTOLEN", datetime_format=fmt,
+                     lbx_extra={"dateTimeStyle": _attrs(ds), "dateAndTime": _attrs(da), "loaded_format": fmt})
+    obj.h_align = ds.get("horizontalAlignment", obj.h_align)
+    obj.v_align = ds.get("verticalAlignment", obj.v_align)
+    obj.char_space = _parse_len(ds.get("charSpace"), 0.0)
+    obj.text = obj.display_text()
+    return obj
 
 
 def _load_text(el: ET.Element) -> TextObject:
@@ -478,18 +541,56 @@ def _object_style(box: Box, name: str, object_id: str, lock: str, pen=None, brus
     return _attr("pt:objectStyle", attrs, inner)
 
 
-def _font_info(f: Font) -> str:
+def _font_info(f: Font, org_size: Optional[float] = None) -> str:
+    """org_size: fontExt@orgSize; Text hat immer 28.8pt, das Datumsobjekt die Schriftgröße selbst."""
     lf = [("name", f.name), ("width", "0"), ("italic", _b(f.italic)), ("weight", "700" if f.bold else "400"),
           ("charSet", "0"), ("pitchAndFamily", "34")]
     fx = [("effect", "NOEFFECT"), ("underline", "1" if f.underline else "0"),
-          ("strikeout", "1" if f.strikeout else "0"), ("size", fmt_len(f.size)), ("orgSize", "28.8pt"),
+          ("strikeout", "1" if f.strikeout else "0"), ("size", fmt_len(f.size)),
+          ("orgSize", fmt_len(org_size) if org_size is not None else "28.8pt"),
           ("textColor", "#000000"), ("textPrintColorNumber", "1")]
     return _attr("text:ptFontInfo", [], _attr("text:logFont", lf) + _attr("text:fontExt", fx))
 
 
+def _merge(defaults: list[tuple[str, str]], raw: Optional[dict], set_: dict[str, str]) -> list[tuple[str, str]]:
+    """Attributliste: Standardwerte (Reihenfolge wie P-touch), darüber gelesene Rohwerte, darüber Modellwerte."""
+    out = dict(defaults)
+    out.update(raw or {})
+    out.update(set_)
+    return list(out.items())
+
+
+def _datetime_xml(o: TextObject, name: str, oid: str) -> Optional[str]:
+    """P-touch-Datumsobjekt text:datetime; None, wenn das strftime-Format keine P-touch-Nummer hat."""
+    raw_ds = o.lbx_extra.get("dateTimeStyle") or {}
+    if raw_ds and o.datetime_format == o.lbx_extra.get("loaded_format"):
+        mode, code = raw_ds.get("mode", "DATE"), raw_ds.get("format", "25")     # unverändert: Nummer behalten
+    elif o.datetime_format in _DT_CODES:
+        mode, code = _DT_CODES[o.datetime_format]
+    else:
+        return None
+    font = o.runs[0].font if o.runs else o.font
+    now = datetime.now()
+    ds = _merge([("mode", "DATE"), ("format", "25"), ("horizontalAlignment", "CENTER"),
+                 ("verticalAlignment", "CENTER"), ("fixedFrame", "true"), ("aspectNormal", "true"),
+                 ("charSpace", "0"), ("orgSize", fmt_len(font.size)), ("atPrint", "true"), ("vertical", "false"),
+                 ("addtion", "true"), ("units", "DAYS"), ("addPeriod", "0"), ("halfWidthDigits", "false")],
+                raw_ds, {"mode": mode, "format": code, "horizontalAlignment": o.h_align,
+                         "verticalAlignment": o.v_align, "fixedFrame": _b(o.control != "AUTOLEN"),
+                         "charSpace": _num(o.char_space)})
+    da = _merge([("date", now.strftime("%Y-%m-%d")), ("hour", str(now.hour)), ("minute", str(now.minute)),
+                 ("additionSourceType", "0"), ("additionMergeFieldName", "")],
+                o.lbx_extra.get("dateAndTime"), {})
+    return _attr("text:datetime", [], _object_style(o.box, name, oid, _lock_value(o.box, "datetime"))
+                 + _font_info(font, font.size) + _attr("text:dateTimeStyle", ds) + _attr("text:dateAndTime", da))
+
+
 def _text_xml(o: TextObject, name: str, oid: str) -> str:
     if o.datetime_format:
-        # Datum/Uhrzeit: als normaler Text mit dem aktuellen Datum (UNGEPRÜFT: P-touch-eigenes Datumsobjekt)
+        xml = _datetime_xml(o, name, oid)
+        if xml is not None:
+            return xml
+        # Format ohne P-touch-Gegenstück: als normaler Text mit dem aktuellen Datum
         o = dataclasses.replace(o, text=o.display_text(), font=o.runs[0].font if o.runs else o.font, runs=[],
                                 datetime_format=None)
     parts = [
@@ -558,45 +659,58 @@ def _line_xml(o: LineObject, name: str, oid: str) -> str:
     return _attr("draw:poly", [], _object_style(o.box, name, oid, _lock_value(o.box, "line"), pen=pen) + style)
 
 
-def _solid_pen(width: float) -> list[tuple[str, str]]:
-    # UNGEPRÜFT: pen style="SOLID" (in den Beispielen nur "NULL")
-    return [("style", "SOLID"), ("widthX", fmt_len(width)), ("widthY", fmt_len(width)),
+def _frame_pen(width: float) -> list[tuple[str, str]]:
+    # Rahmen/Form/Barcode: style="INSIDEFRAME" (verified against P-touch Editor 6.13 output (2026-12))
+    return [("style", "INSIDEFRAME"), ("widthX", fmt_len(width)), ("widthY", fmt_len(width)),
             ("color", "#000000"), ("printColorNumber", "1")]
 
 
 def _frame_xml(o: FrameObject, name: str, oid: str) -> str:
-    # UNGEPRÜFT: draw:frame / draw:frameStyle category stretchCenter geraten
+    # verified against P-touch Editor 6.13 output (2026-12) für "plain"; "rounded" (category ROUND) UNGEPRÜFT
     cat = {v: k for k, v in _FRAME_CATEGORY.items()}.get(o.style, "SIMPLE")
-    style = _attr("draw:frameStyle", [("category", cat), ("style", "0"), ("stretchCenter", "true")])
-    return _attr("draw:frame", [], _object_style(o.box, name, oid, _lock_value(o.box, "frame"), pen=_solid_pen(o.line_width)) + style)
+    raw = o.lbx_extra.get("frameStyle") if (o.lbx_extra.get("frameStyle") or {}).get("category") == cat else None
+    style = _attr("draw:frameStyle", _merge([("category", cat), ("style", "0"), ("stretchCenter", "true")], raw,
+                                            {"category": cat}))
+    return _attr("draw:frame", [], _object_style(o.box, name, oid, _lock_value(o.box, "frame"),
+                                                 pen=_frame_pen(o.line_width)) + style)
 
 
 def _shape_xml(o: ShapeObject, name: str, oid: str) -> str:
-    # UNGEPRÜFT: draw:rect/rectStyle (shape, roundnessX/Y) und draw:ellipse/ellipseStyle geraten
+    # draw:rect + rectStyle shape RECTANGLE/ELLIPSE, roundness 0.1pt: verified against P-touch Editor 6.13
+    # output (2026-12). ROUNDRECTANGLE und Füllung (brush style="SOLID") UNGEPRÜFT.
     brush = [("style", "SOLID" if o.filled else "NULL"), ("color", "#000000"), ("printColorNumber", "1"),
              ("id", "0")]
-    ostyle = _object_style(o.box, name, oid, _lock_value(o.box, "shape"), pen=_solid_pen(o.line_width),
+    ostyle = _object_style(o.box, name, oid, _lock_value(o.box, "shape"), pen=_frame_pen(o.line_width),
                            brush=brush)
-    if o.shape == "ellipse":
-        return _attr("draw:ellipse", [], ostyle + _attr("draw:ellipseStyle", []))
-    shape = "ROUNDRECTANGLE" if o.shape == "roundrect" else "RECTANGLE"
-    r = fmt_len(min(o.box.width, o.box.height) * 0.25) if o.shape == "roundrect" else "0pt"
-    return _attr("draw:rect", [], ostyle + _attr("draw:rectStyle", [("shape", shape), ("roundnessX", r),
-                                                                    ("roundnessY", r)]))
+    shape = {v: k for k, v in _RECT_SHAPE.items()}.get(o.shape, "RECTANGLE")
+    r = fmt_len(min(o.box.width, o.box.height) * 0.25) if o.shape == "roundrect" else "0.1pt"
+    raw = o.lbx_extra.get("rectStyle") if (o.lbx_extra.get("rectStyle") or {}).get("shape") == shape else None
+    return _attr("draw:rect", [], ostyle + _attr("draw:rectStyle", _merge(
+        [("shape", shape), ("roundnessX", r), ("roundnessY", r)], raw, {"shape": shape})))
 
 
 def _barcode_xml(o: BarcodeObject, name: str, oid: str) -> str:
-    # UNGEPRÜFT: barcode:barcodeStyle-/qrcodeStyle-Attribute geraten
+    # verified against P-touch Editor 6.13 output (2026-12): Attributreihenfolge und Standardwerte wie P-touch
     proto = {v: k for k, v in _BARCODE_PROTOCOL.items()}.get(o.symbology, "QRCODE")
-    style = _attr("barcode:barcodeStyle", [
-        ("protocol", proto), ("lengths", "0"), ("zeroFill", "false"), ("barWidth", "0.8pt"), ("barRatio", "1:3"),
-        ("humanReadable", _b(o.show_text)), ("humanReadableAlignment", "CENTER"), ("checkDigit", "true"),
-        ("autoLengths", "true"), ("margin", "true"), ("sameLengthBar", "false"), ("bearerBar", "false")])
-    if o.symbology == "qr":
+    qr = o.symbology == "qr"
+    raw = o.lbx_extra.get("barcodeStyle") or {}
+    if raw.get("protocol") != proto:      # Symbologie im Editor geändert: alte Rohwerte passen nicht mehr
+        raw = {}
+    style = _attr("barcode:barcodeStyle", _merge([
+        ("protocol", proto), ("lengths", "48"), ("zeroFill", "false"), ("barWidth", "1.2pt" if qr else "0.8pt"),
+        ("barRatio", "1:3"), ("humanReadable", "true"), ("humanReadableAlignment", "LEFT"),
+        ("checkDigit", "false" if qr else "true"), ("autoLengths", "true"), ("margin", "true"),
+        ("sameLengthBar", "false"), ("bearerBar", "false")], raw, {"humanReadable": _b(o.show_text)}))
+    if qr:
+        raw_q = o.lbx_extra.get("qrcodeStyle") if raw else None
         ecc = _QR_ECC.get(o.error_correction, "15%")
-        style += _attr("barcode:qrcodeStyle", [("model", "2"), ("eccLevel", ecc), ("cellSize", "1.2pt"),
-                                               ("mbcs", "auto"), ("joint", "1"), ("version", "auto")])
-    return _attr("barcode:barcode", [], _object_style(o.box, name, oid, _lock_value(o.box, "barcode")) + style
+        if raw_q and o.error_correction == o.lbx_extra.get("loaded_ecc") and raw_q.get("eccLevel"):
+            ecc = raw_q["eccLevel"]       # unverändert (auch unbekannte Werte) zurückschreiben
+        style += _attr("barcode:qrcodeStyle", _merge(
+            [("model", "2"), ("eccLevel", ecc), ("cellSize", "1.6pt"), ("mbcs", "auto"), ("joint", "1"),
+             ("version", "auto")], raw_q, {"eccLevel": ecc}))
+    return _attr("barcode:barcode", [], _object_style(o.box, name, oid, _lock_value(o.box, "barcode"),
+                                                      pen=_frame_pen(0.5)) + style
                  + f"<pt:data>{_text_escape(o.data)}</pt:data>")
 
 

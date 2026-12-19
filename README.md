@@ -231,7 +231,8 @@ pt:document  version="1.11" generator="P-touch Editor 6.13.0.0 Windows"
       ├─ style:paper      tape, length, margins, printer
       ├─ style:cutLine
       ├─ style:backGround printable area (x, y, width, height)
-      └─ pt:objects       text:text | image:image | image:clipart | draw:poly | cable:cable …
+      └─ pt:objects       text:text | text:datetime | image:image | image:clipart | draw:frame | draw:rect
+                          | draw:poly | barcode:barcode | cable:cable …
 ```
 
 Namespaces: `http://schemas.brother.info/ptouch/2007/lbx/<name>` with `main` (prefix `pt`), `style`, `text`,
@@ -267,7 +268,7 @@ is read), origin at the top left of the label including the margin. `angle` is 0
 (`objectName` such as `Text1`, `Symbol3`, `Image6`; `objectID`; `lock`). Templates address objects by `objectName`.
 
 - `pt:expanded@objectID` is a 5-digit hex number (from editor 6.13 / document version 1.11; older files use 1.10).
-- Images and symbols have `lock="2"`, texts `lock="0"`.
+- Images, symbols, frames, shapes and date objects have `lock="2"`, texts and barcodes `lock="0"`.
 
 ### text:text
 
@@ -307,7 +308,33 @@ equivalent symbol from its own library (Noto Emoji) or an image.
 - `draw:poly` with `draw:polyStyle shape="LINE"`, `arrowBegin/End` and `draw:polyLinePoints`: lines.
 - `cable:cable` with `cable:cableStyle cableType=…` and `table:cells`: cable wizard labels (flag, wrap, patch panel).
   Kept unchanged when saving.
-- `barcode:*`, `database:*`: namespaces present; Etikettor writes QR and Code 128 barcodes (see limitations).
+- `database:*`: namespace present, not used.
+
+### Frames, shapes, barcodes, date/time
+
+Verified against files saved by P-touch Editor 6.13 (2026-12). Frames, shapes and barcodes have
+`pt:pen style="INSIDEFRAME" widthX/widthY` (line width) inside `pt:objectStyle`.
+
+| Object | Element | Style element |
+|---|---|---|
+| frame (simple) | `draw:frame` | `draw:frameStyle category="SIMPLE" style="0" stretchCenter="true"` |
+| rectangle | `draw:rect` | `draw:rectStyle shape="RECTANGLE" roundnessX="0.1pt" roundnessY="0.1pt"` |
+| ellipse | `draw:rect` (not `draw:ellipse`) | `draw:rectStyle shape="ELLIPSE" roundnessX="0.1pt" roundnessY="0.1pt"` |
+| QR code | `barcode:barcode` + `pt:data` | `barcode:barcodeStyle protocol="QRCODE" lengths="48" barWidth="1.2pt" humanReadable="true" humanReadableAlignment="LEFT" checkDigit="false" …` + `barcode:qrcodeStyle model="2" eccLevel="15%" cellSize="1.6pt" mbcs="auto" joint="1" version="auto"` |
+| Code 128 | `barcode:barcode` + `pt:data` | `barcode:barcodeStyle protocol="CODE128" … barWidth="0.8pt" checkDigit="true"` |
+| date | `text:datetime` with `text:ptFontInfo` | `text:dateTimeStyle mode="DATE" format="25" atPrint="true" fixedFrame horizontalAlignment verticalAlignment …` + `text:dateAndTime date="YYYY-MM-DD" hour minute` |
+
+- QR error correction `eccLevel` is a percentage: `7%` = L, `15%` = M (default), `25%` = Q, `30%` = H.
+- P-touch writes `humanReadable="true"` for QR codes but shows no text under them; Etikettor ignores it when reading
+  P-touch files.
+- `format="25"` is P-touch's default date format "* 28.03.2024" (the star means: short date from the regional
+  settings, `dd.mm.yyyy` in German); Etikettor maps it to `%d.%m.%Y`. Other format numbers are shown as
+  `dd.mm.yyyy` and written back unchanged. `atPrint="true"`: the date of printing is used.
+- Attributes Etikettor does not interpret are kept and written back unchanged.
+- **Not verified** (no sample yet): rounded rectangle (`shape="ROUNDRECTANGLE"`), Etikettor's rounded frame
+  (`category="ROUND"`), filled shapes (`pt:brush style="SOLID"`), other date formats and time objects
+  (`mode="TIME"`). Other frame styles, shapes and symbologies are kept unchanged as raw XML.
+- Etikettor 0.4 and older wrote ellipses as `draw:ellipse` and dates as plain text; such files still open.
 
 ### prop.xml
 
@@ -320,8 +347,9 @@ equivalent symbol from its own library (Noto Emoji) or an image.
   (buttons exist, "coming in a later version").
 - Brother clip-art symbols cannot be drawn (the font belongs to Brother); they appear as a "?" placeholder unless
   replaced.
-- The XML for frames, shapes and barcodes was modelled on the known objects; ellipses are not recognised by Brother's
-  software yet and Code 128 bar widths differ slightly.
+- Frames, rectangles, ellipses, QR codes, Code 128 and dates follow files saved by P-touch Editor 6.13; rounded
+  rectangles, the rounded frame and filled shapes are still unverified, and Code 128 bar widths differ slightly.
+  Barcode text is centred (P-touch: left-aligned).
 - Lines (`draw:poly`) and rotated objects were built without a real example file.
 - Emoji inside text are not shown by Brother's software; with automatic length Etikettor's labels come out
   2–3 mm shorter than P-touch Editor's.

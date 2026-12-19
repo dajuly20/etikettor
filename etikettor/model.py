@@ -75,9 +75,11 @@ class TextObject:
     line_space: float = 0.0
     kind: Literal["text"] = "text"
     # Datum/Uhrzeit: strftime-Format (z. B. "%d.%m.%Y"). Gesetzt = `text` wird beim Zeichnen/Drucken durch das
-    # aktuelle Datum ersetzt (display_text). In .lbx landet nur der Text (P-touch hat ein eigenes Datumsobjekt,
-    # dessen Format wir nicht kennen -> ungeprüft); nach dem Laden ist es wieder normaler Text.
+    # aktuelle Datum ersetzt (display_text). In .lbx als P-touch-Datumsobjekt `text:datetime`
+    # (text:dateTimeStyle@format = P-touch-Formatnummer, siehe lbx._DT_FORMATS).
     datetime_format: Optional[str] = None
+    # Roh übernommene .lbx-Attribute (z. B. dateTimeStyle), damit unbekannte Werte beim Speichern erhalten bleiben
+    lbx_extra: dict = field(default_factory=dict, compare=False, repr=False)
 
     def runs_or_default(self) -> list[Run]:
         return self.runs or [Run(len(self.text), self.font)]
@@ -127,6 +129,8 @@ class FrameObject:
     line_width: float = 1.0     # pt
     style: Literal["plain", "rounded"] = "plain"
     kind: Literal["frame"] = "frame"
+    # Roh übernommene .lbx-Stilattribute (lbx.py), damit unbekannte Werte beim Speichern erhalten bleiben
+    lbx_extra: dict = field(default_factory=dict, compare=False, repr=False)
 
 
 @dataclass
@@ -137,6 +141,8 @@ class ShapeObject:
     line_width: float = 1.0     # pt
     filled: bool = False
     kind: Literal["shape"] = "shape"
+    # Roh übernommene .lbx-Stilattribute (lbx.py), damit unbekannte Werte beim Speichern erhalten bleiben
+    lbx_extra: dict = field(default_factory=dict, compare=False, repr=False)
 
 
 @dataclass
@@ -148,6 +154,8 @@ class BarcodeObject:
     show_text: bool = True      # Klartext unter dem Strichcode
     error_correction: Literal["L", "M", "Q", "H"] = "M"   # QR-Fehlerkorrektur (bei Code 128 ohne Bedeutung)
     kind: Literal["barcode"] = "barcode"
+    # Roh übernommene .lbx-Stilattribute (lbx.py), damit unbekannte Werte beim Speichern erhalten bleiben
+    lbx_extra: dict = field(default_factory=dict, compare=False, repr=False)
 
 
 LabelObject = Union[TextObject, ImageObject, ClipartObject, LineObject, FrameObject, ShapeObject, BarcodeObject]

@@ -265,7 +265,9 @@ class LbxObjectsTest(unittest.TestCase):
                 with zipfile.ZipFile(p) as zf:
                     xml = zf.read("label.xml").decode()
                 ET.fromstring(xml)
-                for tag in ("<draw:frame>", "<draw:rect>", "<draw:ellipse>", "<barcode:barcode>",
+                # Ellipse wie P-touch als draw:rect shape="ELLIPSE", Datum als text:datetime
+                self.assertNotIn("<draw:ellipse>", xml)
+                for tag in ("<draw:frame>", "<draw:rect>", 'shape="ELLIPSE"', "<barcode:barcode>", "<text:datetime>",
                             'protocol="QRCODE"', 'protocol="CODE128"', 'category="ROUND"',
                             'shape="ROUNDRECTANGLE"'):
                     self.assertIn(tag, xml)
@@ -274,10 +276,12 @@ class LbxObjectsTest(unittest.TestCase):
                 self.assertEqual([o.kind for o in b.objects], [o.kind for o in a.objects])
                 for oa, ob in zip(a.objects, b.objects):
                     if isinstance(oa, TextObject) and oa.datetime_format:
-                        # Datum: als normaler Text mit dem Datum vom Speichern (Format geht verloren)
-                        self.assertIsNone(ob.datetime_format)
+                        # Datum: P-touch-Datumsobjekt, Format bleibt erhalten
+                        self.assertEqual(ob.datetime_format, oa.datetime_format)
                         self.assertEqual(ob.text, oa.display_text())
                         self.assertEqual(ob.box, oa.box)
+                        self.assertEqual(ob.font, oa.font)
+                        self.assertEqual(ob.control, oa.control)
                     else:
                         self.assertEqual(oa, ob)
                 lbx.save(b, p)
