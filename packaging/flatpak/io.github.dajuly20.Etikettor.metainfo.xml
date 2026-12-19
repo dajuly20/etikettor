@@ -3,7 +3,7 @@
 <component type="desktop-application">
   <id>io.github.dajuly20.Etikettor</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-3.0-or-later</project_license>
+  <project_license>GPL-3.0-or-later AND OFL-1.1</project_license>
 
   <name>Etikettor</name>
   <summary>Label editor for P-touch printers</summary>
@@ -15,11 +15,11 @@
 
   <description>
     <p>
-      Etikettor is a label editor for P-touch tape label printers. It opens and saves .lbx label files,
+      Etikettor is a label editor for Brother P-touch tape label printers. It opens and saves .lbx label files,
       shows an exact 180 dpi print preview and prints through CUPS with the free printer-driver-ptouch.
     </p>
     <p xml:lang="de">
-      Etikettor ist ein Etiketten-Editor für P-touch-Bandetikettendrucker. Er öffnet und speichert
+      Etikettor ist ein Etiketten-Editor für Brother-P-touch-Bandetikettendrucker. Er öffnet und speichert
       .lbx-Etikettendateien, zeigt eine exakte Druckvorschau mit 180 dpi und druckt über CUPS mit dem
       freien printer-driver-ptouch.
     </p>
@@ -48,11 +48,12 @@
       Die Abfrage des eingelegten Bands braucht Zugriff auf USB-Geräte, den das Flatpak standardmäßig nicht hat.
     </p>
     <p>
-      This project is not affiliated with Brother Industries. P-touch is a trademark of its owner and is used here
-      only to describe compatibility.
+      Etikettor is an independent project. It is not affiliated with, sponsored or endorsed by Brother Industries, Ltd.
+      Brother and P-touch are trademarks of Brother Industries, Ltd. and are used here only to describe compatibility.
     </p>
     <p xml:lang="de">
-      Dieses Projekt steht in keiner Verbindung zu Brother Industries. P-touch ist eine Marke ihres Inhabers und wird
+      Etikettor ist ein unabhängiges Projekt. Es steht in keiner Verbindung zu Brother Industries, Ltd. und wird von
+      Brother weder gesponsert noch unterstützt. Brother und P-touch sind Marken der Brother Industries, Ltd. und werden
       hier nur zur Beschreibung der Kompatibilität genannt.
     </p>
   </description>

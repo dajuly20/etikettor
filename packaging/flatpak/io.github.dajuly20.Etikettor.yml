@@ -54,6 +54,8 @@ modules:
       - make -C cups
       - make -C systemv lp lpstat
       - install -Dm755 -t ${FLATPAK_DEST}/bin systemv/lp systemv/lpstat
+      # Apache-2.0 §4(d): ship licence and NOTICE of the CUPS client tools
+      - install -Dm644 -t ${FLATPAK_DEST}/share/licenses/${FLATPAK_ID}/cups-client LICENSE NOTICE
     sources:
       - type: git
         url: https://github.com/OpenPrinting/cups.git

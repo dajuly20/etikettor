@@ -4,6 +4,9 @@
 by Brother's P-touch Editor, shows an exact 180 dpi print preview and prints through CUPS with the free
 `printer-driver-ptouch`.
 
+*Etikettor is an independent project, not affiliated with, sponsored or endorsed by Brother Industries, Ltd.
+Brother and P-touch are trademarks of Brother Industries, Ltd., used here only to describe compatibility.*
+
 ![Etikettor main window with a 24 mm QR-code label](https://raw.githubusercontent.com/dajuly20/etikettor/main/docs/screenshot.png)
 
 The user interface is available in English and German (more languages welcome, see *Translations*). The window uses a classic
@@ -190,6 +193,8 @@ The MCP section also shows the command to register the server with Claude Code.
 `etikettor/mcp_server.py` lets AI assistants that speak the Model Context Protocol (Claude Code, Claude Desktop, …)
 create and preview labels, and print them if you allow it. It uses the official MCP Python SDK, an optional
 dependency: `pip install "etikettor[mcp]"` (or `pip install mcp`). Start (stdio): `python3 -m etikettor.mcp_server`.
+Note: what the server returns (label texts, preview images, printer status) is sent to the AI assistant and thus to
+its provider; don't put confidential data on labels you create this way.
 
 ```bash
 claude mcp add etikettor -- python3 -m etikettor.mcp_server
@@ -508,6 +513,6 @@ Text, Symbole (eigene Emoji-Bibliothek), Bilder, QR-Codes, Code 128, Rahmen, For
 unterstützt, dazu Vorlagen, Rückgängig/Wiederholen und Bandwechsel mit Neu-Layout. Vor jedem Druck muss die eingelegte Bandbreite bestätigt werden. Getestet mit dem PT-P700 und 12-mm-Band.
 Die Oberfläche gibt es auf Deutsch und Englisch. Installation: `pipx install etikettor` (dazu `sudo apt install cups printer-driver-ptouch`), Startmenü-Eintrag mit
 `etikettor --install-desktop`. Aus dem Quellordner: `python3 etikettor.py [datei.lbx]`, Startmenü-Eintrag mit `bash install.sh`.
-Die Oberfläche gibt es auf Deutsch und Englisch. Start: `python3 etikettor.py [datei.lbx]`, Startmenü-Eintrag mit `bash install.sh`.
+Aus dem Quellordner: `python3 etikettor.py [datei.lbx]`, Startmenü-Eintrag mit `bash install.sh`.
 Kommandozeile (`python3 -m etikettor new|template|preview|info|print|status|symbols|config`) und ein MCP-Server für KI-Assistenten (`python3 -m etikettor.mcp_server`, Drucken nur mit *Bearbeiten → Einstellungen → Drucken über MCP erlauben*) sind enthalten.
 Lizenz: GPL-3.0-or-later.
