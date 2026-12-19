@@ -37,6 +37,13 @@
 - Font style names (Regular, Bold, Italic, Bold Italic) are translated.
 - QR codes: error correction level L/M/Q/H (default M) in the barcode tab; used for printing and saved in the
   `.lbx` file (`eccLevel`, attribute values not yet verified against P-touch Editor).
+- Batch printing from CSV (“Seriendruck”): *File → Batch print from CSV …* (also in the *Database* menu) fills the
+  current label once per CSV row (header = object names, text or barcode/QR data, optional `copies` column),
+  with row check boxes, column mapping with warnings, per-row preview and printing through the normal print dialog
+  (tape confirmation, dry run; one CUPS job per row). Core in `etikettor/batch.py`, dialog in `batchdialog.py`.
+- Command line: `python3 -m etikettor --batch TEMPLATE.lbx DATA.csv --preview OUTDIR` writes one PNG per row;
+  `--print [--queue Q] [--dry-run]` prints, real printing only with `--tape 12|24` matching the template.
+  `--help` describes both modes. Example data: `samples/batch-qr-links.csv`.
 
 ## 0.4.0 – 2026-12-15 – translations
 
