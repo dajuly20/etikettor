@@ -28,8 +28,8 @@ EOF
 
 cd "$HERE"
 if [[ "${1:-}" == "--lint" ]]; then
-    "${BUILDER[@]}" --command=flatpak-builder-lint manifest "$APP.yml" || true
-    [[ -d repo ]] && "${BUILDER[@]}" --command=flatpak-builder-lint repo repo || true
+    flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest "$APP.yml" || true
+    [[ -d repo ]] && flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo || true
     exit 0
 fi
 "${BUILDER[@]}" --user --install --force-clean --repo=repo build "$LOCAL"
