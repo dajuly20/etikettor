@@ -1,5 +1,13 @@
 # Etikettor as a Flatpak
 
+> **Not on Flathub.** Flathub's [Generative AI policy](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy)
+> (checked 2026-12-19) does not allow AI-generated or AI-assisted manifests and does not allow AI tools to open or
+> automate submission pull requests; AI-generated application code must be disclosed and is up to the reviewers.
+> This manifest and much of Etikettor were written with AI assistance, so Etikettor is **not** submitted to Flathub.
+> Instead every GitHub release carries a single-file bundle, built from this manifest:
+> `flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo repo etikettor-<version>.flatpak io.github.dajuly20.Etikettor`.
+> The sections on Flathub submission below are kept for reference only.
+
 Files in this folder:
 
 | File | Purpose |
