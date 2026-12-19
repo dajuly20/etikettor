@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Etikettor\n"
 "Report-Msgid-Bugs-To: https://github.com/dajuly20/etikettor/issues\n"
-"POT-Creation-Date: 2026-12-19 20:03+0100\n"
+"POT-Creation-Date: 2026-12-19 20:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1306,12 +1306,12 @@ msgstr ""
 msgid "Unknown barcode type {kind!r} (qr, code128)"
 msgstr ""
 
-#: etikettor/lbx.py:457
+#: etikettor/lbx.py:520
 #, python-brace-format
 msgid "Tape {mm} mm not supported (only {tapes})"
 msgstr ""
 
-#: etikettor/lbx.py:669
+#: etikettor/lbx.py:783
 #, python-brace-format
 msgid "Unknown object type: {name}"
 msgstr ""
