@@ -29,7 +29,7 @@ from PyQt5.QtWidgets import (QAction, QActionGroup, QApplication, QCheckBox, QCo
                              QSplitter, QStackedWidget, QStyle, QTabBar, QToolBar, QToolButton, QVBoxLayout,
                              QWidget)
 
-from . import barcodedialog, panels, printdialog, symbolpanel, symbols
+from . import barcodedialog, panels, printdialog, symbolpanel, symbols, templatedialog
 from . import i18n
 from .i18n import N_, _
 from .model import (PT_PER_MM, Box, ClipartObject, Font, ImageObject, Label, LineObject, Run, TextObject)
@@ -1701,6 +1701,7 @@ class MainWindow(QMainWindow):
         # Datei
         self.act_start = A(_("Home …"), self.show_start, None, icons.icon("home"), m_file)
         self.act_new = A(_("New …"), self.file_new, QKeySequence.New, st.standardIcon(QStyle.SP_FileIcon), m_file)
+        self.act_from_template = A(_("New from template …"), self.file_new_from_template, "Ctrl+Shift+N", None, m_file)
         self.act_open = A(_("Open …"), self.file_open, QKeySequence.Open,
                           st.standardIcon(QStyle.SP_DialogOpenButton), m_file)
         self.m_recent = m_file.addMenu(_("Recent files"))
@@ -1708,6 +1709,7 @@ class MainWindow(QMainWindow):
         self.act_save = A(_("Save"), self.file_save, QKeySequence.Save,
                           st.standardIcon(QStyle.SP_DialogSaveButton), m_file)
         self.act_save_as = A(_("Save as …"), self.file_save_as, QKeySequence.SaveAs, None, m_file)
+        A(_("Save as template …"), lambda: templatedialog.ask_save_template(self, self.label), None, None, m_file)
         m_file.addSeparator()
         self.act_print = A(_("Print …"), self.file_print, QKeySequence.Print, icons.icon("print"), m_file)
         m_file.addSeparator()
@@ -1830,6 +1832,7 @@ class MainWindow(QMainWindow):
         self.btn_start.clicked.connect(self.show_start)
         m = QMenu(self.btn_start)
         m.addAction(self.act_new)
+        m.addAction(self.act_from_template)
         m.addAction(self.act_open)
         m.addMenu(self.m_recent)
         m.addAction(self.act_save)
@@ -2030,6 +2033,13 @@ class MainWindow(QMainWindow):
                 return
             tape_mm = 12 if item.startswith("12") else 24
         self.set_label(new_label(tape_mm), None)
+
+    def file_new_from_template(self):
+        if not self.maybe_save():
+            return
+        dlg = templatedialog.TemplateDialog(self)
+        if dlg.exec_() == QDialog.Accepted and dlg.result_label() is not None:
+            self.set_label(dlg.result_label(), None)
 
     def file_open(self):
         if not self.maybe_save():

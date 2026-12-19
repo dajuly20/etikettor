@@ -1,0 +1,103 @@
+# German translation of Etikettor (templates: "New from template" dialog and built-in templates).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "New from template …"
+msgstr "Neu aus Vorlage …"
+
+msgid "Save as template …"
+msgstr "Als Vorlage speichern …"
+
+msgid "New from template"
+msgstr "Neu aus Vorlage"
+
+msgid "Save as template"
+msgstr "Als Vorlage speichern"
+
+msgid "Template name:"
+msgstr "Name der Vorlage:"
+
+msgid "A template named “{name}” already exists. Replace it?"
+msgstr "Eine Vorlage „{name}“ gibt es schon. Ersetzen?"
+
+msgid "built-in"
+msgstr "mitgeliefert"
+
+msgid "my template"
+msgstr "eigene Vorlage"
+
+msgid "{n} mm · {kind}"
+msgstr "{n} mm · {kind}"
+
+msgid "Preview:"
+msgstr "Vorschau:"
+
+msgid "Your own templates (File → Save as template …) are stored in:"
+msgstr "Eigene Vorlagen (Datei → Als Vorlage speichern …) liegen in:"
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "No templates found."
+msgstr "Keine Vorlagen gefunden."
+
+msgid "This template has no fields."
+msgstr "Diese Vorlage hat keine Felder."
+
+msgid "Cable"
+msgstr "Kabel"
+
+msgid "Cable or plug name with a plug symbol"
+msgstr "Kabel- oder Steckername mit Stecker-Symbol"
+
+msgid "Host / IP"
+msgstr "Host / IP"
+
+msgid "Two lines: host name and IP address"
+msgstr "Zwei Zeilen: Hostname und IP-Adresse"
+
+msgid "Host name"
+msgstr "Hostname"
+
+msgid "IP address"
+msgstr "IP-Adresse"
+
+msgid "USB drive"
+msgstr "USB-Laufwerk"
+
+msgid "Drive name and capacity"
+msgstr "Laufwerksname und Kapazität"
+
+msgid "Capacity"
+msgstr "Kapazität"
+
+msgid "QR link"
+msgstr "QR-Link"
+
+msgid "QR code with a link and a caption"
+msgstr "QR-Code mit Link und Beschriftung"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "Caption"
+msgstr "Beschriftung"
+
+msgid "Plain text 12 mm"
+msgstr "Nur Text 12 mm"
+
+msgid "Plain text 24 mm"
+msgstr "Nur Text 24 mm"
+
+msgid "A single line of text"
+msgstr "Eine Zeile Text"
+
+msgid "A single line of large text"
+msgstr "Eine Zeile großer Text"
