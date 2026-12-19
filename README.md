@@ -60,20 +60,20 @@ is loaded (see *Reading the loaded tape*).
 PyPI: <https://pypi.org/project/etikettor/>. For the MCP server, install the optional extra:
 `pipx install "etikettor[mcp]"` (see *MCP server*).
 
-### As Flatpak (Flathub)
+### As Flatpak
 
-Etikettor is being submitted to Flathub as `io.github.dajuly20.Etikettor`. Once it is published there, it shows up
-in the software managers of Linux Mint, Fedora, Ubuntu (with Flatpak) and others, or on the command line:
+Each GitHub release has a single-file Flatpak, `etikettor-<version>.flatpak` (with a `.sha256` checksum):
 
 ```bash
 sudo apt install cups printer-driver-ptouch          # the printer driver stays on the host system
-flatpak install flathub io.github.dajuly20.Etikettor
+flatpak install --user etikettor-0.6.0.flatpak       # fetches the KDE runtime from Flathub if needed
 flatpak run io.github.dajuly20.Etikettor
 ```
 
-The Flatpak prints through the host's CUPS queue (`printer-driver-ptouch` must be installed on the host) and opens
-and saves files through the file chooser portal. Asking the printer which tape is loaded needs access to the USB
-device, which the Flatpak does not have by default; allow it once with
+Etikettor itself is not published on Flathub; updates come as a new file with each release. The Flatpak prints
+through the host's CUPS queue (`printer-driver-ptouch` must be installed on the host) and opens and saves files
+through the file chooser portal. Asking the printer which tape is loaded needs access to the USB device, which the
+Flatpak does not have by default; allow it once with
 `flatpak override --user --device=all io.github.dajuly20.Etikettor`. Building the Flatpak yourself:
 see `packaging/flatpak/README.md`.
 
@@ -532,7 +532,7 @@ von P-touch Editor, zeigt eine exakte Druckvorschau (180 dpi) und druckt über C
 Text, Symbole (eigene Emoji-Bibliothek), Bilder, QR-Codes, Code 128, Rahmen, Formen, Linien und Datum werden
 unterstützt, dazu Vorlagen, Rückgängig/Wiederholen und Bandwechsel mit Neu-Layout. Vor jedem Druck muss die eingelegte Bandbreite bestätigt werden. Getestet mit dem PT-P700 und 12-mm-Band.
 Die Oberfläche gibt es auf Deutsch und Englisch. Installation: `pipx install etikettor` (dazu `sudo apt install cups printer-driver-ptouch`), Startmenü-Eintrag mit
-`etikettor --install-desktop`. Als Flatpak (sobald auf Flathub): `flatpak install flathub io.github.dajuly20.Etikettor`.
+`etikettor --install-desktop`. Als Flatpak: Datei `etikettor-<version>.flatpak` vom GitHub-Release, `flatpak install --user etikettor-<version>.flatpak`.
 Aus dem Quellordner: `python3 etikettor.py [datei.lbx]`, Startmenü-Eintrag mit `bash install.sh`.
 Kommandozeile (`python3 -m etikettor new|template|preview|info|print|status|symbols|config`) und ein MCP-Server für KI-Assistenten (`python3 -m etikettor.mcp_server`, Drucken nur mit *Bearbeiten → Einstellungen → Drucken über MCP erlauben*) sind enthalten.
 Lizenz: GPL-3.0-or-later.
