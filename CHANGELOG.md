@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `.lbx` frames, shapes, barcodes and dates aligned with files saved by P-touch Editor 6.13: ellipses are written as
+  `draw:rect` with `rectStyle shape="ELLIPSE"` (files with the old `draw:ellipse` still open), outlines use
+  `pen style="INSIDEFRAME"`, barcode style attributes and defaults as in the original (`lengths="48"`,
+  `checkDigit` true for Code 128 / false for QR, QR `cellSize="1.6pt"`), lock values for frames, shapes and dates.
+- Date/time objects are saved as P-touch date objects (`text:datetime`, `dateTimeStyle format="25"`, printed with
+  the date of printing) instead of plain text, and P-touch date objects open as Etikettor date objects; unknown
+  format numbers are kept.
+- QR codes from P-touch files no longer show human-readable text (P-touch writes `humanReadable="true"` but never
+  shows it). Style attributes Etikettor does not use are written back unchanged.
+- `tests/test_format_real.py`; with `ETIKETTOR_REFERENCE_DIR=<dir>` it also round-trips every `.lbx` in that folder.
 - Built-in template sample texts follow the UI language ("🔌 Kabelname", "💾 Laufwerksname", "Scannen" in German),
   in the thumbnails, the fields and the created label; emoji prefixes and technical samples (host name, IP, URL)
   stay. Fields marked `"translate": true` in `templates/index.json`.

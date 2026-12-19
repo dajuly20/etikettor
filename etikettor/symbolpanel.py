@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Symbol-Auswahl für den Editor: Reiter „Symbol“ im rechten Feld und Dialog „Symbol einfügen“.
 
-Aufbau angelehnt an die Symbol-Auswahl von P-touch Editor (eigene Umsetzung): Kategorie-Auswahl, darunter
+Symbol-Auswahl (eigene Umsetzung): Kategorie-Auswahl, darunter
 ein großes Raster aus Knöpfen, gruppiert unter Überschriften. Die Knöpfe zeigen das Symbol so, wie render.py es druckt
 (einfarbig, gleiche Schriften). Katalog: symbols.CATEGORIES (eigene Bibliothek aus Unicode-Zeichen).
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Etikettor\n"
 "Report-Msgid-Bugs-To: https://github.com/dajuly20/etikettor/issues\n"
-"POT-Creation-Date: 2026-12-19 20:03+0100\n"
+"POT-Creation-Date: 2026-12-19 20:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1306,12 +1306,12 @@ msgstr ""
 msgid "Unknown barcode type {kind!r} (qr, code128)"
 msgstr ""
 
-#: etikettor/lbx.py:457
+#: etikettor/lbx.py:520
 #, python-brace-format
 msgid "Tape {mm} mm not supported (only {tapes})"
 msgstr ""
 
-#: etikettor/lbx.py:669
+#: etikettor/lbx.py:783
 #, python-brace-format
 msgid "Unknown object type: {name}"
 msgstr ""
@@ -1889,60 +1889,60 @@ msgstr ""
 msgid "printer reports: {errors}"
 msgstr ""
 
-#: etikettor/printerstatus.py:261
+#: etikettor/printerstatus.py:234
 #, python-brace-format
 msgid "Incomplete status reply ({n} of 32 bytes)."
 msgstr ""
 
-#: etikettor/printerstatus.py:264
+#: etikettor/printerstatus.py:237
 #, python-brace-format
 msgid "Not a P-touch status reply (starts with {head})."
 msgstr ""
 
-#: etikettor/printerstatus.py:355 etikettor/printerstatus.py:399
+#: etikettor/printerstatus.py:328 etikettor/printerstatus.py:372
 #, python-brace-format
 msgid "Printer device {path} does not exist."
 msgstr ""
 
-#: etikettor/printerstatus.py:359 etikettor/printerstatus.py:498
+#: etikettor/printerstatus.py:332 etikettor/printerstatus.py:471
 msgid "No Brother P-touch printer found on USB (/dev/usb/lp*)."
 msgstr ""
 
-#: etikettor/printerstatus.py:377
+#: etikettor/printerstatus.py:350
 msgid "CUPS does not answer; not asking the printer."
 msgstr ""
 
-#: etikettor/printerstatus.py:384
+#: etikettor/printerstatus.py:357
 #, python-brace-format
 msgid "A print job is active ({job}); the printer is not asked while printing."
 msgstr ""
 
-#: etikettor/printerstatus.py:395
+#: etikettor/printerstatus.py:368
 #, python-brace-format
 msgid "No permission to open {path}."
 msgstr ""
 
-#: etikettor/printerstatus.py:397 etikettor/printerstatus.py:455
+#: etikettor/printerstatus.py:370 etikettor/printerstatus.py:428
 #, python-brace-format
 msgid "{path} is in use by another program."
 msgstr ""
 
-#: etikettor/printerstatus.py:400
+#: etikettor/printerstatus.py:373
 #, python-brace-format
 msgid "Cannot open {path}: {error}"
 msgstr ""
 
-#: etikettor/printerstatus.py:408
+#: etikettor/printerstatus.py:381
 #, python-brace-format
 msgid "The printer at {path} does not accept data (timeout)."
 msgstr ""
 
-#: etikettor/printerstatus.py:424
+#: etikettor/printerstatus.py:397
 #, python-brace-format
 msgid "The printer at {path} did not answer in time."
 msgstr ""
 
-#: etikettor/printerstatus.py:456
+#: etikettor/printerstatus.py:429
 #, python-brace-format
 msgid "Error talking to {path}: {error}"
 msgstr ""

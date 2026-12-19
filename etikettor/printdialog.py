@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Druckdialog (eigener Code), Aufbau angelehnt an den gewohnten Druckdialog von P-touch Editor:
+"""Druckdialog (eigener Code) mit den üblichen Druckoptionen für Bandetiketten:
 
   links   Drucker · Kopien · Qualität (fest 180 × 180 dpi) · Optionen (Schnitt-Skizze + Autoschnitt, Kettendruck,
           Spezialband (kein Schnitt), Spiegeldruck) · [Mehr: CUPS-Host]

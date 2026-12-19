@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Fabriken für neue Objekte, wie die Knöpfe Rahmen, Form, Datum/Uhrzeit und Barcode in P-touch Editor.
+"""Fabriken für neue Objekte der Knöpfe Rahmen, Form, Datum/Uhrzeit und Barcode.
 
 Die Funktionen fügen nichts ins Label ein, sie liefern nur das fertige Objekt (Position hinter dem letzten Objekt bzw.
 über den ganzen Druckbereich, eindeutiger Name wie P-touch: Rahmen1, Form1, Datum1, Barcode1). Einfügen, Szene und

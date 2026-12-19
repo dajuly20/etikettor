@@ -220,41 +220,14 @@ class PrinterStatus:
 
 
 def parse_status(data: bytes) -> PrinterStatus:
-    """Parse the 32-byte status reply (layout from Brother's public raster command reference).
+    """Parse the 32-byte status reply of a P-touch printer.
 
-    ====  ==============================  =====================================================
-    Byte  Field                           Values
-    ====  ==============================  =====================================================
-     0    print head mark                 0x80
-     1    size                            0x20 (32)
-     2    Brother code                    0x42 ('B')
-     3    series code                     0x30 ('0')
-     4    model code                      0x67 PT-P700, 0x68 PT-P750W, … (``MODELS``)
-     5    country code                    0x30
-     6-7  reserved
-     8    error information 1             bit 0 no media, 1 end of media, 2 cutter jam, 3 weak batteries,
-                                          4 printer in use, 5 turned off, 6 high-voltage adapter, 7 fan
-     9    error information 2             bit 0 replace media (wrong media), 1 expansion buffer full,
-                                          2 communication error, 3 communication buffer full,
-                                          4 cover open, 5 overheating, 6 black mark not detected, 7 system
-    10    media width                     mm (0 = no tape)
-    11    media type                      0x00 none, 0x01 laminated, 0x03 non-laminated,
-                                          0x11 heat-shrink 2:1, 0x17 heat-shrink 3:1, 0xFF incompatible
-    12-14 number of colours, fonts, Japanese fonts (0)
-    15    mode                            various mode settings
-    16    density (0)
-    17    media length (0 for continuous tape)
-    18    status type                     0x00 reply to status request, 0x01 printing completed,
-                                          0x02 error, 0x04 turned off, 0x05 notification, 0x06 phase change
-    19    phase type                      0x00 editing (ready to receive), 0x01 printing
-    20-21 phase number                    big endian
-    22    notification number             0x00 none, 0x01 cover open, 0x02 cover closed
-    23    expansion area
-    24    tape colour                     0x01 white, 0x03 clear, 0x04 red, … (``TAPE_COLOURS``)
-    25    text colour                     0x01 white, 0x04 red, 0x05 blue, 0x08 black, … (``TEXT_COLOURS``)
-    26-29 hardware settings
-    30-31 reserved
-    ====  ==============================  =====================================================
+    Only the fields Etikettor uses are evaluated: a fixed header (0x80, length 0x20, 'B'), the model code (byte 4),
+    two error bytes (8 and 9, bit flags such as no media, cutter jam, cover open, overheating, wrong media), the tape
+    width in mm (byte 10, 0 = none), the media type (byte 11), status type and phase (bytes 18-19), the notification
+    (byte 22) and the tape/text colour codes (bytes 24-25). The meaning of these bytes is a technical fact of the
+    printer's protocol; it is documented publicly by Brother and also implemented by the free drivers
+    printer-driver-ptouch and ptouch-print. The value tables live in the constants above this function.
     """
     data = bytes(data)
     if len(data) < STATUS_SIZE:
