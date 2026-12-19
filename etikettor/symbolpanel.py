@@ -9,6 +9,10 @@ ein großes Raster aus Knöpfen, gruppiert unter Überschriften. Die Knöpfe zei
         Klick auf ein Symbol ersetzt das Zeichen des gewählten Symbol-Objekts (obj wird direkt geändert).
     ch = SymbolPicker.get_symbol(parent)       -> Zeichen oder None
         dann: o = symbols.make_symbol(label, ch); label.objects.append(o)
+
+Oben im Raster stehen „Favoriten“ und „Zuletzt benutzt“ (symbols.favorites()/recent(), in QSettings gespeichert).
+Rechtsklick auf ein Symbol: zu den Favoriten hinzufügen / daraus entfernen. Gewählte Symbole (Dialog und Reiter)
+landen über symbols.note_used() in „Zuletzt benutzt“.
 """
 from __future__ import annotations
 
@@ -18,7 +22,7 @@ from PIL import ImageOps
 from PyQt5.QtCore import QSize, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QIcon, QImage, QPixmap
 from PyQt5.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-                             QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget, QFrame)
+                             QMenu, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget, QFrame)
 
 from . import symbols as S
 from .i18n import _
@@ -74,6 +78,7 @@ class SymbolGrid(QWidget):
     """Raster aus Symbolknöpfen mit Überschriften je Abschnitt; Spaltenzahl folgt der Breite."""
 
     picked = pyqtSignal(str)
+    favorites_changed = pyqtSignal()
 
     def __init__(self, parent=None, button_px: int = BUTTON_PX, icon_px: int = ICON_PX):
         super().__init__(parent)
@@ -88,51 +93,85 @@ class SymbolGrid(QWidget):
         self.current: Optional[str] = None
         self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
 
-    def set_sections(self, sections: list[tuple[str, list[tuple[str, str]]]]) -> None:
-        """sections: [(Überschrift, [(Zeichen, Quellname), …])]; Überschrift schon übersetzt, Namen über _()."""
+    def set_sections(self, sections: list, quick: int = 0) -> None:
+        """sections: [(Überschrift, [(Zeichen, Quellname), …]) oder (Überschrift, Liste, Text bei leerer Liste)];
+        Überschrift schon übersetzt, Namen über _(). Die ersten `quick` Abschnitte (Favoriten, zuletzt benutzt)
+        lassen sich mit replace_quick() einzeln austauschen."""
         while self.lay.count():
             it = self.lay.takeAt(0)
-            w = it.widget()
-            if w is not None:         # sofort weg (deleteLater allein läuft erst in der Ereignisschleife)
-                w.hide()
-                w.setParent(None)
-                w.deleteLater()
-        self.sections, self.buttons = [], {}
-        for title, items in sections:
-            head = QLabel(title)
-            head.setStyleSheet("color: #3f3f46; font-size: 9pt; padding-top: 6px;")
+            self._drop(it.widget())
+        self.sections = []
+        for sec in sections:
+            head, box, grid, btns = self._build_section(*sec)
             self.lay.addWidget(head)
-            box = QWidget()
-            grid = QGridLayout(box)
-            grid.setContentsMargins(0, 0, 0, 0)
-            grid.setHorizontalSpacing(GAP_PX)
-            grid.setVerticalSpacing(GAP_PX)
-            grid.setAlignment(Qt.AlignLeft | Qt.AlignTop)
-            btns = []
-            for ch, name in items:
-                b = QToolButton()
-                b.setCheckable(True)
-                b.setFixedSize(self.button_px, self.button_px)
-                b.setIconSize(QSize(self.icon_px, self.icon_px))
-                b.setIcon(QIcon(QPixmap.fromImage(symbol_image(ch, self.icon_px))))
-                cp = " ".join(f"U+{ord(c):04X}" for c in ch if c not in "️︎")
-                shown = _(name)
-                b.setToolTip(f"{shown}  ({cp})")
-                b.setProperty("symbol", ch)
-                b.setProperty("symbol_name", shown)
-                b.clicked.connect(lambda _=False, c=ch: self._clicked(c))
-                btns.append(b)
-                self.buttons.setdefault(ch, []).append(b)
-            if not items:
-                empty = QLabel(_("Nothing found."))
-                empty.setStyleSheet("color: #71717a;")
-                grid.addWidget(empty, 0, 0)
             self.lay.addWidget(box)
-            self.sections.append((title, head, grid, btns))
+            self.sections.append((sec[0], head, grid, btns))
         self.lay.addStretch(1)
+        self.n_quick = min(quick, len(self.sections))
+        self._finish()
+
+    def replace_quick(self, sections: list) -> None:
+        """Nur die oberen Schnell-Abschnitte neu aufbauen (Kategorien bleiben stehen, kein Neuaufbau des Rasters)."""
+        for _i in range(2 * getattr(self, "n_quick", 0)):
+            it = self.lay.takeAt(0)
+            self._drop(it.widget())
+        new = []
+        for pos, sec in enumerate(sections):
+            head, box, grid, btns = self._build_section(*sec)
+            self.lay.insertWidget(2 * pos, head)
+            self.lay.insertWidget(2 * pos + 1, box)
+            new.append((sec[0], head, grid, btns))
+        self.sections = new + self.sections[getattr(self, "n_quick", 0):]
+        self.n_quick = len(new)
+        self._finish()
+
+    @staticmethod
+    def _drop(w) -> None:
+        if w is not None:         # sofort weg (deleteLater allein läuft erst in der Ereignisschleife)
+            w.hide()
+            w.setParent(None)
+            w.deleteLater()
+
+    def _finish(self) -> None:
+        self.buttons = {}
+        for _t, _h, _g, btns in self.sections:
+            for b in btns:
+                self.buttons.setdefault(b.property("symbol"), []).append(b)
         self._cols = 0
         self._relayout()
         self.set_current(self.current)
+
+    def _build_section(self, title: str, items, empty_text: Optional[str] = None):
+        head = QLabel(title)
+        head.setStyleSheet("color: #3f3f46; font-size: 9pt; padding-top: 6px;")
+        box = QWidget()
+        grid = QGridLayout(box)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(GAP_PX)
+        grid.setVerticalSpacing(GAP_PX)
+        grid.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        btns = []
+        for ch, name in items:
+            b = QToolButton()
+            b.setCheckable(True)
+            b.setFixedSize(self.button_px, self.button_px)
+            b.setIconSize(QSize(self.icon_px, self.icon_px))
+            b.setIcon(QIcon(QPixmap.fromImage(symbol_image(ch, self.icon_px))))
+            cp = " ".join(f"U+{ord(c):04X}" for c in ch if c not in "\ufe0f\ufe0e")
+            shown = _(name)
+            b.setToolTip(f"{shown}  ({cp})")
+            b.setProperty("symbol", ch)
+            b.setProperty("symbol_name", shown)
+            b.clicked.connect(lambda _=False, c=ch: self._clicked(c))
+            b.setContextMenuPolicy(Qt.CustomContextMenu)
+            b.customContextMenuRequested.connect(lambda pos, c=ch, btn=b: self._context_menu(c, btn, pos))
+            btns.append(b)
+        if not items:
+            empty = QLabel(empty_text or _("Nothing found."))
+            empty.setWordWrap(True)
+            empty.setStyleSheet("color: #71717a;")
+            grid.addWidget(empty, 0, 0)
+        return head, box, grid, btns
 
     def _columns(self) -> int:
         w = self.width() - 12
@@ -176,6 +215,34 @@ class SymbolGrid(QWidget):
         self.set_current(ch)
         self.picked.emit(ch)
 
+    # -- Favoriten (Kontextmenü)
+    def context_menu_for(self, ch: str) -> QMenu:
+        """Menü für ein Symbol: „Zu Favoriten hinzufügen“ bzw. „Aus Favoriten entfernen“."""
+        menu = QMenu(self)
+        if S.is_favorite(ch):
+            act = menu.addAction(_("Remove from favorites"))
+        else:
+            act = menu.addAction(_("Add to favorites"))
+        act.triggered.connect(lambda _=False, c=ch: self.toggle_favorite(c))
+        return menu
+
+    def _context_menu(self, ch: str, btn: QToolButton, pos) -> None:
+        menu = self.context_menu_for(ch)
+        menu.exec_(btn.mapToGlobal(pos))
+        menu.deleteLater()
+
+    def toggle_favorite(self, ch: str) -> bool:
+        """Favorit umschalten; liefert, ob das Symbol danach Favorit ist."""
+        if S.is_favorite(ch):
+            S.remove_favorite(ch)
+            on = False
+        else:
+            S.add_favorite(ch)
+            on = True
+        # Neuaufbau erst nach dem Menü/Signal des (dann gelöschten) Knopfs
+        QTimer.singleShot(0, self.favorites_changed.emit)
+        return on
+
     def set_current(self, ch: Optional[str]) -> None:
         self.current = ch
         for c, bl in self.buttons.items():
@@ -216,6 +283,7 @@ class SymbolBrowser(QWidget):
         lay.addWidget(self.combo)
         self.grid = SymbolGrid(button_px=button_px, icon_px=icon_px)
         self.grid.picked.connect(self.picked)
+        self.grid.favorites_changed.connect(self.refresh_quick)
         self.scroll = QScrollArea()
         self.scroll.setWidget(self.grid)
         self.scroll.setWidgetResizable(True)
@@ -226,11 +294,51 @@ class SymbolBrowser(QWidget):
         self.scroll.setMinimumHeight(260)
         self.scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         lay.addWidget(self.scroll, 1)
-        self.grid.set_sections(self._category_sections())
+        self._show_all()
 
     @staticmethod
     def _category_sections():
         return [(_(name), items) for name, items in S.CATEGORIES]
+
+    @staticmethod
+    def quick_sections() -> list:
+        """Favoriten und zuletzt benutzte Symbole (oberhalb der Kategorien)."""
+        def named(chars):
+            return [(c, S.symbol_name(c)) for c in chars]
+        out = [(_("Favorites"), named(S.favorites()), _("Right-click a symbol to add it to the favorites."))]
+        rec = S.recent()
+        if rec:
+            out.append((_("Recently used"), named(rec)))
+        return out
+
+    def _show_all(self) -> None:
+        self._quick_state = (S.favorites(), S.recent())
+        quick = self.quick_sections()
+        self.grid.set_sections(quick + self._category_sections(), quick=len(quick))
+
+    def _searching(self) -> bool:
+        return self.search_edit is not None and bool(self.search_edit.text().strip())
+
+    def refresh_quick(self, force: bool = True) -> None:
+        """Favoriten/zuletzt benutzt neu aufbauen (Scrollposition bleibt); force=False: nur wenn sich etwas änderte."""
+        if self._searching():
+            return
+        if not force and getattr(self, "_quick_state", None) == (S.favorites(), S.recent()):
+            return
+        self._quick_state = (S.favorites(), S.recent())
+        sb = self.scroll.verticalScrollBar()
+        pos, width = sb.value(), max(self.grid.width(), 1)
+        before = self.grid.heightForWidth(width)
+        self.grid.replace_quick(self.quick_sections())
+        if pos > 0:
+            # Inhalt oberhalb wurde höher/niedriger: so verschieben, dass dieselben Symbole sichtbar bleiben
+            self._restore_pos = pos + self.grid.heightForWidth(width) - before
+            QTimer.singleShot(0, self._restore_scroll)
+
+    def _restore_scroll(self) -> None:
+        pos, self._restore_pos = getattr(self, "_restore_pos", None), None
+        if pos is not None:
+            self.scroll.verticalScrollBar().setValue(pos)
 
     def sizeHint(self):                   # noqa: N802
         return QSize(320, 560)
@@ -238,9 +346,19 @@ class SymbolBrowser(QWidget):
     def _on_category(self, idx: int) -> None:
         if idx < 0 or (self.search_edit is not None and self.search_edit.text().strip()):
             return
-        head = self.grid.heading(_(S.CATEGORIES[idx][0]))
-        if head is not None:
-            QTimer.singleShot(0, lambda: self.scroll.verticalScrollBar().setValue(head.y()))
+        QTimer.singleShot(0, lambda: self._scroll_to_category(idx))
+
+    def _scroll_to_category(self, idx: int, tries: int = 3) -> None:
+        self._restore_pos = None          # Kategorie-Wahl gewinnt gegen ein ausstehendes Wiederherstellen
+        head = self.grid.heading(_(S.CATEGORIES[idx][0]))   # erst jetzt suchen: Raster evtl. neu aufgebaut
+        if head is None:
+            return
+        if self.grid.isVisible() and not head.isVisible() and tries > 0:
+            # frisch aufgebautes Raster: Kinder werden erst in der Ereignisschleife gezeigt und gelayoutet
+            QTimer.singleShot(0, lambda: self._scroll_to_category(idx, tries - 1))
+            return
+        self.grid.layout().activate()
+        self.scroll.verticalScrollBar().setValue(head.y())
 
     def _on_search(self, text: str) -> None:
         q = text.strip()
@@ -249,7 +367,7 @@ class SymbolBrowser(QWidget):
             self.grid.set_sections([(_("Search results ({n})").format(n=len(res)), res)])
             self.combo.setEnabled(False)
         else:
-            self.grid.set_sections(self._category_sections())
+            self._show_all()
             self.combo.setEnabled(True)
         self.scroll.verticalScrollBar().setValue(0)
 
@@ -261,7 +379,7 @@ class SymbolBrowser(QWidget):
                     self.combo.blockSignals(True)
                     self.combo.setCurrentIndex(i)
                     self.combo.blockSignals(False)
-                    btn = self.grid.buttons.get(ch, [None])[0]
+                    btn = self.grid.buttons.get(ch, [None])[-1]       # Knopf in der Kategorie (nach Favoriten)
                     if btn is not None:
                         QTimer.singleShot(0, lambda b=btn: self.scroll.ensureWidgetVisible(b, 0, 40))
                     break
@@ -288,13 +406,16 @@ class SymbolTab(QWidget):
         self.obj = obj if isinstance(obj, TextObject) else None
         self.label = label
         self.setEnabled(self.obj is not None)
+        self.browser.refresh_quick(force=False)       # z. B. nach „Symbol einfügen“ im Dialog
         self.browser.set_current(self.obj.text if self.obj is not None else None)
 
     def _picked(self, ch: str) -> None:
         if self.obj is None or ch == self.obj.text:
             return
         S.set_symbol_char(self.obj, ch)
+        S.note_used(ch)
         self.changed.emit()
+        QTimer.singleShot(0, lambda: self.browser.refresh_quick(force=False))
 
 
 class SymbolPicker(QDialog):
@@ -325,6 +446,7 @@ class SymbolPicker(QDialog):
 
     def _picked(self, ch: str) -> None:
         self.chosen = ch
+        S.note_used(ch)
         self.accept()
 
     @classmethod

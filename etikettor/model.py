@@ -146,6 +146,7 @@ class BarcodeObject:
     symbology: Literal["qr", "code128"] = "qr"
     data: str = ""
     show_text: bool = True      # Klartext unter dem Strichcode
+    error_correction: Literal["L", "M", "Q", "H"] = "M"   # QR-Fehlerkorrektur (bei Code 128 ohne Bedeutung)
     kind: Literal["barcode"] = "barcode"
 
 

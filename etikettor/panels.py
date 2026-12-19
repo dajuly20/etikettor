@@ -34,8 +34,10 @@ ACCENT = QColor(37, 99, 190)
 FONT_CHOICES = ["Helsinki", "Liberation Sans", "Noto Sans", "DejaVu Sans", "Impact", "Arial",
                 "Segoe UI Emoji", "Liberation Serif", "Liberation Mono"]
 FONT_SIZES = [5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 42, 48, 56, 64, 72]
-# Font style names as in the font files (OpenType subfamily names); shown untranslated like the family names.
-STYLES = [("Regular", False, False), ("Bold", True, False), ("Italic", False, True), ("Bold Italic", True, True)]
+# Font style names (OpenType subfamily names); source strings for _(), shown translated in the style combo.
+STYLES = [(N_("Regular"), False, False), (N_("Bold"), True, False), (N_("Italic"), False, True),
+          (N_("Bold Italic"), True, True)]
+PANEL_WIDTH = 340        # Breite der rechten Leiste im Editor; der Text-Reiter muss ohne Querscrollen hineinpassen
 H_ALIGNS = [("LEFT", N_("Align left")), ("CENTER", N_("Align center")), ("RIGHT", N_("Align right")),
             ("JUSTIFY", N_("Justify"))]
 V_ALIGNS = [("TOP", N_("Align top")), ("CENTER", N_("Align middle")), ("BOTTOM", N_("Align bottom"))]
@@ -248,6 +250,37 @@ class Section(QWidget):
             self.body_lay.addLayout(w)
 
 
+class _CheckRow(QWidget):
+    """Kästchen mit umbrechendem Text (QCheckBox selbst bricht nicht um und verbreitert sonst die Leiste).
+    Klick auf den Text schaltet wie bei einer normalen QCheckBox; `box` ist die eigentliche QCheckBox."""
+
+    def __init__(self, text: str, parent=None):
+        super().__init__(parent)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(4)
+        self.box = QCheckBox()
+        self.box.setAccessibleName(text)
+        self.text_label = QLabel(text)
+        self.text_label.setWordWrap(True)
+        self.text_label.mousePressEvent = lambda _e: self.box.isEnabled() and self.box.toggle()
+        lay.addWidget(self.box, 0, Qt.AlignTop)
+        lay.addWidget(self.text_label, 1)
+
+    def setToolTip(self, tip: str) -> None:  # noqa: N802 (Qt)
+        super().setToolTip(tip)
+        self.box.setToolTip(tip)
+        self.text_label.setToolTip(tip)
+
+
+def _narrow_combo(combo: QComboBox, chars: int) -> QComboBox:
+    """Breite nicht nach dem längsten Eintrag richten (schmale rechte Leiste)."""
+    combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+    combo.setMinimumContentsLength(chars)
+    combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+    return combo
+
+
 def _hint_label(color: str = "#6e6e73") -> QLabel:
     lab = QLabel()
     lab.setWordWrap(True)
@@ -313,20 +346,25 @@ class TextTab(_Tab):
         self.font_name.setEditable(True)
         self.font_name.addItems(FONT_CHOICES)
         self.font_name.setToolTip(_("Font"))
+        _narrow_combo(self.font_name, 12)
         self.font_style = QComboBox()
         for name, _b, _i in STYLES:
-            self.font_style.addItem(name)
+            self.font_style.addItem(_(name))
         self.font_style.setToolTip(_("Font style"))
+        _narrow_combo(self.font_style, 6)
         self.font_size = QComboBox()
         self.font_size.setEditable(True)
         self.font_size.addItems([_fmt_size(s) for s in FONT_SIZES])
         self.font_size.setToolTip(_("Font size in pt"))
-        self.font_size.setMinimumWidth(80)
+        _narrow_combo(self.font_size, 3)
+        self.font_size.setMinimumWidth(64)
         self.btn_grow = _tool(_icon("grow"), tip=_("Increase font size"))
         self.btn_shrink = _tool(_icon("shrink"), tip=_("Decrease font size"))
+        # Zeile 1: Schriftart allein; Zeile 2: Stil + Größe + größer/kleiner; Zeile 3: B I U A
         size_row = QHBoxLayout()
-        size_row.addWidget(self.font_size, 1)
-        size_row.addSpacing(6)
+        size_row.setSpacing(4)
+        size_row.addWidget(self.font_style, 3)
+        size_row.addWidget(self.font_size, 2)
         size_row.addWidget(self.btn_grow)
         size_row.addWidget(self.btn_shrink)
         bold_f, it_f, ul_f = QFont(), QFont(), QFont()
@@ -348,7 +386,6 @@ class TextTab(_Tab):
             style_row.addWidget(b)
         style_row.addStretch(1)
         self.sec_font.add(self.font_name)
-        self.sec_font.add(self.font_style)
         self.sec_font.add(size_row)
         self.sec_font.add(style_row)
         self.runs_hint = _hint_label("#a06000")
@@ -398,12 +435,15 @@ class TextTab(_Tab):
         # Abstand
         self.sec_space = Section(_("Spacing"), open_=False)
         grid = QGridLayout()
+        grid.setColumnStretch(0, 1)
         self.char_space = _spin(-20, 100, 0.5, "")
         self.line_space = _spin(-20, 100, 0.5, " pt")
-        grid.addWidget(QLabel(_("Character spacing")), 0, 0)
-        grid.addWidget(self.char_space, 0, 1)
-        grid.addWidget(QLabel(_("Line spacing")), 1, 0)
-        grid.addWidget(self.line_space, 1, 1)
+        for row, (text, spin) in enumerate(((_("Character spacing"), self.char_space),
+                                            (_("Line spacing"), self.line_space))):
+            lab = QLabel(text)
+            lab.setWordWrap(True)
+            grid.addWidget(lab, row, 0)
+            grid.addWidget(spin, row, 1)
         self.sec_space.add(grid)
         sp_hint = _hint_label()
         sp_hint.setText(_("Character spacing is saved but not yet applied to the printed label."))
@@ -412,10 +452,11 @@ class TextTab(_Tab):
 
         # Textfeld
         self.sec_field = Section(_("Text box"), open_=False)
-        self.shrink = QCheckBox(_("Shrink text to fit"))
-        self.autolen = QCheckBox(_("Automatic length (box grows with the text)"))
-        self.autolen.setToolTip(_("Off: fixed box. On: the box is as long as the text."))
-        for w in (self.shrink, self.autolen):
+        shrink_row = _CheckRow(_("Shrink text to fit"))
+        autolen_row = _CheckRow(_("Automatic length (box grows with the text)"))
+        autolen_row.setToolTip(_("Off: fixed box. On: the box is as long as the text."))
+        self.shrink, self.autolen = shrink_row.box, autolen_row.box
+        for w in (shrink_row, autolen_row):
             self.sec_field.add(w)
         self.lay.addWidget(self.sec_field)
 
@@ -432,6 +473,7 @@ class TextTab(_Tab):
         brow.addStretch(1)
         self.btn_default = QPushButton(_("Set as default"))
         self.btn_default.setToolTip(_("Save font, size and style as the default for new text"))
+        self.btn_default.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         brow.addWidget(self.btn_default)
         self.lay.addLayout(brow)
         self.default_info = _hint_label()

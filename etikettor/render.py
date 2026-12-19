@@ -15,7 +15,8 @@ Noto Emoji (einfarbig, mitgeliefert in fonts/), sonst als Silhouette aus Noto Co
 Clip-Art (Brother-Schriftsymbole) wird bewusst nur als gestrichelter Platzhalter mit "?" gezeichnet.
 
 Rahmen/Formen: Linien wachsen von der Boxkante nach innen (nichts ragt aus der Box). Barcodes: QR über das Modul
-`qrcode` (Fehlerkorrektur M, ganzzahlige Modulgröße, ohne Kantenglättung), Code 128 mit eigenem Encoder
+`qrcode` (Fehlerkorrektur L/M/Q/H aus BarcodeObject.error_correction, Standard M, ganzzahlige Modulgröße, ohne
+Kantenglättung), Code 128 mit eigenem Encoder
 (`code128_encode`, Zeichensätze B und C, Prüfzeichen mod 103). Datum/Uhrzeit: TextObject.datetime_format wird beim
 Rendern mit dem aktuellen Datum (oder `now`) gefüllt.
 """
@@ -485,11 +486,13 @@ def _draw_code128(obj: BarcodeObject, dpi: int, w: int, h: int) -> Image.Image:
     return tile
 
 
-def qr_matrix(data: str) -> list[list[bool]]:
-    """QR-Matrix ohne Ruhezone (Fehlerkorrektur M, kleinste passende Version)."""
+def qr_matrix(data: str, level: str = "M") -> list[list[bool]]:
+    """QR-Matrix ohne Ruhezone (Fehlerkorrektur L/M/Q/H, Standard M; kleinste passende Version)."""
     import qrcode
-    from qrcode.constants import ERROR_CORRECT_M
-    qr = qrcode.QRCode(error_correction=ERROR_CORRECT_M, border=0, box_size=1)
+    from qrcode import constants as C
+    ecc = {"L": C.ERROR_CORRECT_L, "M": C.ERROR_CORRECT_M, "Q": C.ERROR_CORRECT_Q,
+           "H": C.ERROR_CORRECT_H}.get(level, C.ERROR_CORRECT_M)
+    qr = qrcode.QRCode(error_correction=ecc, border=0, box_size=1)
     qr.add_data(data)
     qr.make(fit=True)
     return qr.get_matrix()
@@ -498,7 +501,7 @@ def qr_matrix(data: str) -> list[list[bool]]:
 def _draw_qr(obj: BarcodeObject, dpi: int, w: int, h: int) -> Image.Image:
     tile = Image.new("L", (max(1, w), max(1, h)), 255)
     try:
-        mat = qr_matrix(obj.data)
+        mat = qr_matrix(obj.data, getattr(obj, "error_correction", "M"))
     except Exception:
         return _draw_error(tile)
     text_h = round(h * 0.22) if obj.show_text else 0

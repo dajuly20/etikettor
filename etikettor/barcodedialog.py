@@ -67,9 +67,7 @@ SAMPLE_DATA = {"qr": "https://example.org", "code128": "ABC-123"}
 # Kurzinfo-Felder im Protokoll-Dialog (Schlüssel von ProtocolDialog.info_fields)
 INFO_FIELDS = (N_("Usage"), N_("Format"), N_("Characters"), N_("Number of digits"))
 
-# QR-Fehlerkorrektur. Das Modell (model.py, andere Zuständigkeit) hat dafür noch kein Feld; wir legen den Wert als
-# zusätzliches Attribut `error_correction` am Objekt ab. TODO: render.qr_matrix nutzt bisher fest M und lbx.py
-# speichert das Attribut nicht – sobald model.BarcodeObject ein Feld `error_correction` bekommt, passt der Name.
+# QR-Fehlerkorrektur: Feld BarcodeObject.error_correction (L/M/Q/H), render.qr_matrix und lbx.py nutzen es.
 ECC_LEVELS = [("L", N_("L – 7 % (smallest code)")), ("M", N_("M – 15 % (default)")),
               ("Q", "Q – 25 %"), ("H", N_("H – 30 % (robust)"))]
 ECC_ATTR = "error_correction"
@@ -106,14 +104,10 @@ def get_ecc(obj: BarcodeObject) -> str:
 
 
 def set_ecc(obj: BarcodeObject, level: str) -> None:
-    """Auf dem Objekt ablegen (Dataclass ohne __slots__, also geht setattr auch ohne Feld)."""
-    try:
-        setattr(obj, ECC_ATTR, level)
-    except (AttributeError, TypeError):
-        pass
+    setattr(obj, ECC_ATTR, level if level in ("L", "M", "Q", "H") else "M")
 
 
-def validate(kind: str, data: str) -> str:
+def validate(kind: str, data: str, level: str = "M") -> str:
     """'' wenn die Daten passen, sonst Fehlermeldung (übersetzt)."""
     if not data:
         return _("No data.")
@@ -123,7 +117,7 @@ def validate(kind: str, data: str) -> str:
             code128_modules(data)
         else:
             from .render import qr_matrix
-            qr_matrix(data)
+            qr_matrix(data, level)
     except ValueError as e:
         return _("Invalid for {kind}: {error}").format(kind=_(KIND_NAME.get(kind, kind)), error=e)
     except Exception as e:  # z. B. qrcode DataOverflowError
@@ -147,8 +141,6 @@ def render_object(obj: BarcodeObject, tape_mm: int = 12):
     from . import render
     lab = Label(tape_mm=tape_mm if tape_mm in (12, 24) else 12)
     o = dataclasses.replace(obj, box=dataclasses.replace(obj.box, x=lab.margin_along))
-    if hasattr(obj, ECC_ATTR):
-        set_ecc(o, get_ecc(obj))
     lab.objects.append(o)
     return render.render(lab)
 
@@ -412,8 +404,7 @@ class BarcodeTab(QWidget):
         self.ecc = QComboBox()
         for key, text in ECC_LEVELS:
             self.ecc.addItem(_(text), key)
-        self.ecc.setToolTip(_("How much of the code may be damaged. Higher = more modules, i.e. smaller dots.\n"
-                              "Note: the printout always uses M for now (TODO render.py)."))
+        self.ecc.setToolTip(_("How much of the code may be damaged. Higher = more modules, i.e. smaller dots."))
         self.ecc.currentIndexChanged.connect(self._ecc_changed)
         # schmale rechte Leiste im Editor: lange Einträge dürfen das Feld nicht verbreitern
         self.ecc.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
@@ -504,7 +495,7 @@ class BarcodeTab(QWidget):
     def _refresh(self) -> None:
         if self.obj is None:
             return
-        err = validate(self.obj.symbology, self.obj.data)
+        err = validate(self.obj.symbology, self.obj.data, get_ecc(self.obj))
         self.error.setText(err if self.obj.data else "")
         self.error.setVisible(bool(self.obj.data and err))
         tape = self.label.tape_mm if self.label is not None else 12
@@ -606,7 +597,7 @@ class BarcodeEditDialog(QDialog):
 
     def _sync(self) -> None:
         o = self.tab.obj
-        self.btn_ok.setEnabled(bool(o and o.data and not validate(o.symbology, o.data)))
+        self.btn_ok.setEnabled(bool(o and o.data and not validate(o.symbology, o.data, get_ecc(o))))
 
     def sizeHint(self) -> QSize:
         return QSize(440, 600)

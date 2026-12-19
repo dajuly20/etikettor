@@ -19,7 +19,7 @@ UNGEPRÜFT (keine Beispieldatei, Aufbau nach dem Muster der bekannten Objekte ge
   Form    draw:rect    + draw:rectStyle shape="RECTANGLE"|"ROUNDRECTANGLE" roundnessX/Y
           draw:ellipse + draw:ellipseStyle
   Barcode barcode:barcode + barcode:barcodeStyle protocol="QRCODE"|"CODE128" humanReadable
-          (+ barcode:qrcodeStyle bei QR), Daten in pt:data
+          (+ barcode:qrcodeStyle bei QR, eccLevel "7%"/"15%"/"25%"/"30%" für L/M/Q/H), Daten in pt:data
   Linienstärke in pt:pen@widthX (style="SOLID"), Füllung in pt:brush@style="SOLID" (bekannt sind nur "NULL").
   Gelesen werden diese Elemente nur, wenn sie genau so aussehen; alles andere bleibt roh in raw_objects.
   Datum/Uhrzeit wird als normaler text:text mit dem aktuellen Datum gespeichert (P-touch hat ein eigenes
@@ -339,6 +339,15 @@ def _load_draw(el: ET.Element):
 
 
 _BARCODE_PROTOCOL = {"QRCODE": "qr", "CODE128": "code128"}     # UNGEPRÜFT
+# UNGEPRÜFT: barcode:qrcodeStyle eccLevel – Prozentwerte geraten (Restaurationsanteil je Stufe nach QR-Norm)
+_QR_ECC = {"L": "7%", "M": "15%", "Q": "25%", "H": "30%"}
+_QR_ECC_IN = {v: k for k, v in _QR_ECC.items()}
+
+
+def _load_qr_ecc(el: ET.Element) -> str:
+    qs = el.find(_q("barcode", "qrcodeStyle"))
+    v = (qs.get("eccLevel") or "").replace(" ", "").upper() if qs is not None else ""
+    return v if v in _QR_ECC else _QR_ECC_IN.get(v, "M")       # "15%" oder direkt "M"; unbekannt -> M
 
 
 def _load_barcode(el: ET.Element):
@@ -347,7 +356,8 @@ def _load_barcode(el: ET.Element):
     if bs is None or data is None or bs.get("protocol") not in _BARCODE_PROTOCOL:
         return None                        # andere Symbologie / unbekannter Aufbau -> roh behalten
     return BarcodeObject(box=_load_box(el), symbology=_BARCODE_PROTOCOL[bs.get("protocol")],
-                         data=data.text or "", show_text=_bool(bs.get("humanReadable"), True))
+                         data=data.text or "", show_text=_bool(bs.get("humanReadable"), True),
+                         error_correction=_load_qr_ecc(el))
 
 
 def _load_text(el: ET.Element) -> TextObject:
@@ -583,7 +593,8 @@ def _barcode_xml(o: BarcodeObject, name: str, oid: str) -> str:
         ("humanReadable", _b(o.show_text)), ("humanReadableAlignment", "CENTER"), ("checkDigit", "true"),
         ("autoLengths", "true"), ("margin", "true"), ("sameLengthBar", "false"), ("bearerBar", "false")])
     if o.symbology == "qr":
-        style += _attr("barcode:qrcodeStyle", [("model", "2"), ("eccLevel", "15%"), ("cellSize", "1.2pt"),
+        ecc = _QR_ECC.get(o.error_correction, "15%")
+        style += _attr("barcode:qrcodeStyle", [("model", "2"), ("eccLevel", ecc), ("cellSize", "1.2pt"),
                                                ("mbcs", "auto"), ("joint", "1"), ("version", "auto")])
     return _attr("barcode:barcode", [], _object_style(o.box, name, oid, _lock_value(o.box, "barcode")) + style
                  + f"<pt:data>{_text_escape(o.data)}</pt:data>")
