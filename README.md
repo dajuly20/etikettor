@@ -18,9 +18,10 @@ print preview at the bottom.
   per-section formatting (e.g. first line bold) is read, drawn and written back.
 - **Symbols:** built-in library of ~300 Unicode/emoji symbols in 10 categories with search, printed in monochrome
   with the bundled Noto Emoji font. Brother clip-art symbols in existing files can be replaced by an equivalent
-  symbol on opening (the Brother symbol font itself is not used).
+  symbol on opening (the Brother symbol font itself is not used). Favourites (right-click a symbol) and the last
+  16 used symbols are shown at the top of the symbol picker.
 - **Images:** insert PNG/JPG/BMP, black-and-white threshold, brightness/contrast.
-- **Barcodes:** QR code (with quick helpers for URL and Wi-Fi) and Code 128 (own encoder).
+- **Barcodes:** QR code (with quick helpers for URL and Wi-Fi, error correction L/M/Q/H) and Code 128 (own encoder).
 - **Frames, shapes** (rectangle, rounded rectangle, ellipse), **lines** and **date/time** fields.
 - Move and resize objects with the mouse (0.5 mm grid), arrow keys, Delete, lock objects.
 - **Exact print preview** (the very image that goes to the printer, 180 dpi).

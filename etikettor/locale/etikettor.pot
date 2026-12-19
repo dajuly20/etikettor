@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Etikettor\n"
 "Report-Msgid-Bugs-To: https://github.com/dajuly20/etikettor/issues\n"
-"POT-Creation-Date: 2026-12-15 04:37+0100\n"
+"POT-Creation-Date: 2026-12-19 19:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -128,7 +128,7 @@ msgstr ""
 msgid "Magazines"
 msgstr ""
 
-#: etikettor/barcodedialog.py:57 etikettor/symbols.py:123
+#: etikettor/barcodedialog.py:57 etikettor/symbols.py:126
 msgid "Books"
 msgstr ""
 
@@ -192,180 +192,179 @@ msgstr ""
 msgid "Usage"
 msgstr ""
 
-#: etikettor/barcodedialog.py:73
+#: etikettor/barcodedialog.py:71
 msgid "L – 7 % (smallest code)"
 msgstr ""
 
-#: etikettor/barcodedialog.py:73
+#: etikettor/barcodedialog.py:71
 msgid "M – 15 % (default)"
 msgstr ""
 
-#: etikettor/barcodedialog.py:74
+#: etikettor/barcodedialog.py:72
 msgid "H – 30 % (robust)"
 msgstr ""
 
-#: etikettor/barcodedialog.py:77
+#: etikettor/barcodedialog.py:75
 msgid "Open (no password)"
 msgstr ""
 
-#: etikettor/barcodedialog.py:119
+#: etikettor/barcodedialog.py:113
 msgid "No data."
 msgstr ""
 
-#: etikettor/barcodedialog.py:128 etikettor/barcodedialog.py:130
+#: etikettor/barcodedialog.py:122 etikettor/barcodedialog.py:124
 #, python-brace-format
 msgid "Invalid for {kind}: {error}"
 msgstr ""
 
-#: etikettor/barcodedialog.py:214 etikettor/barcodedialog.py:591
+#: etikettor/barcodedialog.py:206 etikettor/barcodedialog.py:582
 #: etikettor/editor.py:52 etikettor/editor.py:1865 etikettor/editor.py:2185
-#: etikettor/panels.py:997
+#: etikettor/panels.py:1039
 msgid "Barcode"
 msgstr ""
 
-#: etikettor/barcodedialog.py:220 etikettor/barcodedialog.py:402
+#: etikettor/barcodedialog.py:212 etikettor/barcodedialog.py:394
 msgid "Protocol"
 msgstr ""
 
-#: etikettor/barcodedialog.py:221
+#: etikettor/barcodedialog.py:213
 msgid "Example"
 msgstr ""
 
-#: etikettor/barcodedialog.py:250
+#: etikettor/barcodedialog.py:242
 #, python-brace-format
 msgid "{field}:"
 msgstr ""
 
-#: etikettor/barcodedialog.py:266 etikettor/barcodedialog.py:357
-#: etikettor/barcodedialog.py:598
+#: etikettor/barcodedialog.py:258 etikettor/barcodedialog.py:349
+#: etikettor/barcodedialog.py:589
 msgid "OK"
 msgstr ""
 
-#: etikettor/barcodedialog.py:268 etikettor/barcodedialog.py:358
-#: etikettor/barcodedialog.py:599 etikettor/editor.py:1248
+#: etikettor/barcodedialog.py:260 etikettor/barcodedialog.py:350
+#: etikettor/barcodedialog.py:590 etikettor/editor.py:1248
 #: etikettor/editor.py:1500 etikettor/editor.py:1557
-#: etikettor/printdialog.py:399 etikettor/symbolpanel.py:316
+#: etikettor/printdialog.py:399 etikettor/symbolpanel.py:437
 msgid "Cancel"
 msgstr ""
 
-#: etikettor/barcodedialog.py:306
+#: etikettor/barcodedialog.py:298
 #, python-brace-format
 msgid "(no preview: {error})"
 msgstr ""
 
-#: etikettor/barcodedialog.py:338
+#: etikettor/barcodedialog.py:330
 msgid "Wi-Fi access as QR code"
 msgstr ""
 
-#: etikettor/barcodedialog.py:341
+#: etikettor/barcodedialog.py:333
 msgid "Network name"
 msgstr ""
 
-#: etikettor/barcodedialog.py:347
+#: etikettor/barcodedialog.py:339
 msgid "Hidden network (SSID is not broadcast)"
 msgstr ""
 
-#: etikettor/barcodedialog.py:348
+#: etikettor/barcodedialog.py:340
 msgid "SSID:"
 msgstr ""
 
-#: etikettor/barcodedialog.py:349
+#: etikettor/barcodedialog.py:341
 msgid "Encryption:"
 msgstr ""
 
-#: etikettor/barcodedialog.py:350
+#: etikettor/barcodedialog.py:342
 msgid "Password:"
 msgstr ""
 
-#: etikettor/barcodedialog.py:352
+#: etikettor/barcodedialog.py:344
 msgid ""
 "Note: the password will then be readable in the QR code and in the .lbx file."
 msgstr ""
 
-#: etikettor/barcodedialog.py:405 etikettor/panels.py:680
+#: etikettor/barcodedialog.py:397 etikettor/panels.py:722
 msgid "Change…"
 msgstr ""
 
-#: etikettor/barcodedialog.py:411
+#: etikettor/barcodedialog.py:403
 msgid "Error correction:"
 msgstr ""
 
-#: etikettor/barcodedialog.py:415
+#: etikettor/barcodedialog.py:407
 msgid ""
 "How much of the code may be damaged. Higher = more modules, i.e. smaller "
-"dots.\n"
-"Note: the printout always uses M for now (TODO render.py)."
+"dots."
 msgstr ""
 
-#: etikettor/barcodedialog.py:426
+#: etikettor/barcodedialog.py:417
 msgid "Data"
 msgstr ""
 
-#: etikettor/barcodedialog.py:427 etikettor/barcodedialog.py:501
+#: etikettor/barcodedialog.py:418 etikettor/barcodedialog.py:492
 msgid "Characters: all characters"
 msgstr ""
 
-#: etikettor/barcodedialog.py:430
+#: etikettor/barcodedialog.py:421
 msgid "Barcode content, e.g. https://…"
 msgstr ""
 
-#: etikettor/barcodedialog.py:435
+#: etikettor/barcodedialog.py:426
 msgid "URL"
 msgstr ""
 
-#: etikettor/barcodedialog.py:436
+#: etikettor/barcodedialog.py:427
 msgid "Insert the https:// template"
 msgstr ""
 
-#: etikettor/barcodedialog.py:437
+#: etikettor/barcodedialog.py:428
 msgid "Wi-Fi…"
 msgstr ""
 
-#: etikettor/barcodedialog.py:438
+#: etikettor/barcodedialog.py:429
 msgid "Wi-Fi access (SSID, password) as QR code; phones connect directly"
 msgstr ""
 
-#: etikettor/barcodedialog.py:439 etikettor/editor.py:51
-#: etikettor/editor.py:1722 etikettor/panels.py:997
+#: etikettor/barcodedialog.py:430 etikettor/editor.py:51
+#: etikettor/editor.py:1722 etikettor/panels.py:1039
 msgid "Text"
 msgstr ""
 
-#: etikettor/barcodedialog.py:440
+#: etikettor/barcodedialog.py:431
 msgid "Clear the field for free text"
 msgstr ""
 
-#: etikettor/barcodedialog.py:455 etikettor/panels.py:423
+#: etikettor/barcodedialog.py:446 etikettor/panels.py:464
 msgid "Numbering"
 msgstr ""
 
-#: etikettor/barcodedialog.py:456
+#: etikettor/barcodedialog.py:447
 #, python-brace-format
 msgid "Sequential numbers: {status}."
 msgstr ""
 
-#: etikettor/barcodedialog.py:463
+#: etikettor/barcodedialog.py:454
 msgid "Display"
 msgstr ""
 
-#: etikettor/barcodedialog.py:464
+#: etikettor/barcodedialog.py:455
 msgid "Show human-readable text"
 msgstr ""
 
-#: etikettor/barcodedialog.py:465
+#: etikettor/barcodedialog.py:456
 msgid "Print the content in readable form below the code"
 msgstr ""
 
-#: etikettor/barcodedialog.py:502
+#: etikettor/barcodedialog.py:493
 msgid "Characters: ASCII 32–126 (no umlauts, no emoji)"
 msgstr ""
 
-#: etikettor/barcodedialog.py:518 etikettor/editor.py:2173
+#: etikettor/barcodedialog.py:509 etikettor/editor.py:2173
 #: etikettor/editor.py:2185
 #, python-brace-format
 msgid "Error: {error}"
 msgstr ""
 
-#: etikettor/barcodedialog.py:521
+#: etikettor/barcodedialog.py:512
 #, python-brace-format
 msgid "Size: {width} × {height} mm"
 msgstr ""
@@ -380,7 +379,7 @@ msgstr ""
 msgid "Center"
 msgstr ""
 
-#: etikettor/editor.py:49 etikettor/panels.py:40
+#: etikettor/editor.py:49 etikettor/panels.py:42
 msgid "Justify"
 msgstr ""
 
@@ -400,7 +399,7 @@ msgstr ""
 msgid "Top"
 msgstr ""
 
-#: etikettor/editor.py:51 etikettor/editor.py:1857 etikettor/panels.py:997
+#: etikettor/editor.py:51 etikettor/editor.py:1857 etikettor/panels.py:1039
 msgid "Image"
 msgstr ""
 
@@ -421,7 +420,7 @@ msgid "Shape"
 msgstr ""
 
 #: etikettor/editor.py:52 etikettor/editor.py:429 etikettor/editor.py:1853
-#: etikettor/panels.py:997
+#: etikettor/panels.py:1039
 msgid "Symbol"
 msgstr ""
 
@@ -499,7 +498,7 @@ msgstr ""
 msgid "Blank space at the start and end of the label"
 msgstr ""
 
-#: etikettor/editor.py:1120 etikettor/panels.py:384
+#: etikettor/editor.py:1120 etikettor/panels.py:421
 msgid "Orientation"
 msgstr ""
 
@@ -847,15 +846,15 @@ msgstr ""
 msgid "Tape {n} mm"
 msgstr ""
 
-#: etikettor/editor.py:1771 etikettor/panels.py:336
+#: etikettor/editor.py:1771 etikettor/panels.py:38 etikettor/panels.py:374
 msgid "Bold"
 msgstr ""
 
-#: etikettor/editor.py:1772 etikettor/panels.py:337
+#: etikettor/editor.py:1772 etikettor/panels.py:38 etikettor/panels.py:375
 msgid "Italic"
 msgstr ""
 
-#: etikettor/editor.py:1773 etikettor/panels.py:338
+#: etikettor/editor.py:1773 etikettor/panels.py:376
 msgid "Underline"
 msgstr ""
 
@@ -863,11 +862,11 @@ msgstr ""
 msgid "Cut line …"
 msgstr ""
 
-#: etikettor/editor.py:1778 etikettor/panels.py:817
+#: etikettor/editor.py:1778 etikettor/panels.py:859
 msgid "Center horizontally"
 msgstr ""
 
-#: etikettor/editor.py:1779 etikettor/panels.py:819
+#: etikettor/editor.py:1779 etikettor/panels.py:861
 msgid "Center vertically"
 msgstr ""
 
@@ -1039,320 +1038,328 @@ msgstr ""
 msgid "Unknown barcode type {kind!r} (qr, code128)"
 msgstr ""
 
-#: etikettor/lbx.py:447
+#: etikettor/lbx.py:457
 #, python-brace-format
 msgid "Tape {mm} mm not supported (only {tapes})"
 msgstr ""
 
-#: etikettor/lbx.py:658
+#: etikettor/lbx.py:669
 #, python-brace-format
 msgid "Unknown object type: {name}"
 msgstr ""
 
+#: etikettor/panels.py:38
+msgid "Regular"
+msgstr ""
+
 #: etikettor/panels.py:39
+msgid "Bold Italic"
+msgstr ""
+
+#: etikettor/panels.py:41
 msgid "Align center"
 msgstr ""
 
-#: etikettor/panels.py:39
+#: etikettor/panels.py:41
 msgid "Align left"
 msgstr ""
 
-#: etikettor/panels.py:39
+#: etikettor/panels.py:41
 msgid "Align right"
 msgstr ""
 
-#: etikettor/panels.py:41
+#: etikettor/panels.py:43
 msgid "Align bottom"
 msgstr ""
 
-#: etikettor/panels.py:41
+#: etikettor/panels.py:43
 msgid "Align middle"
 msgstr ""
 
-#: etikettor/panels.py:41
+#: etikettor/panels.py:43
 msgid "Align top"
 msgstr ""
 
-#: etikettor/panels.py:302
+#: etikettor/panels.py:335
 msgid "Content"
 msgstr ""
 
-#: etikettor/panels.py:306
+#: etikettor/panels.py:339
 msgid "Enter text"
 msgstr ""
 
-#: etikettor/panels.py:311 etikettor/panels.py:315
+#: etikettor/panels.py:344 etikettor/panels.py:348
 msgid "Font"
 msgstr ""
 
-#: etikettor/panels.py:319
+#: etikettor/panels.py:353
 msgid "Font style"
 msgstr ""
 
-#: etikettor/panels.py:323
+#: etikettor/panels.py:358
 msgid "Font size in pt"
 msgstr ""
 
-#: etikettor/panels.py:325
+#: etikettor/panels.py:361
 msgid "Increase font size"
 msgstr ""
 
-#: etikettor/panels.py:326
+#: etikettor/panels.py:362
 msgid "Decrease font size"
 msgstr ""
 
-#: etikettor/panels.py:339
+#: etikettor/panels.py:377
 msgid "Text color: the PT-P700 prints black only"
 msgstr ""
 
-#: etikettor/panels.py:360
+#: etikettor/panels.py:397
 msgid "Alignment"
 msgstr ""
 
-#: etikettor/panels.py:385
+#: etikettor/panels.py:422
 msgid "Text direction"
 msgstr ""
 
-#: etikettor/panels.py:386
+#: etikettor/panels.py:423
 msgid "Horizontal text"
 msgstr ""
 
-#: etikettor/panels.py:387
+#: etikettor/panels.py:424
 msgid "Vertical text – coming later."
 msgstr ""
 
-#: etikettor/panels.py:399
+#: etikettor/panels.py:436
 msgid "Spacing"
 msgstr ""
 
-#: etikettor/panels.py:403
+#: etikettor/panels.py:441
 msgid "Character spacing"
 msgstr ""
 
-#: etikettor/panels.py:405
+#: etikettor/panels.py:442
 msgid "Line spacing"
 msgstr ""
 
-#: etikettor/panels.py:409
+#: etikettor/panels.py:449
 msgid "Character spacing is saved but not yet applied to the printed label."
 msgstr ""
 
-#: etikettor/panels.py:414
+#: etikettor/panels.py:454
 msgid "Text box"
 msgstr ""
 
-#: etikettor/panels.py:415
+#: etikettor/panels.py:455
 msgid "Shrink text to fit"
 msgstr ""
 
-#: etikettor/panels.py:416
+#: etikettor/panels.py:456
 msgid "Automatic length (box grows with the text)"
 msgstr ""
 
-#: etikettor/panels.py:417
+#: etikettor/panels.py:457
 msgid "Off: fixed box. On: the box is as long as the text."
 msgstr ""
 
-#: etikettor/panels.py:425
+#: etikettor/panels.py:466
 msgid "Sequential numbers when printing. Coming later."
 msgstr ""
 
-#: etikettor/panels.py:433
+#: etikettor/panels.py:474
 msgid "Set as default"
 msgstr ""
 
-#: etikettor/panels.py:434
+#: etikettor/panels.py:475
 msgid "Save font, size and style as the default for new text"
 msgstr ""
 
-#: etikettor/panels.py:495
+#: etikettor/panels.py:537
 #, python-brace-format
 msgid ""
 "The text has {n} differently formatted sections. Changing the font, size or "
 "style applies to the whole text."
 msgstr ""
 
-#: etikettor/panels.py:558
+#: etikettor/panels.py:600
 msgid ""
 "Per-section formatting was removed: the whole text now uses the same font."
 msgstr ""
 
-#: etikettor/panels.py:601
+#: etikettor/panels.py:643
 #, python-brace-format
 msgid "{size} pt"
 msgstr ""
 
-#: etikettor/panels.py:602
+#: etikettor/panels.py:644
 msgid "bold"
 msgstr ""
 
-#: etikettor/panels.py:602
+#: etikettor/panels.py:644
 msgid "italic"
 msgstr ""
 
-#: etikettor/panels.py:603
+#: etikettor/panels.py:645
 msgid "underlined"
 msgstr ""
 
-#: etikettor/panels.py:604
+#: etikettor/panels.py:646
 #, python-brace-format
 msgid "New text: {font}"
 msgstr ""
 
-#: etikettor/panels.py:673
+#: etikettor/panels.py:715
 msgid "Images (*.png *.jpg *.jpeg *.bmp *.gif *.webp);;All files (*)"
 msgstr ""
 
-#: etikettor/panels.py:677
+#: etikettor/panels.py:719
 msgid "File"
 msgstr ""
 
-#: etikettor/panels.py:681
+#: etikettor/panels.py:723
 msgid "Choose another image; position and size stay the same"
 msgstr ""
 
-#: etikettor/panels.py:689
+#: etikettor/panels.py:731
 msgid "Effect"
 msgstr ""
 
-#: etikettor/panels.py:690
+#: etikettor/panels.py:732
 msgid "Brightness"
 msgstr ""
 
-#: etikettor/panels.py:691
+#: etikettor/panels.py:733
 msgid "Contrast"
 msgstr ""
 
-#: etikettor/panels.py:694
+#: etikettor/panels.py:736
 msgid "Reset"
 msgstr ""
 
-#: etikettor/panels.py:695
+#: etikettor/panels.py:737
 msgid "Set brightness and contrast to 50"
 msgstr ""
 
-#: etikettor/panels.py:702
+#: etikettor/panels.py:744
 msgid "Black and white"
 msgstr ""
 
-#: etikettor/panels.py:703
+#: etikettor/panels.py:745
 msgid "Threshold"
 msgstr ""
 
-#: etikettor/panels.py:708
+#: etikettor/panels.py:750
 msgid "Gray values below the threshold are printed black (default 128)."
 msgstr ""
 
-#: etikettor/panels.py:728
+#: etikettor/panels.py:770
 msgid "(unnamed)"
 msgstr ""
 
-#: etikettor/panels.py:750
+#: etikettor/panels.py:792
 msgid "Choose image"
 msgstr ""
 
-#: etikettor/panels.py:767
+#: etikettor/panels.py:809
 #, python-brace-format
 msgid "Cannot read image: {error}"
 msgstr ""
 
-#: etikettor/panels.py:785
+#: etikettor/panels.py:827
 msgid "Position and size"
 msgstr ""
 
-#: etikettor/panels.py:792
+#: etikettor/panels.py:834
 msgid "Height"
 msgstr ""
 
-#: etikettor/panels.py:792
+#: etikettor/panels.py:834
 msgid "Width"
 msgstr ""
 
-#: etikettor/panels.py:798
+#: etikettor/panels.py:840
 msgid "Keep aspect ratio"
 msgstr ""
 
-#: etikettor/panels.py:803
+#: etikettor/panels.py:845
 msgid "Rotate"
 msgstr ""
 
-#: etikettor/panels.py:808
+#: etikettor/panels.py:850
 msgid "Angle"
 msgstr ""
 
-#: etikettor/panels.py:812
+#: etikettor/panels.py:854
 msgid "The preview below shows rotated objects the way they will be printed."
 msgstr ""
 
-#: etikettor/panels.py:816
+#: etikettor/panels.py:858
 msgid "Align on tape"
 msgstr ""
 
-#: etikettor/panels.py:818
+#: etikettor/panels.py:860
 msgid "Center along the label"
 msgstr ""
 
-#: etikettor/panels.py:820
+#: etikettor/panels.py:862
 msgid "Center across the tape"
 msgstr ""
 
-#: etikettor/panels.py:825
+#: etikettor/panels.py:867
 msgid "Lock"
 msgstr ""
 
-#: etikettor/panels.py:826
+#: etikettor/panels.py:868
 msgid "Lock object"
 msgstr ""
 
-#: etikettor/panels.py:827
+#: etikettor/panels.py:869
 msgid "Locked objects cannot be moved or resized"
 msgstr ""
 
-#: etikettor/panels.py:938
+#: etikettor/panels.py:980
 msgid "Object"
 msgstr ""
 
-#: etikettor/panels.py:940
+#: etikettor/panels.py:982
 msgid "Name"
 msgstr ""
 
-#: etikettor/panels.py:942
+#: etikettor/panels.py:984
 msgid "Object name in the .lbx file (e.g. for templates: Text1, Image2)"
 msgstr ""
 
-#: etikettor/panels.py:949
+#: etikettor/panels.py:991
 msgid "Emoji"
 msgstr ""
 
-#: etikettor/panels.py:950
+#: etikettor/panels.py:992
 msgid "Insert emoji at the start…"
 msgstr ""
 
-#: etikettor/panels.py:951
+#: etikettor/panels.py:993
 msgid "Put an emoji at the start of the text (rule: emoji first)"
 msgstr ""
 
-#: etikettor/panels.py:956
+#: etikettor/panels.py:998
 msgid "Delete object"
 msgstr ""
 
-#: etikettor/panels.py:977
+#: etikettor/panels.py:1019
 #, python-brace-format
 msgid ""
 "Symbol from a Brother font ({name}). It is not printed; better replace it "
 "with an emoji or an image."
 msgstr ""
 
-#: etikettor/panels.py:980
+#: etikettor/panels.py:1022
 #, python-brace-format
 msgid "Line, width {width} pt"
 msgstr ""
 
-#: etikettor/panels.py:998
+#: etikettor/panels.py:1040
 msgid "Layout"
 msgstr ""
 
-#: etikettor/panels.py:998 etikettor/printdialog.py:384
+#: etikettor/panels.py:1040 etikettor/printdialog.py:384
 #: etikettor/printdialog.py:433
 msgid "More"
 msgstr ""
@@ -1489,1297 +1496,1321 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: etikettor/render.py:88
+#: etikettor/render.py:89
 #, python-brace-format
 msgid "No font found: {paths}"
 msgstr ""
 
-#: etikettor/render.py:401
+#: etikettor/render.py:402
 msgid "Code 128: character {char!r} cannot be encoded (ASCII 32..127 only)"
 msgstr ""
 
-#: etikettor/render.py:403
+#: etikettor/render.py:404
 msgid "Code 128: empty data"
 msgstr ""
 
-#: etikettor/symbolpanel.py:127
+#: etikettor/symbolpanel.py:170
 msgid "Nothing found."
 msgstr ""
 
-#: etikettor/symbolpanel.py:205
+#: etikettor/symbolpanel.py:223
+msgid "Remove from favorites"
+msgstr ""
+
+#: etikettor/symbolpanel.py:225
+msgid "Add to favorites"
+msgstr ""
+
+#: etikettor/symbolpanel.py:272
 msgid "Search… (e.g. arrow, laptop, wine, warning)"
 msgstr ""
 
-#: etikettor/symbolpanel.py:209
+#: etikettor/symbolpanel.py:276
 msgid "▾ Category"
 msgstr ""
 
-#: etikettor/symbolpanel.py:249
+#: etikettor/symbolpanel.py:308
+msgid "Favorites"
+msgstr ""
+
+#: etikettor/symbolpanel.py:308
+msgid "Right-click a symbol to add it to the favorites."
+msgstr ""
+
+#: etikettor/symbolpanel.py:311
+msgid "Recently used"
+msgstr ""
+
+#: etikettor/symbolpanel.py:367
 #, python-brace-format
 msgid "Search results ({n})"
 msgstr ""
 
-#: etikettor/symbolpanel.py:305
+#: etikettor/symbolpanel.py:426
 msgid "Insert symbol"
 msgstr ""
 
-#: etikettor/symbolpanel.py:312
+#: etikettor/symbolpanel.py:433
 msgid ""
 "Click a symbol to insert it. It prints exactly like this (single colour)."
 msgstr ""
 
-#: etikettor/symbols.py:39
+#: etikettor/symbols.py:42
 msgid "Arrows"
 msgstr ""
 
-#: etikettor/symbols.py:40
+#: etikettor/symbols.py:43
 msgid "Arrow down"
 msgstr ""
 
-#: etikettor/symbols.py:40
+#: etikettor/symbols.py:43
 msgid "Arrow left"
 msgstr ""
 
-#: etikettor/symbols.py:40
+#: etikettor/symbols.py:43
 msgid "Arrow right"
 msgstr ""
 
-#: etikettor/symbols.py:40
+#: etikettor/symbols.py:43
 msgid "Arrow up"
 msgstr ""
 
-#: etikettor/symbols.py:41
+#: etikettor/symbols.py:44
 msgid "Arrow left-right"
 msgstr ""
 
-#: etikettor/symbols.py:41
+#: etikettor/symbols.py:44
 msgid "Arrow up-down"
 msgstr ""
 
-#: etikettor/symbols.py:41
+#: etikettor/symbols.py:44
 msgid "Double arrow left-right"
 msgstr ""
 
-#: etikettor/symbols.py:42
+#: etikettor/symbols.py:45
 msgid "Arrow down bold"
 msgstr ""
 
-#: etikettor/symbols.py:42
+#: etikettor/symbols.py:45
 msgid "Arrow left bold"
 msgstr ""
 
-#: etikettor/symbols.py:42
+#: etikettor/symbols.py:45
 msgid "Arrow right bold"
 msgstr ""
 
-#: etikettor/symbols.py:42
+#: etikettor/symbols.py:45
 msgid "Arrow up bold"
 msgstr ""
 
-#: etikettor/symbols.py:43
+#: etikettor/symbols.py:46
 msgid "Arrow down-left"
 msgstr ""
 
-#: etikettor/symbols.py:43
+#: etikettor/symbols.py:46
 msgid "Arrow down-right"
 msgstr ""
 
-#: etikettor/symbols.py:43
+#: etikettor/symbols.py:46
 msgid "Arrow up-left"
 msgstr ""
 
-#: etikettor/symbols.py:43
+#: etikettor/symbols.py:46
 msgid "Arrow up-right"
 msgstr ""
 
-#: etikettor/symbols.py:44
+#: etikettor/symbols.py:47
 msgid "Arrow back"
 msgstr ""
 
-#: etikettor/symbols.py:44
+#: etikettor/symbols.py:47
 msgid "Arrow curving down"
 msgstr ""
 
-#: etikettor/symbols.py:44
+#: etikettor/symbols.py:47
 msgid "Arrow curving up"
 msgstr ""
 
-#: etikettor/symbols.py:44
+#: etikettor/symbols.py:47
 msgid "Arrow forward"
 msgstr ""
 
-#: etikettor/symbols.py:45
+#: etikettor/symbols.py:48
 msgid "Triangle down"
 msgstr ""
 
-#: etikettor/symbols.py:45
+#: etikettor/symbols.py:48
 msgid "Triangle left"
 msgstr ""
 
-#: etikettor/symbols.py:45
+#: etikettor/symbols.py:48
 msgid "Triangle right"
 msgstr ""
 
-#: etikettor/symbols.py:45
+#: etikettor/symbols.py:48
 msgid "Triangle up"
 msgstr ""
 
-#: etikettor/symbols.py:46
+#: etikettor/symbols.py:49
 msgid "Double arrow left (rewind)"
 msgstr ""
 
-#: etikettor/symbols.py:46
+#: etikettor/symbols.py:49
 msgid "Double arrow right (fast-forward)"
 msgstr ""
 
-#: etikettor/symbols.py:47
+#: etikettor/symbols.py:50
 msgid "Double arrow down"
 msgstr ""
 
-#: etikettor/symbols.py:47
+#: etikettor/symbols.py:50
 msgid "Double arrow up"
 msgstr ""
 
-#: etikettor/symbols.py:48
+#: etikettor/symbols.py:51
 msgid "Crossing / shuffle"
 msgstr ""
 
-#: etikettor/symbols.py:48
+#: etikettor/symbols.py:51
 msgid "Repeat / cycle"
 msgstr ""
 
-#: etikettor/symbols.py:48
+#: etikettor/symbols.py:51
 msgid "Rotate clockwise"
 msgstr ""
 
-#: etikettor/symbols.py:49
+#: etikettor/symbols.py:52
 msgid "Rotate counterclockwise / refresh"
 msgstr ""
 
-#: etikettor/symbols.py:50
+#: etikettor/symbols.py:53
 msgid "Hand pointing down"
 msgstr ""
 
-#: etikettor/symbols.py:50
+#: etikettor/symbols.py:53
 msgid "Hand pointing left"
 msgstr ""
 
-#: etikettor/symbols.py:50
+#: etikettor/symbols.py:53
 msgid "Hand pointing right"
 msgstr ""
 
-#: etikettor/symbols.py:50
+#: etikettor/symbols.py:53
 msgid "Hand pointing up"
 msgstr ""
 
-#: etikettor/symbols.py:52
+#: etikettor/symbols.py:55
 msgid "Shapes"
 msgstr ""
 
-#: etikettor/symbols.py:53
+#: etikettor/symbols.py:56
 msgid "Diamonds (card suit)"
 msgstr ""
 
-#: etikettor/symbols.py:53
+#: etikettor/symbols.py:56
 msgid "Glowing star"
 msgstr ""
 
-#: etikettor/symbols.py:53
+#: etikettor/symbols.py:56
 msgid "Heart"
 msgstr ""
 
-#: etikettor/symbols.py:53
+#: etikettor/symbols.py:56
 msgid "Heart large"
 msgstr ""
 
-#: etikettor/symbols.py:53
+#: etikettor/symbols.py:56
 msgid "Spades"
 msgstr ""
 
-#: etikettor/symbols.py:53
+#: etikettor/symbols.py:56
 msgid "Star"
 msgstr ""
 
-#: etikettor/symbols.py:54
+#: etikettor/symbols.py:57
 msgid "Clubs (card suit)"
 msgstr ""
 
-#: etikettor/symbols.py:54
+#: etikettor/symbols.py:57
 msgid "Thick ring"
 msgstr ""
 
-#: etikettor/symbols.py:55
+#: etikettor/symbols.py:58
 msgid "Large square filled"
 msgstr ""
 
-#: etikettor/symbols.py:55
+#: etikettor/symbols.py:58
 msgid "Round button"
 msgstr ""
 
-#: etikettor/symbols.py:56
+#: etikettor/symbols.py:59
 msgid "Black square frame"
 msgstr ""
 
-#: etikettor/symbols.py:56
+#: etikettor/symbols.py:59
 msgid "Large square"
 msgstr ""
 
-#: etikettor/symbols.py:56
+#: etikettor/symbols.py:59
 msgid "Medium square"
 msgstr ""
 
-#: etikettor/symbols.py:56
+#: etikettor/symbols.py:59
 msgid "Medium square filled"
 msgstr ""
 
-#: etikettor/symbols.py:56
+#: etikettor/symbols.py:59
 msgid "White square frame"
 msgstr ""
 
-#: etikettor/symbols.py:57
+#: etikettor/symbols.py:60
 msgid "Large diamond"
 msgstr ""
 
-#: etikettor/symbols.py:57
+#: etikettor/symbols.py:60
 msgid "Triangle down hatched"
 msgstr ""
 
-#: etikettor/symbols.py:57
+#: etikettor/symbols.py:60
 msgid "Triangle up hatched"
 msgstr ""
 
-#: etikettor/symbols.py:58
+#: etikettor/symbols.py:61
 msgid "Circle hatched"
 msgstr ""
 
-#: etikettor/symbols.py:58
+#: etikettor/symbols.py:61
 msgid "Flower in diamond"
 msgstr ""
 
-#: etikettor/symbols.py:58
+#: etikettor/symbols.py:61
 msgid "Large diamond patterned"
 msgstr ""
 
-#: etikettor/symbols.py:59
+#: etikettor/symbols.py:62
 msgid "Divide"
 msgstr ""
 
-#: etikettor/symbols.py:59
+#: etikettor/symbols.py:62
 msgid "Minus sign"
 msgstr ""
 
-#: etikettor/symbols.py:59
+#: etikettor/symbols.py:62
 msgid "Multiply / cross"
 msgstr ""
 
-#: etikettor/symbols.py:59
+#: etikettor/symbols.py:62
 msgid "Plus sign"
 msgstr ""
 
-#: etikettor/symbols.py:60
+#: etikettor/symbols.py:63
 msgid "Check mark"
 msgstr ""
 
-#: etikettor/symbols.py:60
+#: etikettor/symbols.py:63
 msgid "Check mark bold"
 msgstr ""
 
-#: etikettor/symbols.py:60
+#: etikettor/symbols.py:63
 msgid "Cross in box"
 msgstr ""
 
-#: etikettor/symbols.py:60
+#: etikettor/symbols.py:63
 msgid "Cross mark bold"
 msgstr ""
 
-#: etikettor/symbols.py:61
+#: etikettor/symbols.py:64
 msgid "Eight-spoked star"
 msgstr ""
 
-#: etikettor/symbols.py:61
+#: etikettor/symbols.py:64
 msgid "Pointed star"
 msgstr ""
 
-#: etikettor/symbols.py:61
+#: etikettor/symbols.py:64
 msgid "Sparkle"
 msgstr ""
 
-#: etikettor/symbols.py:61
+#: etikettor/symbols.py:64
 msgid "Sparkles"
 msgstr ""
 
-#: etikettor/symbols.py:63
+#: etikettor/symbols.py:66
 msgid "Warning signs"
 msgstr ""
 
-#: etikettor/symbols.py:64
+#: etikettor/symbols.py:67
 msgid "Fire / hot"
 msgstr ""
 
-#: etikettor/symbols.py:64
+#: etikettor/symbols.py:67
 msgid "High voltage / lightning"
 msgstr ""
 
-#: etikettor/symbols.py:64
+#: etikettor/symbols.py:67
 msgid "Radioactive"
 msgstr ""
 
-#: etikettor/symbols.py:64
+#: etikettor/symbols.py:67
 msgid "Warning / caution"
 msgstr ""
 
-#: etikettor/symbols.py:65
+#: etikettor/symbols.py:68
 msgid "Biohazard"
 msgstr ""
 
-#: etikettor/symbols.py:65
+#: etikettor/symbols.py:68
 msgid "No entry"
 msgstr ""
 
-#: etikettor/symbols.py:65
+#: etikettor/symbols.py:68
 msgid "Skull"
 msgstr ""
 
-#: etikettor/symbols.py:65
+#: etikettor/symbols.py:68
 msgid "Toxic / skull and crossbones"
 msgstr ""
 
-#: etikettor/symbols.py:66
+#: etikettor/symbols.py:69
 msgid "No littering"
 msgstr ""
 
-#: etikettor/symbols.py:66
+#: etikettor/symbols.py:69
 msgid "No smoking"
 msgstr ""
 
-#: etikettor/symbols.py:66
+#: etikettor/symbols.py:69
 msgid "Prohibited"
 msgstr ""
 
-#: etikettor/symbols.py:67
+#: etikettor/symbols.py:70
 msgid "No bicycles"
 msgstr ""
 
-#: etikettor/symbols.py:67
+#: etikettor/symbols.py:70
 msgid "No pedestrians"
 msgstr ""
 
-#: etikettor/symbols.py:67
+#: etikettor/symbols.py:70
 msgid "Non-potable water"
 msgstr ""
 
-#: etikettor/symbols.py:68
+#: etikettor/symbols.py:71
 msgid "Adults only (18+)"
 msgstr ""
 
-#: etikettor/symbols.py:68
+#: etikettor/symbols.py:71
 msgid "Exclamation mark"
 msgstr ""
 
-#: etikettor/symbols.py:68
+#: etikettor/symbols.py:71
 msgid "No mobile phones"
 msgstr ""
 
-#: etikettor/symbols.py:68
+#: etikettor/symbols.py:71
 msgid "Sound off / quiet"
 msgstr ""
 
-#: etikettor/symbols.py:69
+#: etikettor/symbols.py:72
 msgid "Exclamation mark outline"
 msgstr ""
 
-#: etikettor/symbols.py:69
+#: etikettor/symbols.py:72
 msgid "Question mark"
 msgstr ""
 
-#: etikettor/symbols.py:70
+#: etikettor/symbols.py:73
 msgid "Exclamation question mark"
 msgstr ""
 
-#: etikettor/symbols.py:70
+#: etikettor/symbols.py:73
 msgid "Information sign"
 msgstr ""
 
-#: etikettor/symbols.py:70
+#: etikettor/symbols.py:73
 msgid "Question mark outline"
 msgstr ""
 
-#: etikettor/symbols.py:70
+#: etikettor/symbols.py:73
 msgid "SOS / emergency call"
 msgstr ""
 
-#: etikettor/symbols.py:71
+#: etikettor/symbols.py:74
 msgid "Children crossing"
 msgstr ""
 
-#: etikettor/symbols.py:71
+#: etikettor/symbols.py:74
 msgid "Construction / barrier"
 msgstr ""
 
-#: etikettor/symbols.py:71
+#: etikettor/symbols.py:74
 msgid "Rotating light / alarm"
 msgstr ""
 
-#: etikettor/symbols.py:71
+#: etikettor/symbols.py:74
 msgid "Wheelchair"
 msgstr ""
 
-#: etikettor/symbols.py:72
+#: etikettor/symbols.py:75
 msgid "Baby / changing room"
 msgstr ""
 
-#: etikettor/symbols.py:72
+#: etikettor/symbols.py:75
 msgid "Men"
 msgstr ""
 
-#: etikettor/symbols.py:72
+#: etikettor/symbols.py:75
 msgid "Parking"
 msgstr ""
 
-#: etikettor/symbols.py:72
+#: etikettor/symbols.py:75
 msgid "Restroom women and men"
 msgstr ""
 
-#: etikettor/symbols.py:72
+#: etikettor/symbols.py:75
 msgid "Women"
 msgstr ""
 
-#: etikettor/symbols.py:73
+#: etikettor/symbols.py:76
 msgid "Drinking water"
 msgstr ""
 
-#: etikettor/symbols.py:73
+#: etikettor/symbols.py:76
 msgid "Locked"
 msgstr ""
 
-#: etikettor/symbols.py:73
+#: etikettor/symbols.py:76
 msgid "Put litter here"
 msgstr ""
 
-#: etikettor/symbols.py:73
+#: etikettor/symbols.py:76
 msgid "Recycling"
 msgstr ""
 
-#: etikettor/symbols.py:73
+#: etikettor/symbols.py:76
 msgid "Toilet (WC)"
 msgstr ""
 
-#: etikettor/symbols.py:75
+#: etikettor/symbols.py:78
 msgid "Technology & computers"
 msgstr ""
 
-#: etikettor/symbols.py:76
+#: etikettor/symbols.py:79
 msgid "Computer / monitor"
 msgstr ""
 
-#: etikettor/symbols.py:76
+#: etikettor/symbols.py:79
 msgid "Keyboard"
 msgstr ""
 
-#: etikettor/symbols.py:76
+#: etikettor/symbols.py:79
 msgid "Laptop / notebook"
 msgstr ""
 
-#: etikettor/symbols.py:76
+#: etikettor/symbols.py:79
 msgid "Mouse"
 msgstr ""
 
-#: etikettor/symbols.py:77
+#: etikettor/symbols.py:80
 msgid "Floppy disk / save"
 msgstr ""
 
-#: etikettor/symbols.py:77
+#: etikettor/symbols.py:80
 msgid "Joystick"
 msgstr ""
 
-#: etikettor/symbols.py:77
+#: etikettor/symbols.py:80
 msgid "Printer (device)"
 msgstr ""
 
-#: etikettor/symbols.py:77
+#: etikettor/symbols.py:80
 msgid "Trackball"
 msgstr ""
 
-#: etikettor/symbols.py:78
+#: etikettor/symbols.py:81
 msgid "CD"
 msgstr ""
 
-#: etikettor/symbols.py:78
+#: etikettor/symbols.py:81
 msgid "DVD"
 msgstr ""
 
-#: etikettor/symbols.py:78
+#: etikettor/symbols.py:81
 msgid "Hard disk / minidisc"
 msgstr ""
 
-#: etikettor/symbols.py:78
+#: etikettor/symbols.py:81
 msgid "Mobile phone / smartphone"
 msgstr ""
 
-#: etikettor/symbols.py:79
+#: etikettor/symbols.py:82
 msgid "Fax machine"
 msgstr ""
 
-#: etikettor/symbols.py:79
+#: etikettor/symbols.py:82
 msgid "Mobile phone call"
 msgstr ""
 
-#: etikettor/symbols.py:79
+#: etikettor/symbols.py:82
 msgid "Pager"
 msgstr ""
 
-#: etikettor/symbols.py:79 etikettor/symbols.py:125
+#: etikettor/symbols.py:82 etikettor/symbols.py:128
 msgid "Telephone"
 msgstr ""
 
-#: etikettor/symbols.py:79
+#: etikettor/symbols.py:82
 msgid "Telephone receiver"
 msgstr ""
 
-#: etikettor/symbols.py:80
+#: etikettor/symbols.py:83
 msgid "Camera"
 msgstr ""
 
-#: etikettor/symbols.py:80
+#: etikettor/symbols.py:83
 msgid "Movie camera"
 msgstr ""
 
-#: etikettor/symbols.py:80
+#: etikettor/symbols.py:83
 msgid "Radio"
 msgstr ""
 
-#: etikettor/symbols.py:80
+#: etikettor/symbols.py:83
 msgid "Television / TV"
 msgstr ""
 
-#: etikettor/symbols.py:80
+#: etikettor/symbols.py:83
 msgid "Video camera"
 msgstr ""
 
-#: etikettor/symbols.py:81
+#: etikettor/symbols.py:84
 msgid "Game console / controller"
 msgstr ""
 
-#: etikettor/symbols.py:81
+#: etikettor/symbols.py:84
 msgid "Headphones"
 msgstr ""
 
-#: etikettor/symbols.py:81
+#: etikettor/symbols.py:84
 msgid "Microphone"
 msgstr ""
 
-#: etikettor/symbols.py:81
+#: etikettor/symbols.py:84
 msgid "Videocassette"
 msgstr ""
 
-#: etikettor/symbols.py:82
+#: etikettor/symbols.py:85
 msgid "Alarm clock"
 msgstr ""
 
-#: etikettor/symbols.py:82
+#: etikettor/symbols.py:85
 msgid "Speaker"
 msgstr ""
 
-#: etikettor/symbols.py:82
+#: etikettor/symbols.py:85
 msgid "Speaker loud"
 msgstr ""
 
-#: etikettor/symbols.py:82
+#: etikettor/symbols.py:85
 msgid "Wristwatch"
 msgstr ""
 
-#: etikettor/symbols.py:83 etikettor/symbols.py:116
+#: etikettor/symbols.py:86 etikettor/symbols.py:119
 msgid "Flashlight / torch"
 msgstr ""
 
-#: etikettor/symbols.py:85
+#: etikettor/symbols.py:86
+msgid "Penguin / Linux"
+msgstr ""
+
+#: etikettor/symbols.py:88
 msgid "Network & power"
 msgstr ""
 
-#: etikettor/symbols.py:86
+#: etikettor/symbols.py:89
 msgid "Battery / UPS"
 msgstr ""
 
-#: etikettor/symbols.py:86
+#: etikettor/symbols.py:89
 msgid "Light bulb / light"
 msgstr ""
 
-#: etikettor/symbols.py:86
+#: etikettor/symbols.py:89
 msgid "Plug / power"
 msgstr ""
 
-#: etikettor/symbols.py:86
+#: etikettor/symbols.py:89
 msgid "Power / lightning"
 msgstr ""
 
-#: etikettor/symbols.py:87
+#: etikettor/symbols.py:90
 msgid "Internet / globe"
 msgstr ""
 
-#: etikettor/symbols.py:87
+#: etikettor/symbols.py:90
 msgid "Satellite dish / antenna"
 msgstr ""
 
-#: etikettor/symbols.py:87
+#: etikettor/symbols.py:90
 msgid "Signal / Wi-Fi / reception"
 msgstr ""
 
-#: etikettor/symbols.py:88
+#: etikettor/symbols.py:91
 msgid "Cloud (network)"
 msgstr ""
 
-#: etikettor/symbols.py:88
+#: etikettor/symbols.py:91
 msgid "Connection / link"
 msgstr ""
 
-#: etikettor/symbols.py:88
+#: etikettor/symbols.py:91
 msgid "Home / home network"
 msgstr ""
 
-#: etikettor/symbols.py:88
+#: etikettor/symbols.py:91
 msgid "Office / company"
 msgstr ""
 
-#: etikettor/symbols.py:89
+#: etikettor/symbols.py:92
 msgid "Lock with key"
 msgstr ""
 
-#: etikettor/symbols.py:89
+#: etikettor/symbols.py:92
 msgid "Locked / secure"
 msgstr ""
 
-#: etikettor/symbols.py:89
+#: etikettor/symbols.py:92
 msgid "Unlocked / insecure"
 msgstr ""
 
-#: etikettor/symbols.py:90
+#: etikettor/symbols.py:93
 msgid "E-mail"
 msgstr ""
 
-#: etikettor/symbols.py:90
+#: etikettor/symbols.py:93
 msgid "Incoming message"
 msgstr ""
 
-#: etikettor/symbols.py:90
+#: etikettor/symbols.py:93
 msgid "Key / password"
 msgstr ""
 
-#: etikettor/symbols.py:90
+#: etikettor/symbols.py:93
 msgid "Letter / message"
 msgstr ""
 
-#: etikettor/symbols.py:91
+#: etikettor/symbols.py:94
 msgid "ID button"
 msgstr ""
 
-#: etikettor/symbols.py:91
+#: etikettor/symbols.py:94
 msgid "Inbox / download"
 msgstr ""
 
-#: etikettor/symbols.py:91
+#: etikettor/symbols.py:94
 msgid "Outbox / upload"
 msgstr ""
 
-#: etikettor/symbols.py:91
+#: etikettor/symbols.py:94
 msgid "Synchronise"
 msgstr ""
 
-#: etikettor/symbols.py:92
+#: etikettor/symbols.py:95
 msgid "Mobile phone off"
 msgstr ""
 
-#: etikettor/symbols.py:92
+#: etikettor/symbols.py:95
 msgid "NEW button"
 msgstr ""
 
-#: etikettor/symbols.py:92
+#: etikettor/symbols.py:95
 msgid "OK button"
 msgstr ""
 
-#: etikettor/symbols.py:92
+#: etikettor/symbols.py:95
 msgid "ON arrow"
 msgstr ""
 
-#: etikettor/symbols.py:92
+#: etikettor/symbols.py:95
 msgid "UP! button"
 msgstr ""
 
-#: etikettor/symbols.py:92
+#: etikettor/symbols.py:95
 msgid "Vibration mode"
 msgstr ""
 
-#: etikettor/symbols.py:93
+#: etikettor/symbols.py:96
 msgid "Bright"
 msgstr ""
 
-#: etikettor/symbols.py:93
+#: etikettor/symbols.py:96
 msgid "Dim"
 msgstr ""
 
-#: etikettor/symbols.py:95
+#: etikettor/symbols.py:98
 msgid "Household & kitchen"
 msgstr ""
 
-#: etikettor/symbols.py:96
+#: etikettor/symbols.py:99
 msgid "Fork and knife"
 msgstr ""
 
-#: etikettor/symbols.py:96
+#: etikettor/symbols.py:99
 msgid "Frying pan / cooking"
 msgstr ""
 
-#: etikettor/symbols.py:96
+#: etikettor/symbols.py:99
 msgid "Knife"
 msgstr ""
 
-#: etikettor/symbols.py:96
+#: etikettor/symbols.py:99
 msgid "Plate with cutlery"
 msgstr ""
 
-#: etikettor/symbols.py:96
+#: etikettor/symbols.py:99
 msgid "Spoon"
 msgstr ""
 
-#: etikettor/symbols.py:97
+#: etikettor/symbols.py:100
 msgid "Bread"
 msgstr ""
 
-#: etikettor/symbols.py:97
+#: etikettor/symbols.py:100
 msgid "Cake"
 msgstr ""
 
-#: etikettor/symbols.py:97
+#: etikettor/symbols.py:100
 msgid "Cheese"
 msgstr ""
 
-#: etikettor/symbols.py:97
+#: etikettor/symbols.py:100
 msgid "Pasta"
 msgstr ""
 
-#: etikettor/symbols.py:97
+#: etikettor/symbols.py:100
 msgid "Pizza"
 msgstr ""
 
-#: etikettor/symbols.py:97
+#: etikettor/symbols.py:100
 msgid "Rice"
 msgstr ""
 
-#: etikettor/symbols.py:98
+#: etikettor/symbols.py:101
 msgid "Apple"
 msgstr ""
 
-#: etikettor/symbols.py:98
+#: etikettor/symbols.py:101
 msgid "Chocolate"
 msgstr ""
 
-#: etikettor/symbols.py:98
+#: etikettor/symbols.py:101
 msgid "Cookie"
 msgstr ""
 
-#: etikettor/symbols.py:98
+#: etikettor/symbols.py:101
 msgid "Honey"
 msgstr ""
 
-#: etikettor/symbols.py:98
+#: etikettor/symbols.py:101
 msgid "Lemon"
 msgstr ""
 
-#: etikettor/symbols.py:98
+#: etikettor/symbols.py:101
 msgid "Salt"
 msgstr ""
 
-#: etikettor/symbols.py:99
+#: etikettor/symbols.py:102
 msgid "Carrot"
 msgstr ""
 
-#: etikettor/symbols.py:99
+#: etikettor/symbols.py:102
 msgid "Frozen / snowflake"
 msgstr ""
 
-#: etikettor/symbols.py:99
+#: etikettor/symbols.py:102
 msgid "Hot / steam"
 msgstr ""
 
-#: etikettor/symbols.py:99
+#: etikettor/symbols.py:102
 msgid "Tomato"
 msgstr ""
 
-#: etikettor/symbols.py:100
+#: etikettor/symbols.py:103
 msgid "Bathtub"
 msgstr ""
 
-#: etikettor/symbols.py:100
+#: etikettor/symbols.py:103
 msgid "Door"
 msgstr ""
 
-#: etikettor/symbols.py:100
+#: etikettor/symbols.py:103
 msgid "Shower"
 msgstr ""
 
-#: etikettor/symbols.py:100
+#: etikettor/symbols.py:103
 msgid "Thermometer"
 msgstr ""
 
-#: etikettor/symbols.py:100
+#: etikettor/symbols.py:103
 msgid "Toilet"
 msgstr ""
 
-#: etikettor/symbols.py:101
+#: etikettor/symbols.py:104
 msgid "Bed"
 msgstr ""
 
-#: etikettor/symbols.py:101
+#: etikettor/symbols.py:104
 msgid "Bottle / lotion"
 msgstr ""
 
-#: etikettor/symbols.py:101
+#: etikettor/symbols.py:104
 msgid "Laundry basket"
 msgstr ""
 
-#: etikettor/symbols.py:101
+#: etikettor/symbols.py:104
 msgid "Sofa"
 msgstr ""
 
-#: etikettor/symbols.py:101
+#: etikettor/symbols.py:104
 msgid "Waste bin"
 msgstr ""
 
-#: etikettor/symbols.py:102
+#: etikettor/symbols.py:105
 msgid "Gift"
 msgstr ""
 
-#: etikettor/symbols.py:102
+#: etikettor/symbols.py:105
 msgid "Potted plant"
 msgstr ""
 
-#: etikettor/symbols.py:102 etikettor/symbols.py:116
+#: etikettor/symbols.py:105 etikettor/symbols.py:119
 msgid "Scissors"
 msgstr ""
 
-#: etikettor/symbols.py:102
+#: etikettor/symbols.py:105
 msgid "Teddy bear / toy"
 msgstr ""
 
-#: etikettor/symbols.py:104
+#: etikettor/symbols.py:107
 msgid "Drinks"
 msgstr ""
 
-#: etikettor/symbols.py:105
+#: etikettor/symbols.py:108
 msgid "Coffee / hot tea"
 msgstr ""
 
-#: etikettor/symbols.py:105
+#: etikettor/symbols.py:108
 msgid "Sake / carafe"
 msgstr ""
 
-#: etikettor/symbols.py:105
+#: etikettor/symbols.py:108
 msgid "Teacup"
 msgstr ""
 
-#: etikettor/symbols.py:105
+#: etikettor/symbols.py:108
 msgid "Teapot"
 msgstr ""
 
-#: etikettor/symbols.py:106
+#: etikettor/symbols.py:109
 msgid "Champagne glasses / cheers"
 msgstr ""
 
-#: etikettor/symbols.py:106
+#: etikettor/symbols.py:109
 msgid "Cocktail glass"
 msgstr ""
 
-#: etikettor/symbols.py:106
+#: etikettor/symbols.py:109
 msgid "Tropical cocktail"
 msgstr ""
 
-#: etikettor/symbols.py:106
+#: etikettor/symbols.py:109
 msgid "Wine glass"
 msgstr ""
 
-#: etikettor/symbols.py:107
+#: etikettor/symbols.py:110
 msgid "Beer"
 msgstr ""
 
-#: etikettor/symbols.py:107
+#: etikettor/symbols.py:110
 msgid "Clinking beer mugs"
 msgstr ""
 
-#: etikettor/symbols.py:107
+#: etikettor/symbols.py:110
 msgid "Glass of milk / shot glass"
 msgstr ""
 
-#: etikettor/symbols.py:107
+#: etikettor/symbols.py:110
 msgid "Whisky glass / tumbler"
 msgstr ""
 
-#: etikettor/symbols.py:108
+#: etikettor/symbols.py:111
 msgid "Bottle of bubbly"
 msgstr ""
 
-#: etikettor/symbols.py:108
+#: etikettor/symbols.py:111
 msgid "Bubble tea"
 msgstr ""
 
-#: etikettor/symbols.py:108
+#: etikettor/symbols.py:111
 msgid "Cup with straw"
 msgstr ""
 
-#: etikettor/symbols.py:108
+#: etikettor/symbols.py:111
 msgid "Mate"
 msgstr ""
 
-#: etikettor/symbols.py:109
+#: etikettor/symbols.py:112
 msgid "Baby bottle"
 msgstr ""
 
-#: etikettor/symbols.py:109
+#: etikettor/symbols.py:112
 msgid "Tap / drinking water"
 msgstr ""
 
-#: etikettor/symbols.py:111
+#: etikettor/symbols.py:114
 msgid "Tools & instruments"
 msgstr ""
 
-#: etikettor/symbols.py:112
+#: etikettor/symbols.py:115
 msgid "Hammer"
 msgstr ""
 
-#: etikettor/symbols.py:112
+#: etikettor/symbols.py:115
 msgid "Hammer and pick"
 msgstr ""
 
-#: etikettor/symbols.py:112
+#: etikettor/symbols.py:115
 msgid "Hammer and wrench"
 msgstr ""
 
-#: etikettor/symbols.py:112
+#: etikettor/symbols.py:115
 msgid "Wrench / spanner"
 msgstr ""
 
-#: etikettor/symbols.py:113
+#: etikettor/symbols.py:116
 msgid "Gear / settings"
 msgstr ""
 
-#: etikettor/symbols.py:113
+#: etikettor/symbols.py:116
 msgid "Nut and bolt"
 msgstr ""
 
-#: etikettor/symbols.py:113
+#: etikettor/symbols.py:116
 msgid "Saw"
 msgstr ""
 
-#: etikettor/symbols.py:113
+#: etikettor/symbols.py:116
 msgid "Screwdriver"
 msgstr ""
 
-#: etikettor/symbols.py:114
+#: etikettor/symbols.py:117
 msgid "Ladder"
 msgstr ""
 
-#: etikettor/symbols.py:114
+#: etikettor/symbols.py:117
 msgid "Magnet"
 msgstr ""
 
-#: etikettor/symbols.py:114
+#: etikettor/symbols.py:117
 msgid "Pickaxe"
 msgstr ""
 
-#: etikettor/symbols.py:114
+#: etikettor/symbols.py:117
 msgid "Ruler"
 msgstr ""
 
-#: etikettor/symbols.py:114
+#: etikettor/symbols.py:117
 msgid "Toolbox"
 msgstr ""
 
-#: etikettor/symbols.py:115
+#: etikettor/symbols.py:118
 msgid "Magnifying glass"
 msgstr ""
 
-#: etikettor/symbols.py:115
+#: etikettor/symbols.py:118
 msgid "Microscope"
 msgstr ""
 
-#: etikettor/symbols.py:115
+#: etikettor/symbols.py:118
 msgid "Set square"
 msgstr ""
 
-#: etikettor/symbols.py:115
+#: etikettor/symbols.py:118
 msgid "Telescope"
 msgstr ""
 
-#: etikettor/symbols.py:115
+#: etikettor/symbols.py:118
 msgid "Test tube"
 msgstr ""
 
-#: etikettor/symbols.py:116
+#: etikettor/symbols.py:119
 msgid "Anchor"
 msgstr ""
 
-#: etikettor/symbols.py:116
+#: etikettor/symbols.py:119
 msgid "Chain"
 msgstr ""
 
-#: etikettor/symbols.py:116
+#: etikettor/symbols.py:119
 msgid "Knife / cutter"
 msgstr ""
 
-#: etikettor/symbols.py:118
+#: etikettor/symbols.py:121
 msgid "Office"
 msgstr ""
 
-#: etikettor/symbols.py:119
+#: etikettor/symbols.py:122
 msgid "Ballpoint pen"
 msgstr ""
 
-#: etikettor/symbols.py:119
+#: etikettor/symbols.py:122
 msgid "Fountain pen"
 msgstr ""
 
-#: etikettor/symbols.py:119
+#: etikettor/symbols.py:122
 msgid "Memo"
 msgstr ""
 
-#: etikettor/symbols.py:119
+#: etikettor/symbols.py:122
 msgid "Paperclip"
 msgstr ""
 
-#: etikettor/symbols.py:119
+#: etikettor/symbols.py:122
 msgid "Pencil"
 msgstr ""
 
-#: etikettor/symbols.py:120
+#: etikettor/symbols.py:123
 msgid "Card file box"
 msgstr ""
 
-#: etikettor/symbols.py:120
+#: etikettor/symbols.py:123
 msgid "File folder"
 msgstr ""
 
-#: etikettor/symbols.py:120
+#: etikettor/symbols.py:123
 msgid "Open file folder"
 msgstr ""
 
-#: etikettor/symbols.py:120
+#: etikettor/symbols.py:123
 msgid "Pushpin"
 msgstr ""
 
-#: etikettor/symbols.py:120
+#: etikettor/symbols.py:123
 msgid "Round pushpin / location"
 msgstr ""
 
-#: etikettor/symbols.py:121
+#: etikettor/symbols.py:124
 msgid "Calendar"
 msgstr ""
 
-#: etikettor/symbols.py:121
+#: etikettor/symbols.py:124
 msgid "Clipboard"
 msgstr ""
 
-#: etikettor/symbols.py:121
+#: etikettor/symbols.py:124
 msgid "File cabinet"
 msgstr ""
 
-#: etikettor/symbols.py:121
+#: etikettor/symbols.py:124
 msgid "Page (document)"
 msgstr ""
 
-#: etikettor/symbols.py:121
+#: etikettor/symbols.py:124
 msgid "Page with curl / scroll"
 msgstr ""
 
-#: etikettor/symbols.py:122
+#: etikettor/symbols.py:125
 msgid "Bar chart"
 msgstr ""
 
-#: etikettor/symbols.py:122
+#: etikettor/symbols.py:125
 msgid "Chart decreasing"
 msgstr ""
 
-#: etikettor/symbols.py:122
+#: etikettor/symbols.py:125
 msgid "Chart increasing"
 msgstr ""
 
-#: etikettor/symbols.py:122
+#: etikettor/symbols.py:125
 msgid "Tear-off calendar"
 msgstr ""
 
-#: etikettor/symbols.py:123
+#: etikettor/symbols.py:126
 msgid "Exercise book"
 msgstr ""
 
-#: etikettor/symbols.py:123
+#: etikettor/symbols.py:126
 msgid "Ledger / notebook"
 msgstr ""
 
-#: etikettor/symbols.py:123
+#: etikettor/symbols.py:126
 msgid "Open book"
 msgstr ""
 
-#: etikettor/symbols.py:123
+#: etikettor/symbols.py:126
 msgid "Package / box"
 msgstr ""
 
-#: etikettor/symbols.py:124
+#: etikettor/symbols.py:127
 msgid "Bookmark"
 msgstr ""
 
-#: etikettor/symbols.py:124
+#: etikettor/symbols.py:127
 msgid "Briefcase"
 msgstr ""
 
-#: etikettor/symbols.py:124
+#: etikettor/symbols.py:127
 msgid "Label tag"
 msgstr ""
 
-#: etikettor/symbols.py:124
+#: etikettor/symbols.py:127
 msgid "Mailbox"
 msgstr ""
 
-#: etikettor/symbols.py:124
+#: etikettor/symbols.py:127
 msgid "Postbox"
 msgstr ""
 
-#: etikettor/symbols.py:125
+#: etikettor/symbols.py:128
 msgid "Letter"
 msgstr ""
 
-#: etikettor/symbols.py:127
+#: etikettor/symbols.py:130
 msgid "Miscellaneous"
 msgstr ""
 
-#: etikettor/symbols.py:128
+#: etikettor/symbols.py:131
 msgid "Beamed notes"
 msgstr ""
 
-#: etikettor/symbols.py:128
+#: etikettor/symbols.py:131
 msgid "Eighth note"
 msgstr ""
 
-#: etikettor/symbols.py:128
+#: etikettor/symbols.py:131
 msgid "Musical note"
 msgstr ""
 
-#: etikettor/symbols.py:128
+#: etikettor/symbols.py:131
 msgid "Musical notes"
 msgstr ""
 
-#: etikettor/symbols.py:128
+#: etikettor/symbols.py:131
 msgid "Sun"
 msgstr ""
 
-#: etikettor/symbols.py:129
+#: etikettor/symbols.py:132
 msgid "Christmas tree"
 msgstr ""
 
-#: etikettor/symbols.py:129
+#: etikettor/symbols.py:132
 msgid "Cloud"
 msgstr ""
 
-#: etikettor/symbols.py:129
+#: etikettor/symbols.py:132
 msgid "Moon"
 msgstr ""
 
-#: etikettor/symbols.py:129
+#: etikettor/symbols.py:132
 msgid "Snowman"
 msgstr ""
 
-#: etikettor/symbols.py:129
+#: etikettor/symbols.py:132
 msgid "Umbrella"
 msgstr ""
 
-#: etikettor/symbols.py:130
+#: etikettor/symbols.py:133
 msgid "Bell"
 msgstr ""
 
-#: etikettor/symbols.py:130
+#: etikettor/symbols.py:133
 msgid "Bell off"
 msgstr ""
 
-#: etikettor/symbols.py:130
+#: etikettor/symbols.py:133
 msgid "Birthday cake"
 msgstr ""
 
-#: etikettor/symbols.py:130
+#: etikettor/symbols.py:133
 msgid "Football / soccer ball"
 msgstr ""
 
-#: etikettor/symbols.py:130
+#: etikettor/symbols.py:133
 msgid "Trophy"
 msgstr ""
 
-#: etikettor/symbols.py:131
+#: etikettor/symbols.py:134
 msgid "Aeroplane"
 msgstr ""
 
-#: etikettor/symbols.py:131
+#: etikettor/symbols.py:134
 msgid "Bicycle"
 msgstr ""
 
-#: etikettor/symbols.py:131
+#: etikettor/symbols.py:134
 msgid "Car"
 msgstr ""
 
-#: etikettor/symbols.py:131
+#: etikettor/symbols.py:134
 msgid "Paw prints / pet"
 msgstr ""
 
-#: etikettor/symbols.py:131
+#: etikettor/symbols.py:134
 msgid "Rocket"
 msgstr ""
 
-#: etikettor/symbols.py:132
+#: etikettor/symbols.py:135
 msgid "Blossom"
 msgstr ""
 
-#: etikettor/symbols.py:132
+#: etikettor/symbols.py:135
 msgid "Plant / seedling"
 msgstr ""
 
-#: etikettor/symbols.py:132
+#: etikettor/symbols.py:135
 msgid "Thumbs down"
 msgstr ""
 
-#: etikettor/symbols.py:132
+#: etikettor/symbols.py:135
 msgid "Thumbs up"
 msgstr ""
 
-#: etikettor/symbols.py:132
+#: etikettor/symbols.py:135
 msgid "Tree"
 msgstr ""
 
-#: etikettor/symbols.py:133
+#: etikettor/symbols.py:136
 msgid "Glasses"
 msgstr ""
 
-#: etikettor/symbols.py:133
+#: etikettor/symbols.py:136
 msgid "Grinning face"
 msgstr ""
 
-#: etikettor/symbols.py:133
+#: etikettor/symbols.py:136
 msgid "Hourglass"
 msgstr ""
 
-#: etikettor/symbols.py:133
+#: etikettor/symbols.py:136
 msgid "Sleeping (zzz)"
 msgstr ""
 
-#: etikettor/symbols.py:133
+#: etikettor/symbols.py:136
 msgid "Sunglasses"
 msgstr ""
 
-#: etikettor/symbols.py:134
+#: etikettor/symbols.py:137
 msgid "Backpack"
 msgstr ""
 
-#: etikettor/symbols.py:134
+#: etikettor/symbols.py:137
 msgid "Shopping cart"
 msgstr ""
 
-#: etikettor/symbols.py:134
+#: etikettor/symbols.py:137
 msgid "Socks"
 msgstr ""
 
-#: etikettor/symbols.py:134
+#: etikettor/symbols.py:137
 msgid "T-shirt / clothing"
 msgstr ""
