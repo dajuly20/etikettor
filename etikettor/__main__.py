@@ -12,6 +12,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from .batch import main as batch_main, wants_cli
 
     args = list(sys.argv[1:] if argv is None else argv)
+    from .cli import is_subcommand, main as cli_main
+    if is_subcommand(args):
+        # subcommands (new, template, preview, info, print, status, symbols, config): headless, English
+        return cli_main(args)
     if wants_cli(args):
         # command line (batch printing, --help, --install-desktop): no window, no QApplication needed
         i18n.set_language()

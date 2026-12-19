@@ -324,10 +324,19 @@ def find_devices(sysfs_root: str = SYSFS_USBMISC, dev_root: str = DEV_USB,
     return out
 
 
+def _device_setting() -> Optional[str]:
+    try:
+        from .settings import printer_device
+        return printer_device()
+    except Exception:
+        return None
+
+
 def resolve_device(path: Optional[str] = None, sysfs_root: str = SYSFS_USBMISC, dev_root: str = DEV_USB,
                    use_ioctl: bool = True) -> str:
-    """Explicit path > ETIKETTOR_PRINTER_DEV > first discovered P-touch device; else DeviceNotFound."""
-    path = path or os.environ.get(ENV_DEVICE) or None
+    """Explicit path > ETIKETTOR_PRINTER_DEV > setting printer/device (Preferences) > first discovered P-touch
+    device; else DeviceNotFound."""
+    path = path or os.environ.get(ENV_DEVICE) or _device_setting()
     if path:
         if not os.path.exists(path):
             raise DeviceNotFound(_("Printer device {path} does not exist.").format(path=path))

@@ -57,7 +57,7 @@ SAMPLES_DIR = str(resources.samples_dir())     # samples/ in the source tree, et
 LATER = N_("{feature}: coming in a later version.")
 # Druckeinstellungen, die nicht im Label stehen (Dialog „Schnittlinie“). Wird beim Drucken an
 # render.print_label weitergegeben, sobald dessen Signatur den Parameter kennt.
-PRINT_SETTINGS = {"auto_cut": True}
+PRINT_SETTINGS = {"auto_cut": True}         # start value from Edit → Preferences (settings.auto_cut_default)
 
 
 # ---------------------------------------------------------------- Hilfsfunktionen
@@ -1053,16 +1053,16 @@ def _icon_label(name: str, size: int = 22) -> QLabel:
 
 
 def list_printers() -> list[str]:
-    """CUPS-Warteschlangen (lpstat -e); PT-P700 steht immer drin und vorne."""
+    """CUPS-Warteschlangen (lpstat -e); vorne die Standard-Warteschlange aus den Einstellungen, PT-P700 immer dabei."""
     names: list[str] = []
     try:
         r = subprocess.run(["lpstat", "-e"], capture_output=True, text=True, timeout=3)
         names = [ln.strip() for ln in r.stdout.splitlines() if ln.strip()]
     except Exception:
         pass
-    if "PT-P700" in names:
-        names.remove("PT-P700")
-    return ["PT-P700"] + names
+    from .settings import default_queue
+    first = default_queue()                  # Edit → Preferences: default queue first; PT-P700 always listed
+    return list(dict.fromkeys([first, "PT-P700"] + names))
 
 
 class LabelSettingsPanel(QWidget):
@@ -1703,6 +1703,8 @@ class MainWindow(QMainWindow):
     def __init__(self, path: Optional[str] = None):
         super().__init__()
         self.path: Optional[str] = None
+        from .settings import auto_cut_default
+        PRINT_SETTINGS["auto_cut"] = auto_cut_default()      # Edit → Preferences
         # Undo/Redo (etikettor/undo.py): jede Änderung wird nachträglich als Schnappschuss-Schritt aufgezeichnet
         self.undo_stack = QUndoStack(self)
         self._undo_base: Label = Label()     # Stand nach dem letzten aufgezeichneten Schritt
@@ -1835,6 +1837,8 @@ class MainWindow(QMainWindow):
         A(_("Select all"), self.canvas.select_all, QKeySequence.SelectAll, None, m_edit)
         self.act_delete = A(_("Delete object\tDel"), self.canvas.delete_selected, None,
                             st.standardIcon(QStyle.SP_TrashIcon), m_edit)
+        m_edit.addSeparator()
+        self.act_preferences = A(_("Preferences …"), self.preferences, "Ctrl+,", None, m_edit)
 
         # Einfügen (auch Werkzeugleiste)
         self.act_text = A(_("Text"), self.insert_text, None, icons.icon("text"), m_ins, tip=_("Insert text box"))
@@ -1921,6 +1925,17 @@ class MainWindow(QMainWindow):
             group.addAction(a)
             menu.addAction(a)
             self.language_actions[code] = a
+
+    def preferences(self, dialog_class=None) -> None:
+        """Edit → Preferences …: settings shared with the command line and the MCP server (settingsdialog.py)."""
+        from . import settings, settingsdialog
+        dlg = (dialog_class or settingsdialog.SettingsDialog)(self, queues=list_printers())
+        if dlg.exec_():
+            PRINT_SETTINGS["auto_cut"] = settings.auto_cut_default()
+            self.etikett.refresh_cut_info()
+            a = self.language_actions.get(i18n.saved_language() or "")
+            if a is not None:
+                a.setChecked(True)
 
     def choose_language(self, code: str) -> None:
         """Store the UI language ('' = follow the system); takes effect on the next start."""

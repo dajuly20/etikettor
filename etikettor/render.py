@@ -673,6 +673,22 @@ def _opt_args(opts: dict[str, str]) -> list[str]:
     return out
 
 
+def page_size(label: Label, dpi: int = DPI) -> str:
+    """PPD page size of the label as print_label uses it, e.g. "Custom.34x167.6" (tape pt x length pt)."""
+    return f"Custom.{TAPE_PT_PPD[label.tape_mm]}x{render(label, dpi).width / dpi * 72:.1f}"
+
+
+def lp_command(label: Label, pdf, page_size: str, queue: str = "PT-P700", host: Optional[str] = None,
+               copies: int = 1, opts: Optional[dict[str, str]] = None) -> list[str]:
+    """The `lp` command print_label runs for a real print (also shown by the command line's dry run)."""
+    cmd = ["lp", "-d", queue, "-n", str(max(1, int(copies))), "-t", f"Label: {label.title or 'etikettor'}",
+           "-o", f"PageSize={page_size}", "-o", "RequireMatchingLabelSize=True",
+           "-o", "fit-to-page=false", *_opt_args(opts if opts is not None else print_options()), str(pdf)]
+    if host:
+        cmd[1:1] = ["-h", host]
+    return cmd
+
+
 def _ja(b) -> str:
     return "ja" if b else "nein"
 
@@ -696,11 +712,7 @@ def print_label(label: Label, queue: str = "PT-P700", host: Optional[str] = None
         tape_pt, len_pt, px = _build_pdf(label, pdf, dpi, rotate)
         page_size = f"Custom.{tape_pt}x{len_pt:.1f}"
         if not dry_run:
-            cmd = ["lp", "-d", queue, "-n", str(copies), "-t", f"Label: {label.title or 'etikettor'}",
-                   "-o", f"PageSize={page_size}", "-o", "RequireMatchingLabelSize=True",
-                   "-o", "fit-to-page=false", *_opt_args(opts), str(pdf)]
-            if host:
-                cmd[1:1] = ["-h", host]
+            cmd = lp_command(label, pdf, page_size, queue=queue, host=host, copies=copies, opts=opts)
             try:
                 r = subprocess.run(cmd, capture_output=True, text=True)
             except FileNotFoundError:

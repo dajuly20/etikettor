@@ -37,6 +37,8 @@ classifiers = [
 [project.optional-dependencies]
 # only for the QR decode tests (tests/test_qr_ecc.py, tests/test_objects.py); they are skipped without it
 test = ["opencv-python-headless"]
+# MCP server (python3 -m etikettor.mcp_server / etikettor-mcp)
+mcp = ["mcp>=1.2"]
 
 [project.urls]
 Homepage = "https://github.com/dajuly20/etikettor"
@@ -49,6 +51,7 @@ etikettor = "etikettor.__main__:main"
 
 [project.scripts]
 etikettor-printerstatus = "etikettor.printerstatus:main"
+etikettor-mcp = "etikettor.mcp_server:main"
 
 [tool.setuptools]
 # assets/ (icons, desktop file, MIME XML) and samples/ stay at the top of the source tree (install.sh and the

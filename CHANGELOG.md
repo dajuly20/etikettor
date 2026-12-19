@@ -23,6 +23,18 @@
   smoke test) and `release.yml` (build and upload to PyPI with Trusted Publishing when a release is published).
   One-time PyPI/GitHub setup in `docs/RELEASING.md`.
 - `tests/test_packaging.py`; README: *Installation* section (pipx, from source).
+- Command line subcommands (`etikettor/cli.py`, headless): `new` (simple layout engine: emoji, text lines, QR,
+  Code 128, image, fixed or automatic length), `template list|show|fill`, `preview`, `info [--json]`,
+  `print --tape 12|24 [--dry-run]` (refuses without or with a different tape, or if the printer reports another
+  tape; the dry run shows the `lp` command and runs the driver offline), `status`, `symbols search`,
+  `config list|get|set|unset`. `etikettor [file.lbx]` and `--batch` are unchanged.
+- MCP server `python3 -m etikettor.mcp_server` (optional dependency `mcp`): create/fill/preview/inspect labels,
+  symbol search, printer status, printing only with *Allow printing via MCP* on (or `ETIKETTOR_MCP_ALLOW_PRINT=1`),
+  confirmed tape width and matching printer tape; files only written inside the output folder.
+- *Edit → Preferences …* (Ctrl+,): language, default queue, auto cut default, printer device, MCP settings; one
+  settings store (`etikettor/settings.py`, QSettings) for editor, command line and MCP server. The printer device
+  setting is used by the tape check, the default queue is listed first in the printer list.
+- `render.lp_command` / `render.page_size`: the `lp` call of `print_label`, reusable for dry-run output.
 
 ## 0.5.0 – 2026-12-19 – undo, templates, batch printing, printer status
 

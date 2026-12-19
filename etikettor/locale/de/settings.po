@@ -1,0 +1,66 @@
+# German translation of Etikettor – Preferences dialog (settingsdialog).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Etikettor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A new language applies after restarting Etikettor."
+msgstr "Eine neue Sprache gilt nach dem Neustart von Etikettor."
+
+msgid "Allow printing via MCP"
+msgstr "Drucken über MCP erlauben"
+
+msgid "Auto cut between labels (default)"
+msgstr "Autoschnitt zwischen den Etiketten (Standard)"
+
+msgid "CUPS queue used by default (command line, MCP server, editor)"
+msgstr "Standardmäßig benutzte CUPS-Warteschlange (Kommandozeile, MCP-Server, Editor)"
+
+msgid "Default printer queue:"
+msgstr "Standard-Druckerwarteschlange:"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Language:"
+msgstr "Sprache:"
+
+msgid "MCP server (AI assistants)"
+msgstr "MCP-Server (KI-Assistenten)"
+
+msgid "Output folder for MCP labels"
+msgstr "Ausgabeordner für MCP-Etiketten"
+
+msgid "Output folder:"
+msgstr "Ausgabeordner:"
+
+msgid "Overridden by the environment variable {name}={value}."
+msgstr "Überschrieben durch die Umgebungsvariable {name}={value}."
+
+msgid "Preferences"
+msgstr "Einstellungen"
+
+msgid "Preferences …"
+msgstr "Einstellungen …"
+
+msgid "Printer device:"
+msgstr "Druckergerät:"
+
+msgid "Printing"
+msgstr "Drucken"
+
+msgid "Register the server with Claude Code (or use the JSON in other clients):"
+msgstr "Den Server in Claude Code eintragen (oder das JSON in anderen Clients verwenden):"
+
+msgid "USB device used to ask the printer which tape is loaded"
+msgstr "USB-Gerät, über das der Drucker nach dem eingelegten Band gefragt wird"
+
+msgid "When this is on, an AI assistant connected through the MCP server can print real labels. It still has to confirm the tape width, and printing is refused if the printer reports another tape. Off: only previews and dry runs."
+msgstr "Ist dies eingeschaltet, kann ein über den MCP-Server verbundener KI-Assistent echte Etiketten drucken. Er muss trotzdem die Bandbreite bestätigen, und der Druck wird verweigert, wenn der Drucker ein anderes Band meldet. Aus: nur Vorschauen und Probeläufe."
+
+msgid "automatic (/dev/usb/lp*)"
+msgstr "automatisch (/dev/usb/lp*)"
