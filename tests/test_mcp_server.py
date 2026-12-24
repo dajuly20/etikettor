@@ -228,5 +228,17 @@ class Server(ToolsBase):
         self.assertIn("disabled", refused.content[0].text)
 
 
+
+
+class ParseHttp(unittest.TestCase):
+    def test_values(self):
+        from etikettor.mcp_server import parse_http
+        self.assertEqual(parse_http("8790"), ("127.0.0.1", 8790))
+        self.assertEqual(parse_http("0.0.0.0:8790"), ("0.0.0.0", 8790))
+        for bad in ("", "x", "1.2.3.4:", "host:70000", "host:0"):
+            with self.assertRaises(ValueError):
+                parse_http(bad)
+
+
 if __name__ == "__main__":
     unittest.main()

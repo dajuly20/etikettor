@@ -1,0 +1,30 @@
+# Etikettor MCP server, headless. Works as is (defaults below); a .env file next to this file overrides them
+# (copy .env.example). Start: docker compose -f packaging/docker/compose.yaml up -d --build
+# Then: claude mcp add --transport http etikettor http://127.0.0.1:8790/mcp
+name: etikettor-mcp
+services:
+  etikettor-mcp:
+    build:
+      context: ../..
+      dockerfile: packaging/docker/Dockerfile
+    image: etikettor-mcp:local
+    container_name: etikettor-mcp
+    restart: unless-stopped
+    environment:
+      # 1 = real printing allowed (still needs confirm_tape_mm and, if readable, the matching tape). Default: off.
+      ETIKETTOR_MCP_ALLOW_PRINT: ${ETIKETTOR_MCP_ALLOW_PRINT:-0}
+      # CUPS server: the host's socket (mounted below) or host:port of a CUPS server on the network
+      CUPS_SERVER: ${CUPS_SERVER:-/run/cups/cups.sock}
+      TZ: ${TZ:-Europe/Berlin}
+    ports:
+      # Loopback only by default: the MCP endpoint has no login. Set ETIKETTOR_MCP_BIND=0.0.0.0 only in a
+      # trusted network.
+      - "${ETIKETTOR_MCP_BIND:-127.0.0.1}:${ETIKETTOR_MCP_PORT:-8790}:8790"
+    volumes:
+      - ${ETIKETTOR_DATA:-./data}:/data            # labels (data/labels) and settings (data/.config)
+      - /run/cups/cups.sock:/run/cups/cups.sock    # print through the host's CUPS (queue from `etikettor config`)
+    # Printer connected directly by USB: pass the device through to read the loaded tape (ESC i S).
+    # Only uncomment when the device exists, otherwise the container does not start.
+    # devices:
+    #   - /dev/usb/lp0:/dev/usb/lp0
+    mem_limit: 512m

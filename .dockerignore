@@ -1,0 +1,10 @@
+.git
+**/__pycache__
+build
+dist
+*.egg-info
+packaging/flatpak/.flatpak-builder
+packaging/flatpak/repo
+packaging/docker/data
+packaging/docker/.env
+docs/screenshots-app
