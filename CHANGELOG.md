@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 0.6.1 – unreleased – fix
+
+- Fixed: crashes with PyQt5 5.15.12 from PyPI (released 2026-12-22): `etikettor print`, `status`, `config`,
+  `--help` and batch printing segfaulted when reading settings without a window, and the editor tests could not
+  load the offscreen platform plugin. PyQt5 5.15.12 is now excluded (`PyQt5>=5.15,!=5.15.12`).
+
 ## 0.6.0 – 2026-12-19 – packaging (PyPI, Flatpak), command line, MCP server, preferences
 
 - Flatpak packaging in `packaging/flatpak/` (app ID `io.github.dajuly20.Etikettor`, KDE 5.15-25.08 runtime with the
