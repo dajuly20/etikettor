@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 0.6.1 – unreleased – fix
+
+- Fixed: `etikettor print`, `status` and `config` (and the MCP server and batch printing) could crash with a
+  segmentation fault when run without a window, for example in a slim container with the PyQt5 wheels from PyPI.
+  Headless entry points now create a Qt core application first and keep its argument list alive.
+
 ## 0.6.0 – 2026-12-19 – packaging (PyPI, Flatpak), command line, MCP server, preferences
 
 - Flatpak packaging in `packaging/flatpak/` (app ID `io.github.dajuly20.Etikettor`, KDE 5.15-25.08 runtime with the

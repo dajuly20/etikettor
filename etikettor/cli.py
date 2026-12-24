@@ -388,6 +388,8 @@ COMMANDS = {"new": cmd_new, "template": cmd_template, "preview": cmd_preview, "i
 
 def main(argv: Optional[Sequence[str]] = None, out=None) -> int:
     """Entry point (argv without the program name). Returns the exit code."""
+    from . import settings
+    settings.ensure_core_app()
     from .compose import ComposeError, PrintRefused
     out = out or sys.stdout
     try:

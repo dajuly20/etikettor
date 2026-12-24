@@ -362,6 +362,8 @@ def build_server(tools: Optional[EtikettorTools] = None):
 
 
 def main(argv: Optional[list[str]] = None) -> int:
+    from . import settings
+    settings.ensure_core_app()
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] in ("-h", "--help"):
         print(__doc__)

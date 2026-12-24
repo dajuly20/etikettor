@@ -21,6 +21,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from PyQt5.QtCore import QSettings  # noqa: E402
+from PyQt5.QtWidgets import QApplication  # noqa: E402
+
+# before cli.main() runs: it would otherwise create a QCoreApplication, and the dialog test needs widgets
+APP = QApplication.instance() or QApplication([])
 
 _SETTINGS_DIR = tempfile.mkdtemp(prefix="etikettor-cli-settings-")
 QSettings.setPath(QSettings.NativeFormat, QSettings.UserScope, _SETTINGS_DIR)   # not ~/.config
