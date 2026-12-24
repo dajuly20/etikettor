@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 0.6.1 – unreleased – fix
+## 0.6.1 – 2026-12-24 – fix for PyQt5 5.15.12
 
 - Fixed: crashes with PyQt5 5.15.12 from PyPI (released 2026-12-22): `etikettor print`, `status`, `config`,
   `--help` and batch printing segfaulted when reading settings without a window, and the editor tests could not

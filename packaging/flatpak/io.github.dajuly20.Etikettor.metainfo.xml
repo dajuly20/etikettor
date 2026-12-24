@@ -112,6 +112,12 @@
   </screenshots>
 
   <releases>
+    <release version="0.6.1" date="2026-12-24">
+      <url type="details">https://github.com/dajuly20/etikettor/blob/main/CHANGELOG.md</url>
+      <description>
+        <p>Fixes crashes of the command line and batch printing with PyQt5 5.15.12 from PyPI.</p>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-12-19">
       <url type="details">https://github.com/dajuly20/etikettor/blob/main/CHANGELOG.md</url>
       <description>
