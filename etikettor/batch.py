@@ -338,8 +338,6 @@ def wants_cli(argv: Sequence[str]) -> bool:
 
 def main(argv: Optional[Sequence[str]] = None, out=None, err=None) -> int:
     """Command line entry (argv without the program name). Exit code 0 ok, 1 error, 2 usage / refused."""
-    from . import settings
-    settings.ensure_core_app()
     out = out or sys.stdout
     err = err or sys.stderr
     parser = build_parser()

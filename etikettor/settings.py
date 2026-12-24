@@ -47,20 +47,6 @@ _TRUE = {"1", "true", "yes", "on", "y"}
 _FALSE = {"0", "false", "no", "off", "n", ""}
 
 
-_APP = None
-_ARGV = ["etikettor"]
-
-
-def ensure_core_app():
-    """Headless entry points (command line, MCP server, batch printing) call this first. Without an application
-    object, QSettings crashes the pip PyQt5 wheels once QtGui has been used (seen in slim Linux containers), and
-    the application must exist before QtGui is used, so creating it lazily in _qs() is too late."""
-    from PyQt5.QtCore import QCoreApplication
-    global _APP
-    if QCoreApplication.instance() is None:
-        _APP = QCoreApplication(_ARGV)          # Qt keeps pointers into argv: the list must stay alive
-
-
 def _qs():
     from PyQt5.QtCore import QSettings
     return QSettings(ORG, APP)

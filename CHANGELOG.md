@@ -3,9 +3,9 @@
 
 ## 0.6.1 – unreleased – fix
 
-- Fixed: `etikettor print`, `status` and `config` (and the MCP server and batch printing) could crash with a
-  segmentation fault when run without a window, for example in a slim container with the PyQt5 wheels from PyPI.
-  Headless entry points now create a Qt core application first and keep its argument list alive.
+- Fixed: crashes with PyQt5 5.15.12 from PyPI (released 2026-12-22): `etikettor print`, `status`, `config`,
+  `--help` and batch printing segfaulted when reading settings without a window, and the editor tests could not
+  load the offscreen platform plugin. PyQt5 5.15.12 is now excluded (`PyQt5>=5.15,!=5.15.12`).
 
 ## 0.6.0 – 2026-12-19 – packaging (PyPI, Flatpak), command line, MCP server, preferences
 

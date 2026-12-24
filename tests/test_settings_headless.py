@@ -1,5 +1,4 @@
-"""Headless commands must not crash: QSettings needs an application object, and Qt keeps pointers into its argv
-(the pip PyQt5-Qt5 5.15.19 wheels segfaulted in slim containers otherwise)."""
+"""Headless commands must not crash (PyQt5 5.15.12 from PyPI segfaulted when reading settings without a window)."""
 import os
 import subprocess
 import sys
@@ -18,13 +17,6 @@ class HeadlessCommands(unittest.TestCase):
                                capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stderr[-500:])
             self.assertIn("print/default_queue", r.stdout)
-
-    def test_core_app_keeps_argv(self):
-        from etikettor import settings
-        settings.ensure_core_app()
-        from PyQt5.QtCore import QCoreApplication
-        self.assertIsNotNone(QCoreApplication.instance())
-        self.assertEqual(settings._ARGV, ["etikettor"])
 
 
 if __name__ == "__main__":
