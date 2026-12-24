@@ -11,3 +11,7 @@ venv/
 packaging/flatpak/.flatpak-builder/
 packaging/flatpak/repo/
 packaging/flatpak/*.local.yml
+
+# Docker (packaging/docker)
+packaging/docker/.env
+packaging/docker/data/

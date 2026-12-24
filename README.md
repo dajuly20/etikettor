@@ -496,6 +496,19 @@ Verified against files saved by P-touch Editor 6.13 (2026-12). Frames, shapes an
 `meta:appName`, `dc:title`, `dcterms:created`, `dcterms:modified`, `meta:lastPrinted`, `meta:revision`,
 `meta:editTime`. When saving, updating `modified` and `revision` is sufficient.
 
+## Docker: headless MCP server
+
+`packaging/docker/` runs the MCP server without a window as an HTTP endpoint (`http://127.0.0.1:8790/mcp`). It
+prints through the host's CUPS and can read the loaded tape when the USB printer is passed through:
+
+```bash
+docker compose -f packaging/docker/compose.yaml up -d --build
+claude mcp add --transport http etikettor http://127.0.0.1:8790/mcp
+```
+
+Without Docker: `etikettor-mcp --http 127.0.0.1:8790`. Details, variables and the printer options are in
+`packaging/docker/README.md`.
+
 ## Known limitations
 
 - Tables, the original's database connection (use *Batch print from CSV* instead), multiple sheets, portrait orientation, cable wizards and colour are not supported

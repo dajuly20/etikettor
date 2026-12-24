@@ -1,6 +1,13 @@
 # Changelog
 
 
+## Unreleased
+
+- MCP server over HTTP: `etikettor-mcp --http [HOST:]PORT` (or env `ETIKETTOR_MCP_HTTP`), streamable HTTP at
+  `/mcp`, loopback by default.
+- Docker: `packaging/docker/` (Dockerfile, compose file with defaults, `.env.example`) for a headless MCP server
+  that prints through the host's CUPS socket; USB printer pass-through for reading the tape.
+
 ## 0.6.1 – 2026-12-24 – fix for PyQt5 5.15.12
 
 - Fixed: crashes with PyQt5 5.15.12 from PyPI (released 2026-12-22): `etikettor print`, `status`, `config`,

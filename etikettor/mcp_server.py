@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""MCP server for Etikettor (stdio): lets an AI assistant create, preview and (only if allowed) print labels.
+"""MCP server for Etikettor (stdio or HTTP): lets an AI assistant create, preview and (only if allowed) print labels.
 
-Start:   python3 -m etikettor.mcp_server
+Start:   python3 -m etikettor.mcp_server                      (stdio, started by the client)
+         python3 -m etikettor.mcp_server --http 127.0.0.1:8790  (streamable HTTP at http://HOST:PORT/mcp, e.g. in
+                                                              Docker; env ETIKETTOR_MCP_HTTP does the same)
 Needs the official MCP Python SDK (optional dependency):  pip install "etikettor[mcp]"  (or: pip install mcp)
 
 Register with Claude Code:   claude mcp add etikettor -- python3 -m etikettor.mcp_server
+                       HTTP: claude mcp add --transport http etikettor http://127.0.0.1:8790/mcp
 Claude Desktop (claude_desktop_config.json):
     {"mcpServers": {"etikettor": {"command": "python3", "args": ["-m", "etikettor.mcp_server"]}}}
 
@@ -366,13 +369,38 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args and args[0] in ("-h", "--help"):
         print(__doc__)
         return 0
+    http = os.environ.get("ETIKETTOR_MCP_HTTP", "")
+    if args and args[0] == "--http":
+        if len(args) < 2:
+            print("--http needs [HOST:]PORT, e.g. --http 127.0.0.1:8790", file=sys.stderr)
+            return 2
+        http = args[1]
+    try:
+        host, port = parse_http(http) if http else (None, None)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
     try:
         server = build_server()
     except ImportError as e:
         print(str(e), file=sys.stderr)
         return 1
-    server.run("stdio")
+    if host is None:
+        server.run("stdio")
+    elif hasattr(getattr(server, "settings", None), "host"):    # mcp 1.x FastMCP: host/port are settings
+        server.settings.host, server.settings.port = host, port
+        server.run("streamable-http")
+    else:                                                     # mcp 2.x MCPServer: run() arguments
+        server.run("streamable-http", host=host, port=port)
     return 0
+
+
+def parse_http(value: str) -> tuple[str, int]:
+    """'8790' -> ('127.0.0.1', 8790); '0.0.0.0:8790' -> ('0.0.0.0', 8790). Default host is loopback only."""
+    host, _, port = value.rpartition(":")
+    if not port.isdigit() or not 0 < int(port) < 65536:
+        raise ValueError(f"Invalid --http value {value!r}: expected [HOST:]PORT, e.g. 127.0.0.1:8790")
+    return host or "127.0.0.1", int(port)
 
 
 if __name__ == "__main__":
