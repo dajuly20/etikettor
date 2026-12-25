@@ -18,6 +18,18 @@ class HeadlessCommands(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr[-500:])
             self.assertIn("print/default_queue", r.stdout)
 
+    def test_editor_start_keeps_the_window_visible(self):
+        """Starting the editor must not switch Qt to "offscreen" (0.6.0/0.6.1: running, but no window)."""
+        env = {k: v for k, v in os.environ.items() if k != "QT_QPA_PLATFORM"}
+        code = ("import os, sys, PyQt5.QtWidgets as w\n"
+                "def app(*a): print('platform', os.environ.get('QT_QPA_PLATFORM')); sys.exit(0)\n"
+                "app.instance = lambda: None\n"
+                "w.QApplication = app\n"
+                "from etikettor.__main__ import main; main([])")
+        r = subprocess.run([sys.executable, "-c", code], env=env, cwd=str(ROOT), capture_output=True, text=True,
+                           timeout=60)
+        self.assertEqual(r.stdout.strip(), "platform None", r.stderr[-500:])
+
 
 if __name__ == "__main__":
     unittest.main()
