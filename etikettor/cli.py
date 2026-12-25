@@ -28,8 +28,6 @@ import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")    # nothing here opens a window
-
 SUBCOMMANDS = ("new", "template", "preview", "info", "print", "status", "symbols", "config")
 
 EXIT_OK, EXIT_ERROR, EXIT_USAGE, EXIT_REFUSED = 0, 1, 2, 3
@@ -388,6 +386,8 @@ COMMANDS = {"new": cmd_new, "template": cmd_template, "preview": cmd_preview, "i
 
 def main(argv: Optional[Sequence[str]] = None, out=None) -> int:
     """Entry point (argv without the program name). Returns the exit code."""
+    # not at import time: __main__ imports this module for the editor too, whose window would stay invisible
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from .compose import ComposeError, PrintRefused
     out = out or sys.stdout
     try:
