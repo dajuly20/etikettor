@@ -1,7 +1,7 @@
 # Changelog
 
 
-## Unreleased
+## 0.6.2 – 2026-12-25 – fix for the invisible editor window, MCP over HTTP
 
 - Fix: the editor started without a visible window (0.6.0 and 0.6.1): the command line module switched Qt to
   "offscreen" for the editor as well.

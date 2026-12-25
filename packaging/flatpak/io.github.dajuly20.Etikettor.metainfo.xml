@@ -112,6 +112,12 @@
   </screenshots>
 
   <releases>
+    <release version="0.6.2" date="2026-12-25">
+      <url type="details">https://github.com/dajuly20/etikettor/blob/main/CHANGELOG.md</url>
+      <description>
+        <p>Fixes the editor starting without a visible window (0.6.0 and 0.6.1). The MCP server can also run over HTTP.</p>
+      </description>
+    </release>
     <release version="0.6.1" date="2026-12-24">
       <url type="details">https://github.com/dajuly20/etikettor/blob/main/CHANGELOG.md</url>
       <description>

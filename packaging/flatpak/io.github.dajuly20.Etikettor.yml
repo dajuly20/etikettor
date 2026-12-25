@@ -128,7 +128,7 @@ modules:
         url: https://github.com/dajuly20/etikettor.git
         # Release tag. The commit hash of the tag is added in the Flathub copy of this manifest (a file cannot
         # contain the hash of the commit that contains it); see README.md, "Submitting to Flathub".
-        tag: v0.6.1
+        tag: v0.6.2
         x-checker-data:
           type: git
           tag-pattern: ^v([\d.]+)$
