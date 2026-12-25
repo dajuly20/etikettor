@@ -116,6 +116,7 @@ modules:
       - find ${FLATPAK_DEST}/share/etikettor -name __pycache__ -prune -exec rm -rf {} +
       - python3 -m compileall -q ${FLATPAK_DEST}/share/etikettor/etikettor
       - install -Dm755 etikettor.sh ${FLATPAK_DEST}/bin/etikettor
+      - install -Dm644 fonts-local.conf ${FLATPAK_DEST}/etc/fonts/local.conf
       # desktop integration, everything named after the app ID
       - install -Dm644 packaging/flatpak/${FLATPAK_ID}.desktop -t ${FLATPAK_DEST}/share/applications/
       - install -Dm644 packaging/flatpak/${FLATPAK_ID}.metainfo.xml -t ${FLATPAK_DEST}/share/metainfo/
@@ -136,3 +137,16 @@ modules:
         dest-filename: etikettor.sh
         commands:
           - exec python3 /app/share/etikettor/etikettor.py "$@"
+      # The runtime reads no character set from WOFF fonts of the host; Qt 5 crashes on them when it looks for a
+      # fallback font, so the editor would not start. /etc/fonts/conf.d/50-flatpak.conf includes this file.
+      - type: inline
+        dest-filename: fonts-local.conf
+        contents: |
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <selectfont>
+              <rejectfont><glob>*.woff</glob></rejectfont>
+              <rejectfont><glob>*.woff2</glob></rejectfont>
+            </selectfont>
+          </fontconfig>

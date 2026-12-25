@@ -5,6 +5,7 @@
 
 - Fix: the editor started without a visible window (0.6.0 and 0.6.1): the command line module switched Qt to
   "offscreen" for the editor as well.
+- Flatpak: the editor crashed at start on systems with WOFF fonts installed; these fonts are now skipped.
 - MCP server over HTTP: `etikettor-mcp --http [HOST:]PORT` (or env `ETIKETTOR_MCP_HTTP`), streamable HTTP at
   `/mcp`, loopback by default.
 - Docker: `packaging/docker/` (Dockerfile, compose file with defaults, `.env.example`) for a headless MCP server
